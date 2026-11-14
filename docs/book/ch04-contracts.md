@@ -103,7 +103,7 @@ place:
 
 ```tyu
 : set-range ( i64 -- i64 )
-  needs [ dup 0 >= [ dup 100 <= ] [ 0 0 == ] if ]
+  needs [ dup 0 >= [ dup 100 <= ] [ false ] if ]
   as i64 ;
 ```
 
@@ -112,17 +112,15 @@ input: `dup 0 >=` copies the input, asks "zero or more?", and leaves the
 input below one boolean. `if` consumes that boolean and runs one plan —
 both plans start from the surviving input and end with that input plus one
 boolean: the true branch asks "100 or less?"; the false branch, having
-already failed, answers `0 0 ==` — false — without touching anything. One
+already failed, answers `false` — without touching anything. One
 verdict on top, input intact below, no effects. And the *meaning* is the
 range: pass `0`, `50`, or `100` and the word runs; pass anything outside —
 Lab 4.1's companion — and the runtime stops the program with
 `NO_COMPLETION — exited with code 20`.
 
-Why `0 0 ==` for the false branch? Because the answer to "is it in range?"
-is already settled — no — and the branch must still produce a boolean
-without disturbing the input. It is the stack idiom for *"already lost"*.
-The style reads slightly foreign once and then forever after reads as
-exactly what it is.
+The false branch must return `false`: a value below zero has already
+failed the lower-bound check. `0 0 ==` would return true and accidentally
+accept negative inputs.
 
 ## 4.5 ensures: the promise about results
 
@@ -215,15 +213,16 @@ knob today — it is a `langc` flag; a profile hook is roadmap, not present.)
 # labs/ch04/green-01-two-sided-range.mod — Lab 4.1 (green)
 # The two-sided range contract in one needs clause: the first comparison
 # guards, the if combines, the input survives, one bool remains.
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Range;
 import platform/linux { platform.io.log };
 
 : set-range ( i64 -- i64 )
-  needs [ dup 0 >= [ dup 100 <= ] [ 0 0 == ] if ]
+  needs [ dup 0 >= [ dup 100 <= ] [ false ] if ]
   as i64 ;
 
 : main ( -- i64 )
+  "Checking needs: set-range accepts 0, 50 and 100\n" platform.io.log
   0 set-range drop
   50 set-range drop
   100 set-range drop
@@ -243,7 +242,7 @@ with `CONTRACT_FAIL` (exit 20). One clause, two comparisons, and the
 # labs/ch04/green-02-ensures.mod — Lab 4.2 (green)
 # An ensures clause is checked after the body, against the outputs:
 # bump promises its RESULT is zero or more.
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Bump;
 import platform/linux { platform.io.log };
 
@@ -254,6 +253,7 @@ import platform/linux { platform.io.log };
 : check ( bool -- ) not [ "F\n" platform.io.log ] [ ] if ;
 
 : main ( -- i64 )
+  "Checking ensures: bump(5)=6 and bump(0)=1; both results are nonnegative\n" platform.io.log
   5 bump 6 == check
   0 bump 1 == check
   "S\n" platform.io.log 0 ;

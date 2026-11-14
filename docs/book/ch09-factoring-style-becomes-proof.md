@@ -54,14 +54,14 @@ Here is where the craft becomes exact. In chapter 4, the two-sided range
 contract was written inline, with the `if` combinator carrying the shape:
 
 ```tyu
-needs [ dup 0 >= [ dup 100 <= ] [ 0 0 == ] if ]
+needs [ dup 0 >= [ dup 100 <= ] [ false ] if ]
 ```
 
 The natural refactor — "factor the test into a word" — writes itself:
 
 ```tyu
 : in-range ( i64 -- bool )
-  dup 0 >= [ dup 100 <= ] [ 0 0 == ] if ;
+  dup 0 >= [ dup 100 <= ] [ false ] if ;
 ```
 
 And the checker rejects it: E3220. The word consumes its input and returns
@@ -189,7 +189,7 @@ sentence.
 # labs/ch09/green-02-reused-loop-bodies.mod — Lab 9.2 (green)
 # One net-zero body, two provable loops: tick is factored once and both
 # whiles inherit its shape for free.
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module ReusedBodies;
 import platform/linux { platform.io.log };
 
@@ -203,6 +203,7 @@ import platform/linux { platform.io.log };
 : check ( bool -- ) not [ "F\n" platform.io.log ] [ ] if ;
 
 : main ( -- i64 )
+  "Checking shared tick body: two loops take (3,12) to (0,10)\n" platform.io.log
   3 12 two-loops
   => y => x
   x 0 == check
@@ -226,7 +227,7 @@ lab.
 module NaturalButWrong;
 
 : in-range ( i64 -- bool )
-  dup 0 >= [ dup 100 <= ] [ 0 0 == ] if ;
+  dup 0 >= [ dup 100 <= ] [ false ] if ;
 
 : judge ( i64 -- i64 )
   needs [ in-range ]

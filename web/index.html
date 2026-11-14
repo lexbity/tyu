@@ -54,8 +54,9 @@
     <section id="editor-pane">
       <textarea id="editor" spellcheck="false"
         placeholder="Tyu is a stack language.&#10;Try: 1 2 +&#10;Define: : double ( i64 -- i64 ) dup + ;&#10;Print:  &quot;hi\n&quot; platform.io.log  (after importing platform/linux)"></textarea>
+      <aside id="lab-guide" hidden aria-live="polite"></aside>
       <div id="editor-actions">
-        <button id="run" class="primary" title="reset the session and run the whole buffer (Mod-Enter)">run <kbd>Ctrl+Enter</kbd></button>
+        <button id="run" class="primary" title="start fresh and execute main or the buffer's phrase (Mod-Enter)">run <kbd>Ctrl+Enter</kbd></button>
         <button id="submit" class="secondary" title="submit into the live session (Shift-Mod-Enter)">submit <kbd>Ctrl+Shift+Enter</kbd></button>
         <button id="step" class="tertiary" title="resume a fuel-suspended phrase (Ctrl+.)">step <kbd>Ctrl+.</kbd></button>
         <span id="mode-badge" class="mode-badge" hidden></span>

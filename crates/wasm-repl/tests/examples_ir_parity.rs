@@ -187,10 +187,7 @@ fn labs_ir_render_is_byte_equal_to_langc() {
             }
         }
     }
-    assert!(
-        checked >= 20,
-        "the labs IR-parity leg covered the green corpus ({checked})"
-    );
+    assert_eq!(checked, 17, "IR parity covers every executable green lab");
     assert!(
         reds_checked >= 20,
         "the labs IR-parity leg covered the red corpus ({reds_checked})"

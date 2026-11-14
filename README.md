@@ -76,6 +76,13 @@ model that accumulates definitions transactionally. Every artifact it loads is
 SHA-256-pinned and hash-verified before use; nothing renders rich text, no
 servers, no post-boot network.
 
+**Run** starts a fresh program and calls a module's `main` in either interpreter
+or wasm32 mode. **Submit** keeps the live session and compiles module declarations;
+submit `main` to call it in that session. Green labs print their demonstration
+and an `S` completion marker; an `F` line means a check failed. Labs that need
+native tasks, channels, hardware, or packaging tools show their requirements
+and disable browser execution.
+
 ```bash
 bash ci/wasm.sh                     # build the artifact set into web/pkg/
 cd web && python3 -m http.server 8080

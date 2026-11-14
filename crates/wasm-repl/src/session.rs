@@ -365,6 +365,22 @@ impl ReplSession {
         submission: &[u8],
         search: &[&dyn SourceTable],
     ) -> SubmitResult {
+        self.submit(submission, search, false)
+    }
+
+    /// Run a fresh program. Module buffers execute `main`; fragment buffers
+    /// execute their phrase. Submit retains its compile-only module semantics.
+    pub fn run(&mut self, submission: &[u8], search: &[&dyn SourceTable]) -> SubmitResult {
+        self.reset();
+        self.submit(submission, search, true)
+    }
+
+    fn submit(
+        &mut self,
+        submission: &[u8],
+        search: &[&dyn SourceTable],
+        run: bool,
+    ) -> SubmitResult {
         let split = split_submission(submission);
         if !split.has_content {
             // Comment-only / empty submission: no-op re-render (DEC-3). The
@@ -588,7 +604,15 @@ impl ReplSession {
         let ir_now = Some(rendered);
         self.compiled = Some(built.clone());
 
-        if split.phrase.is_none() || split.phrase.as_deref().is_some_and(|p| p.is_empty()) {
+        let has_phrase = split.phrase.as_deref().is_some_and(|p| !p.is_empty());
+        let run_main = run
+            && !has_phrase
+            && built
+                .module
+                .words
+                .iter()
+                .any(|w| w.name.as_bytes() == b"main");
+        if !has_phrase && !run_main {
             // Definitions only: no run (DEC-3); stack unchanged. The trace
             // snapshot covers the LAST submission only (DEC-20) — this
             // submission had no phrase.
@@ -612,7 +636,11 @@ impl ReplSession {
             fuel: state.fuel,
         };
         let entry_fuel = state.fuel.remaining();
-        let outcome = Engine::new(&built).run(entry, &mut state, &mut *self.periph);
+        let outcome = Engine::new(&built).run(
+            if run_main { b"main" } else { entry },
+            &mut state,
+            &mut *self.periph,
+        );
 
         // The phrase trace is derived from the journal + outcome (§7.4) — a
         // walk over the journal, never a clone (D-W4). The header pins the

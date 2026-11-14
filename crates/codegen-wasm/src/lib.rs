@@ -236,30 +236,43 @@ impl<'a> WasmBackend<'a> {
 
     /// The word's stack-slot local count: the verified peak (the IR's
     /// `StackBound.high` is growth-above-entry, so the absolute peak is
-    /// `in_len + extra`; unbounded words size for the platform cap) plus
+    /// `in_len + extra`; unbounded words use a conservative block bound) plus
     /// one headroom slot — the `Swap` arm exchanges through the slot just
     /// above the live height.
     fn slot_locals(w: &lir::Word) -> usize {
         let peak = match w.bound.high {
-            lir::High::Top => STACK_CAP,
+            // An unbounded transitive peak (for example recursion) does not
+            // require 4096 locals in EVERY call frame. Each block's entry
+            // height plus all of its possible pushes is a conservative
+            // bound on this frame's own slots, independent of callees.
+            lir::High::Top => w
+                .blocks
+                .iter()
+                .map(|block| {
+                    block.entry_stack.len()
+                        + block
+                            .ops
+                            .iter()
+                            .map(|op| match op.kind {
+                                lir::OpKind::Call { sig, .. } => sig.out_len as usize,
+                                _ => 1,
+                            })
+                            .sum::<usize>()
+                })
+                .max()
+                .unwrap_or(w.sig.in_len as usize)
+                .min(STACK_CAP),
             lir::High::Slots(extra) => w.sig.in_len as usize + extra as usize,
         };
         peak.max(w.sig.in_len as usize) + 1
     }
 
     /// The wasm local index of an IR `LocalGet/Set{slot}`: IR locals are a
-    /// namespace SEPARATE from the data stack. Slots below `in_len` ARE the
-    /// wasm params (locals 0..in_len — the prologue's param move is then a
-    /// self-assign, and the initial data stack IS the declared inputs);
-    /// slots at/above live in their own i64 locals declared after the
-    /// plumbing (slot pool, dispatch cursor). Wasm assigns group locals
-    /// AFTER the params, so every index is in_len-shifted.
+    /// namespace separate from the data stack, including input locals.
+    /// Stack operations may overwrite parameter slots after a binding has
+    /// saved their values. Declared locals follow the pool and cursor.
     fn declared_local(slot: u16, in_len: usize, slots: usize) -> u32 {
-        if (slot as usize) < in_len {
-            slot as u32
-        } else {
-            (in_len + slots + 1 + (slot as usize - in_len)) as u32
-        }
+        (in_len + slots + 1 + slot as usize) as u32
     }
 
     fn declared_local_with_scratch(
@@ -268,11 +281,7 @@ impl<'a> WasmBackend<'a> {
         slots: usize,
         has_scratch: bool,
     ) -> u32 {
-        if has_scratch && (slot as usize) >= in_len {
-            (in_len + slots + 2 + (slot as usize - in_len)) as u32
-        } else {
-            Self::declared_local(slot, in_len, slots)
-        }
+        Self::declared_local(slot, in_len, slots) + u32::from(has_scratch)
     }
 
     fn mmio_width(w: &lir::Word, ty: lir::TypeId) -> Result<u8, CodegenError> {
@@ -719,14 +728,6 @@ impl<'a> WasmBackend<'a> {
         let out = &mut *ctx.out;
         let h = &mut *ctx.h;
         let body_calls = &mut *ctx.body_calls;
-        macro_rules! push {
-            () => {{
-                let hh = *h;
-                out.push(OP_LOCAL_SET);
-                uleb(out, hh as u64);
-                *h += 1;
-            }};
-        }
         macro_rules! span_args {
             () => {{
                 out.push(OP_I32_CONST);
@@ -786,9 +787,13 @@ impl<'a> WasmBackend<'a> {
                     Callee::Word(n.to_vec())
                 };
                 pcall!(callee);
-                for _ in 0..out_len {
-                    push!();
+                // Wasm leaves the LAST result on top. Store results from
+                // top to bottom to retain Tyu's declared output order.
+                for i in (0..out_len).rev() {
+                    out.push(OP_LOCAL_SET);
+                    uleb(out, (*h + i) as u64);
                 }
+                *h += out_len;
             }
             _ => return Ok(false),
         }
@@ -1126,19 +1131,20 @@ impl<'a> WasmBackend<'a> {
                 lir::TypeClass::Slice => {
                     // Native model: a 16-byte {ptr, len} frame descriptor;
                     // the wasm analogue is this site's fixed descriptor
-                    // slot (§6.6 scoped area). Stack: [ptr] → [desc].
+                    // slot (§6.6 scoped area). Stack: [ptr] → [ptr, desc].
                     let desc = self.next_scoped_desc()?;
-                    pop!(); // ptr (value stays on the wasm stack)
-                            // desc[0] = ptr
+                    // Wasm stores consume address, then value.
                     out.push(OP_I32_CONST);
                     sleb(out, desc);
+                    out.push(OP_LOCAL_GET);
+                    uleb(out, (*h - 1) as u64); // preserve the borrowed value
                     out.push(OP_I64_STORE);
                     memarg(out, 0);
                     // desc[8] = len
-                    out.push(OP_I64_CONST);
-                    sleb(out, len as i64);
                     out.push(OP_I32_CONST);
                     sleb(out, desc + 8);
+                    out.push(OP_I64_CONST);
+                    sleb(out, len as i64);
                     out.push(OP_I64_STORE);
                     memarg(out, 0);
                     out.push(OP_I64_CONST);
@@ -1597,8 +1603,7 @@ impl CodegenBackend for WasmBackend<'_> {
         let slots = Self::slot_locals(w);
         let func_index = self.funcs.len();
 
-        // Declared locals beyond the params (IR locals are a separate
-        // namespace from the data stack — each lives in its own wasm local).
+        // Every IR local, including input bindings, has its own Wasm local.
         let mut max_declared = in_len;
         for blk in w.blocks.iter() {
             for op in blk.ops.iter() {
@@ -1609,10 +1614,9 @@ impl CodegenBackend for WasmBackend<'_> {
                 }
             }
         }
-        let declared_overflow = max_declared.saturating_sub(in_len);
         // Local GROUP declaration (the leading uleb is the GROUP count, not
         // the local count): the slot pool (i64), the dispatch cursor (i32),
-        // a memory/MMIO scratch (i64), then declared-overflow locals (i64).
+        // a memory/MMIO scratch (i64), then the IR locals (i64).
         // Wasm assigns group locals
         // AFTER the params — the pool aliases params 0..in_len (the initial
         // data stack IS the declared inputs), so the cursor's index is
@@ -1630,13 +1634,25 @@ impl CodegenBackend for WasmBackend<'_> {
         groups += 1;
         locals_group(&mut decls, 1, VAL_I64);
         groups += 1;
-        if declared_overflow > 0 {
-            locals_group(&mut decls, declared_overflow, VAL_I64);
+        if max_declared > 0 {
+            locals_group(&mut decls, max_declared, VAL_I64);
             groups += 1;
         }
         uleb(&mut hdr, groups as u64);
         hdr.extend_from_slice(&decls);
         let mut body = hdr;
+
+        // IR input locals initially contain the arguments, independently
+        // of the stack slots that initially alias the Wasm parameters.
+        for i in 0..in_len {
+            body.push(OP_LOCAL_GET);
+            uleb(&mut body, i as u64);
+            body.push(OP_LOCAL_SET);
+            uleb(
+                &mut body,
+                Self::declared_local_with_scratch(i as u16, in_len, slots, true) as u64,
+            );
+        }
 
         // For single-block words (the common case), emit straight-line code.
         // Multi-block words use the dispatch ladder (DEC-41 fallback: single-block

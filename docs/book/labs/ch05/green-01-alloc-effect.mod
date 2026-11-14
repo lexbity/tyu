@@ -2,7 +2,7 @@
 # grab allocates from a region and says so: performs {alloc} is the label
 # on the tin, checked into the word's interface. The region is created,
 # used for one typed store/load round-trip, and destroyed.
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Grab;
 import platform/linux { platform.io.log };
 import platform/mem;
@@ -19,6 +19,7 @@ import platform/mem;
 : check ( bool -- ) not [ "F\n" platform.io.log ] [ ] if ;
 
 : main ( -- i64 )
+  "Checking alloc effect: create region, allocate, store/load 42, destroy region\n" platform.io.log
   grab
   "S\n" platform.io.log 0 ;
 export { main };

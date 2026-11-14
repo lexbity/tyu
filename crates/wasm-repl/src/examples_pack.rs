@@ -13,9 +13,9 @@
 //! non-Ok.
 //!
 //! The native-only rules (and the explicit exception table) record the
-//! as-built ground truth of the browser REPL: module submissions COMPILE —
-//! imports are signature-only, so a lab's `main` cannot be invoked and the
-//! session cannot reproduce run-time traps. Each rule names its reason;
+//! browser's execution limits: Run invokes `main`, but tasks, channels,
+//! native measurement and multi-module tools need their native platform.
+//! Each rule names its reason;
 //! the emitted module carries them verbatim to the UI.
 //!
 //! Determinism (G58): sorted iteration, no map iteration order, a hand-rolled
@@ -35,9 +35,8 @@ pub struct LabFile {
     pub content: String,
 }
 
-/// The example kind (§5.4): `runnable` compiles in the browser session
-/// (green teaches "the checker accepts"; red teaches "the checker explains
-/// itself"); `native-only` cannot be taught in the browser and says why.
+/// `runnable` executes successfully or demonstrates a compile diagnostic;
+/// `native-only` requires the book's native tool/platform workflow.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Runnable,
@@ -45,10 +44,9 @@ pub enum Kind {
 }
 
 /// The behavioral expectation (§5.4's closed set, as-built): `ok` — the
-/// submission compiles clean; `diag` — the checker rejects it with `code`
+/// program executes cleanly; `diag` — the checker rejects it with `code`
 /// (or some code, when `code` is `null`); `trap` is reserved for run-time
-/// demos and is never emitted by the as-built classifier (see the module
-/// docs: the session cannot run `main`).
+/// demos that retain their native tool workflow in this pack.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Expect {
     Ok,
@@ -88,15 +86,10 @@ fn native_only_reason(chapter: &str, id: &str, stem: &str) -> Option<String> {
     if chapter == "ch14" {
         return Some("book prose snippet (not a runnable REPL lab)".to_string());
     }
-    // Engine labs: runtime-behavior demos. They compile cleanly, but the
-    // point is the run-time trap — which the session cannot show (module
-    // submissions compile; `main` is not invoked through import-only
-    // interfaces).
+    // Engine demos retain their native tool/hardware workflow here.
     if stem.starts_with("engine-") {
         return Some(
-            "runtime-trap demo — the session compiles modules but cannot run \
-             main through import-only interfaces"
-                .to_string(),
+            "runtime-trap demo — use the book's native run command and trap transcript".to_string(),
         );
     }
     // Exact exceptions (as-built divergences, each verified by probe).
@@ -106,6 +99,18 @@ fn native_only_reason(chapter: &str, id: &str, stem: &str) -> Option<String> {
         // Tasks are rejected at the REPL boundary (E9156).
         "ch12/green-01-spawn-join-run" | "ch12/green-02-two-workers" => {
             "tasks — rejected on the browser platform (E9156)"
+        }
+        "ch05/green-03-the-discharge" | "ch12/green-03-sleep" => {
+            "task scheduling — yield/sleep has no browser runtime implementation"
+        }
+        "ch07/green-02-channel-custody" => {
+            "channels — make/send/recv has no browser runtime implementation"
+        }
+        "ch06/interlude-deep-stack" => {
+            "native stack measurement — run under QEMU to compare the H marker with the compiler's bound"
+        }
+        "ch13/green-01-ping" => {
+            "module packaging and signing — use the chapter's native tool commands"
         }
         // Red only on the board target: the hosted interface ships
         // platform/channel, so the hosted-spec session compiles it clean.
@@ -351,7 +356,7 @@ pub fn classify_examples(files: &[LabFile]) -> Result<Vec<Example>, String> {
                 _ => Expect::Diag { code: None },
             }
         } else if stem.starts_with("green-") || stem.starts_with("interlude-") {
-            // Greens and interludes teach "compiles clean". A declared
+            // Greens execute cleanly. A declared
             // header code (a red-style expectation on a green lab) is
             // layout drift — refused, never guessed around.
             match header_expect(&f.content) {

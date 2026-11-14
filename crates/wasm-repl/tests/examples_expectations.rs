@@ -1,8 +1,8 @@
 //! G58's behavioral expectation leg (PLAN-WASM-2 W5, §Q2/§5.4): the packer's
 //! `expect` tags are derived from filenames and headers, never from running
 //! the labs — so THIS test runs them. Every runnable example in the real
-//! corpus is submitted to a fresh session: a green/interlude lab MUST
-//! compile Ok; a red lab MUST be rejected, with the checker's code equal to
+//! corpus is run in a fresh session: a green lab MUST execute, reach S,
+//! and emit no F; a red lab MUST be rejected, with the checker's code equal to
 //! the packed `expect.code` whenever that is non-null. The labs corpus is
 //! read-only input; a failure here is a classification finding, never a
 //! golden-regen.
@@ -111,6 +111,7 @@ fn every_runnable_example_pinned_behaviorally() {
     // their rules were probe-verified in W3 and live in the table.)
     let mut greens = 0usize;
     let mut reds = 0usize;
+    let mut failures = Vec::new();
     for ex in &packed {
         let Kind::Runnable = ex.kind else {
             assert!(
@@ -121,17 +122,23 @@ fn every_runnable_example_pinned_behaviorally() {
             continue;
         };
         let mut session = wasm_repl::ReplSession::new(wasm_repl::SessionOpts::default());
-        let status = session
-            .transactional_submit(ex.source.as_bytes(), &refs)
-            .status;
+        let status = session.run(ex.source.as_bytes(), &refs).status;
         match &ex.expect {
             Expect::Ok => {
-                assert!(
-                    matches!(status, wasm_repl::Status::Ok),
-                    "{} packs green but the checker says {status:?}",
-                    ex.id
-                );
                 greens += 1;
+                if !matches!(status, wasm_repl::Status::Ok)
+                    || !session.out_total().ends_with(b"S\n")
+                    || session
+                        .out_total()
+                        .split(|b| *b == b'\n')
+                        .any(|line| line == b"F")
+                {
+                    failures.push(format!(
+                        "{}: {status:?}, output {:?}",
+                        ex.id,
+                        String::from_utf8_lossy(session.out_total())
+                    ));
+                }
             }
             Expect::Diag { code } => {
                 let wasm_repl::Status::CompileError { diag } = &status else {
@@ -154,6 +161,12 @@ fn every_runnable_example_pinned_behaviorally() {
             }
         }
     }
-    assert!(greens >= 20, "green coverage ({greens})");
+    // Task/channel, QEMU measurement and packaging demos require native tools.
+    assert_eq!(greens, 17, "executable green coverage");
     assert!(reds >= 20, "red coverage ({reds})");
+    assert!(
+        failures.is_empty(),
+        "green labs must execute their checks and reach the success marker:\n{}",
+        failures.join("\n")
+    );
 }

@@ -348,7 +348,7 @@ function renderExamples(examples, query = "") {
       if (ex.kind === "runnable") {
         badge.textContent =
           ex.expect?.outcome === "diag" ? "red" : "green";
-        badge.classList.add("ok");
+        badge.classList.add(ex.expect?.outcome === "diag" ? "diag" : "ok");
       } else {
         badge.textContent = "native-only";
         badge.classList.add("native-only");
@@ -365,6 +365,35 @@ function renderExamples(examples, query = "") {
 // FR-25: loading sets the buffer and resets the session; unsaved edits are
 // confirmed away; native-only examples load read-only with their reason.
 let loadedSource = null;
+let loadedExample = null;
+
+function nativeExampleLoaded() {
+  return loadedExample?.kind === "native-only" && editor.currentDoc() === loadedSource;
+}
+
+function showLabGuide(ex) {
+  const guide = $("lab-guide");
+  guide.replaceChildren();
+  guide.hidden = false;
+  const title = document.createElement("strong");
+  title.textContent = ex.title;
+  const purpose = document.createElement("p");
+  // The book's own introductory comments describe the demonstration.
+  const header = ex.source.split("\n").slice(1);
+  const lines = [];
+  for (const line of header) {
+    if (!line.startsWith("#")) break;
+    lines.push(line.replace(/^#\s?/, ""));
+  }
+  purpose.textContent = lines.join(" ");
+  const expectation = document.createElement("p");
+  expectation.textContent = ex.kind === "native-only"
+    ? `Native tools required: ${ex.reason}`
+    : ex.expect?.outcome === "diag"
+      ? `Run to see the expected compile error${ex.expect.code ? ` E${ex.expect.code}` : ""}.`
+      : "Run executes main. S marks completion; any F line reports a failed check. Read the demonstration above the marker, then change an input and run again.";
+  guide.append(title, purpose, expectation);
+}
 
 function bufferIsDirty() {
   const doc = editor.currentDoc();
@@ -385,6 +414,13 @@ async function loadExample(ex) {
   editor.setDoc(ex.source);
   editor.setReadOnly(ex.kind === "native-only");
   loadedSource = ex.source;
+  loadedExample = ex;
+  showLabGuide(ex);
+  runBtn.disabled = ex.kind === "native-only";
+  submitBtn.disabled = ex.kind === "native-only";
+  stepBtn.disabled = true;
+  $("run-main-hint").textContent = "";
+  $("backend-notice").hidden = true;
   if (ex.kind === "native-only") {
     showDiag(`native-only — ${ex.reason ?? ""}`);
   } else {
@@ -394,7 +430,7 @@ async function loadExample(ex) {
   setModeBadge("program", "program · run resets");
   setStatus(
     "ready",
-    `interp · example loaded · stack ${replInstance.stack().length} · words ${replInstance.words().length} · fuel ${Math.round(fuel / 1_000_000)}M`
+    `${backendModeEl.value} · example loaded · stack ${replInstance.stack().length} · words ${replInstance.words().length} · fuel ${Math.round(fuel / 1_000_000)}M`
   );
   examplesEl.querySelectorAll(".example.target").forEach((el) => el.classList.remove("target"));
   const target = examplesEl.querySelector(`[data-example-id="${CSS.escape(ex.id)}"]`);
@@ -494,15 +530,13 @@ function renderResult(repl, result, mode) {
     pageFail(`internal-invariant violation (E${d}): ${result.diag_message}`);
     return;
   }
-  // W7: when the compiled module exports `main`, the honest hint is that
-  // the session compiled it (DEC-3: modules do not run) — executing it is
-  // one explicit submit away.
+  // Submit compiles module declarations; Run also invokes main.
   const runMainHint = $("run-main-hint");
   if (
     (result.status === "ok" || result.status === "exited") &&
-    repl.words().some((w) => w.name === "main")
+    repl.words().some((w) => w.name === "main") && mode.includes("session")
   ) {
-    runMainHint.textContent = "main is exported — submit `main` to execute it";
+    runMainHint.textContent = "module compiled — Run executes main; submit `main` to call it in this session";
   } else {
     runMainHint.textContent = "";
   }
@@ -730,6 +764,7 @@ function wire(repl) {
   };
 
   const submitSession = () => {
+    if (nativeExampleLoaded()) return;
     if (localEditor.currentDoc().trimStart().startsWith("?")) {
       introspect();
       submitBtn.disabled = false;
@@ -756,9 +791,8 @@ function wire(repl) {
     notice.textContent = text;
   };
   const runInterpreter = (notice = "") => {
-    repl.reset();
     consoleEl.textContent = "";
-    const result = repl.submit(localEditor.currentDoc());
+    const result = repl.run(localEditor.currentDoc());
     renderResult(repl, result, "interp run");
     backendNotice(notice);
   };
@@ -816,6 +850,7 @@ function wire(repl) {
       }
     }
     consoleEl.textContent = new TextDecoder().decode(new Uint8Array(backendOutput));
+    if (backendOutput.length) selectTab("console");
     const summary = status === "trapped"
       ? `wasm · trapped ${exitCode}`
       : status === "exited"
@@ -866,8 +901,9 @@ function wire(repl) {
     renderTranscript();
   };
   const runProgram = async () => {
-    // The program model (DEC-19): reset + submit the whole buffer — every
-    // run a deterministic, shareable demo.
+    if (nativeExampleLoaded()) return;
+    $("run-main-hint").textContent = "";
+    // Run starts fresh and executes a module's main or a fragment's phrase.
     beginSubmit();
     submitBtn.disabled = true;
     backendModeEl.disabled = true;

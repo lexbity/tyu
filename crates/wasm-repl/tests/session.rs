@@ -52,6 +52,71 @@ fn is_contract_trap(st: &Status) -> bool {
     )
 }
 
+#[test]
+fn run_executes_main_once_and_submit_only_compiles_it() {
+    let search = common::sysroot_search();
+    let tables = refs(&search);
+    let src = b"module Hello; import platform/linux { platform.io.log };\n: main ( -- i64 ) \"hello\\n\" platform.io.log 0 ; export { main }; end;";
+    let mut sess = session();
+    assert_eq!(sess.transactional_submit(src, &tables).status, Status::Ok);
+    assert!(sess.out_total().is_empty());
+    for _ in 0..2 {
+        let result = sess.run(src, &tables);
+        assert_eq!(result.status, Status::Ok);
+        assert_eq!(sess.out_total(), b"hello\n");
+        assert_eq!(result.output_new, 0..6);
+        assert_eq!(sess.stack_cells().len(), 1);
+        assert_eq!(sess.stack_cells()[0].value_hex, b"0x0000000000000000");
+    }
+    assert_eq!(sess.run(b"1 2 +", &tables).status, Status::Ok);
+    assert!(sess.out_total().is_empty());
+    assert_eq!(sess.stack_cells()[0].value_hex, b"0x0000000000000003");
+}
+
+#[test]
+fn run_main_traps_keep_output_and_original_source_spans() {
+    let search = common::sysroot_search();
+    let tables = refs(&search);
+    let src = b"module Range; import platform/linux { platform.io.log };\nsubtype Percent = i64 range 0 .. 100;\n: main ( -- i64 ) \"before\\n\" platform.io.log 150 as Percent drop 0 ; export { main }; end;";
+    let mut sess = session();
+    let result = sess.run(src, &tables);
+    let Status::Trapped { code, span, .. } = result.status else {
+        panic!("expected subtype trap: {:?}", result.status);
+    };
+    assert_eq!(code, ir::TrapCode::SubtypeFail);
+    assert_eq!(&src[span.start..span.end], b"as");
+    assert_eq!(sess.doc_span(span), Some(span));
+    assert_eq!(sess.out_total(), b"before\n");
+    assert!(sess.stack_cells().is_empty());
+}
+
+#[test]
+fn optional_subtype_cast_returns_false_without_trapping() {
+    let search = common::sysroot_search();
+    let tables = refs(&search);
+    let mut sess = session();
+    let src = b"module Range; subtype Percent = i64 range 0 .. 100;\n: main ( -- bool bool ) 42 as? Percent swap drop 150 as? Percent swap drop ; end;";
+    assert_eq!(sess.run(src, &tables).status, Status::Ok);
+    let cells = sess.stack_cells();
+    assert_eq!(cells[0].value_hex, b"0x0000000000000001");
+    assert_eq!(cells[1].value_hex, b"0x0000000000000000");
+}
+
+#[test]
+fn book_two_sided_contract_rejects_both_out_of_range_inputs() {
+    let search = common::sysroot_search();
+    let tables = refs(&search);
+    let src = include_str!("../../../docs/book/labs/ch04/green-01-two-sided-range.mod");
+    for input in [-1, 101] {
+        let edited = src.replacen("0 set-range drop", &format!("{input} set-range drop"), 1);
+        let mut sess = session();
+        assert!(is_contract_trap(
+            &sess.run(edited.as_bytes(), &tables).status
+        ));
+        assert!(!sess.out_total().ends_with(b"S\n"));
+    }
+}
+
 // ---------------------------------------------------------------------------
 // DEC-4: the data stack persists across submits
 // ---------------------------------------------------------------------------

@@ -15,7 +15,7 @@
 //! - **Deterministic** (§Q6): no clocks, RNGs, or map ordering in the engine.
 //!   The `Peripheral` boundary is the sole nondeterminism source (P4).
 //! - **L2/L3 enforcement** (§Q4): Call depth/type checks, `StackBound` depth
-//!   checks, and `Cast`/`Bitcast` subtype-range checks are never elidable.
+//!   checks, and explicit subtype-range traps emitted in the IR.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -183,8 +183,8 @@ pub struct ExecState {
     pub fuel: Fuel,
     /// The undo journal / trace skeleton (§5, §7.3).
     pub journal: Journal,
-    /// L1 guard elision (§Q4): when set, `TrapIfFalse` runs as a no-op (the
-    /// emitted guard is skipped); L2/L3 are never affected.
+    /// L1 guard elision (§Q4): contract-failure `TrapIfFalse` guards are
+    /// skipped; other traps, including subtype guards, remain active.
     pub elide_guards: bool,
     /// The cursor of the next op to execute — the resume point (§Q6/§Q8:
     /// fuel exhaustion suspends here; `Engine::resume` continues from it).
@@ -783,14 +783,15 @@ impl<'c> Engine<'c> {
                     None => StepResult::Trap(TrapCode::StackOverflow, op.span),
                 }
             }
-            OpKind::Cast { from, to } => match pop_any(state) {
-                Ok(v) => match self.step_cast(word, from, to, v) {
-                    Ok(out_slot) => {
-                        state.stack.push(out_slot);
-                        StepResult::Continue(next_op)
-                    }
-                    Err(()) => StepResult::Trap(TrapCode::SubtypeFail, op.span),
-                },
+            OpKind::Cast { to, .. } => match pop_any(state) {
+                Ok(v) => {
+                    // Cast is a representation-preserving retag. The IR
+                    // contains range guards for `as` and a boolean test for
+                    // `as?`; checking here would make `as?` trap before it
+                    // can return false (and disagree with native/Wasm).
+                    state.stack.push(Slot { ty: to, val: v.val });
+                    StepResult::Continue(next_op)
+                }
                 Err(f) => self.pop_fault(f, op.span, word, ValKind::Int),
             },
             OpKind::Bitcast { to, .. } => match pop_any(state) {
@@ -1020,7 +1021,7 @@ impl<'c> Engine<'c> {
                     let Value::Bool(b) = slot.val else {
                         unreachable!("pop_checked(Bool) returned a non-bool")
                     };
-                    if state.elide_guards {
+                    if state.elide_guards && code == TrapCode::ContractFail {
                         // L1 elision (§Q4): the emitted guard is skipped — the
                         // bool is consumed, control falls through. L2/L3
                         // interpreter invariants are unaffected.
@@ -1196,34 +1197,6 @@ impl<'c> Engine<'c> {
             }
             _ => Err(TrapCode::Unreachable),
         }
-    }
-
-    /// L3: `Cast` re-tags the value; for an integer subtype with a known
-    /// range, out-of-range is trap 21 (`SubtypeFail`) — never elidable (§Q4).
-    fn step_cast(
-        &self,
-        word: &ir::Word,
-        _from: ir::TypeId,
-        to: ir::TypeId,
-        v: Slot,
-    ) -> Result<Slot, ()> {
-        let base = word
-            .subtype_bases
-            .get(to.0 as usize)
-            .copied()
-            .unwrap_or(ir::TY_EMPTY);
-        if base != ir::TY_EMPTY {
-            if let Some(name) = word.types.get(to.0 as usize) {
-                if let Some(range) = self.compiled.subtype_range(name.as_bytes()) {
-                    if let Value::Int(val) = v.val {
-                        if val < range.min || val > range.max {
-                            return Err(());
-                        }
-                    }
-                }
-            }
-        }
-        Ok(Slot { ty: to, val: v.val })
     }
 
     fn step_load(

@@ -300,7 +300,7 @@ and the boundary moves with the problem.
 
 ```tyu
 # labs/ch02/green-01-arithmetic-check.mod — Lab 2.1 (green)
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module ArithmeticCheck;
 import platform/linux { platform.io.log };
 
@@ -308,6 +308,7 @@ import platform/linux { platform.io.log };
   not [ "F\n" platform.io.log ] [ ] if ;
 
 : main ( -- i64 )
+  "Checking arithmetic: 2+3=5, 10-3=7, 4*5=20, 3<5, 7>2\n" platform.io.log
   2 3 + 5 == check
   10 3 - 7 == check
   4 5 * 20 == check
@@ -350,7 +351,7 @@ confirm. (A failing-check variant of the lab was run for this transcript:
 
 ```tyu
 # labs/ch02/green-02-locals-dist2.mod — Lab 2.2 (green)
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Dist2;
 import platform/linux { platform.io.log };
 
@@ -363,6 +364,7 @@ import platform/linux { platform.io.log };
   y2 y1 - dup * + ;
 
 : main ( -- i64 )
+  "Checking locals: squared distance from (1,2) to (4,6) = 25\n" platform.io.log
   1 2 4 6 dist2 25 == check
   "S\n" platform.io.log
   0 ;
@@ -406,6 +408,7 @@ import platform/linux { platform.io.log };
   [ dup limit < ] [ 1 + ] while ;
 
 : main ( -- i64 )
+  "Checking while: count-up from 0 to 10 = 10\n" platform.io.log
   10 count-up 10 == [ "S\n" ] [ "F\n" ] if platform.io.log
   0 ;
 
@@ -423,7 +426,7 @@ explain using the words *net-zero* and *condition*.
 # labs/ch02/green-04-over-from-locals.mod — Lab 2.4 (green, build-the-vocabulary)
 # The checker ships three shuffles (dup swap drop); `over` is missing.
 # `over` is written here, in Tyu, out of locals — and tested.
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Over;
 import platform/linux { platform.io.log };
 
@@ -435,6 +438,7 @@ import platform/linux { platform.io.log };
   a b a ;
 
 : main ( -- i64 )
+  "Checking over: copy the second stack value while preserving both inputs\n" platform.io.log
   1 2 over + + 4 == check        # 1 2 1  ->  1+2+1 = 4
   7 8 over swap drop == check    # 7 8 7  ->  after swap/drop: 7 7, equal
   "S\n" platform.io.log

@@ -177,6 +177,14 @@ impl WasmRepl {
         JsSubmitResult::of(&self.session, result)
     }
 
+    /// Reset and execute a program buffer, including a module's `main`.
+    pub fn run(&mut self, src: &str) -> JsSubmitResult {
+        let tables: [&dyn SourceTable; 1] = [&self.search];
+        let result = self.session.run(src.as_bytes(), &tables);
+        self.stream_output(&result);
+        JsSubmitResult::of(&self.session, result)
+    }
+
     /// Compile a fresh Run submission to a nested Wasm module. Execution is
     /// performed by the page's Wasm runtime so its imports share the same
     /// output and peripheral devices as interpreter mode.

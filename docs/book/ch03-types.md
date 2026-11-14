@@ -279,7 +279,7 @@ that stops happening fails `ci/guards.sh G20` (self-cleaning).
 # An enum is a distinct type: its variants are pushed by name, and a word
 # declared to take a State accepts them — while an i64-expecting word will
 # not compile against them (that rejection is Lab 3.5).
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Enums;
 import platform/linux { platform.io.log };
 
@@ -291,6 +291,7 @@ end;
 : announce ( State -- ) drop ;
 
 : main ( -- i64 )
+  "Checking distinct enum inputs: State.Run and State.Idle accepted by announce\n" platform.io.log
   State.Run announce
   State.Idle announce
   "S\n" platform.io.log 0 ;
@@ -315,7 +316,7 @@ $ echo $?
 # A struct is a distinct composite type. There is no literal construction
 # on the current tree, so a Point arrives as a word parameter; words that
 # take and return a Point compile and run like any other word.
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Structs;
 import platform/linux { platform.io.log };
 
@@ -327,6 +328,7 @@ end;
 : pass ( Point -- Point ) ;
 
 : main ( -- i64 )
+  "Typechecked pass ( Point -- Point ); this lab does not construct a Point value\n" platform.io.log
   "S\n" platform.io.log 0 ;
 export { main };
 end;
@@ -343,7 +345,7 @@ reading — borrow, then typed load — is quoted with its real trace in §3.4.
 # labs/ch03/green-03-subtypes.mod — Lab 3.3 (green)
 # A subtype carries its range in the type. Words exchange the BASE type;
 # `as Percent` converts (and range-traps), `as? Percent` asks politely.
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Subtypes;
 import platform/linux { platform.io.log };
 
@@ -354,6 +356,7 @@ subtype Percent = i64 range 0 .. 100;
 : check ( bool -- ) not [ "F\n" platform.io.log ] [ ] if ;
 
 : main ( -- i64 )
+  "Checking Percent: 42 round-trips, as? accepts 7 and rejects 150 without trapping\n" platform.io.log
   42 as Percent take               # convert at the call site
   42 as Percent as i64 42 == check # round-trip through the subtype
   7 as? Percent swap drop check    # in range: ok = true

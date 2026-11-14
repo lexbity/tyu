@@ -1,7 +1,7 @@
 # labs/ch07/green-03-sequential-borrows.mod — Lab 7.3 (green)
 # One borrow at a time is always fine: two sequential borrow blocks over
 # the same array, each closed before the next opens.
-# Expected: silent clean run (exit 0, marker emitted, no F).
+# Expected: prints the demonstration, then S on completion; exit 0, no F.
 module Sequential;
 import platform/linux { platform.io.log };
 
@@ -9,6 +9,7 @@ import platform/linux { platform.io.log };
   &[ drop ] &[ drop ] ;
 
 : main ( -- i64 )
+  "Typechecked reborrow: two sequential borrow blocks; no array value is constructed\n" platform.io.log
   "S\n" platform.io.log 0 ;
 export { main };
 end;

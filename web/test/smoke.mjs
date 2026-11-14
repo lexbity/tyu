@@ -336,14 +336,54 @@ end;`;
       null,
       { timeout: 10_000 }
     );
-    await page.click(".cm-content");
-    await page.keyboard.press("ControlOrMeta+a");
-    await page.keyboard.insertText("1 1 +");
     await page.click("#run");
     await page.waitForFunction(() =>
       document.getElementById("status")?.textContent.includes("interp run ·"), null, { timeout: 10_000 });
     const greenStatus = await page.textContent("#status");
     assert(greenStatus.includes("ok"), `green example runs ok (${greenStatus})`);
+    assert(await page.textContent("#console") === "assembling in tyu\nS\n",
+      "the actual hello lab executes main and prints its full output");
+    assert((await page.textContent("#lab-guide")).includes("S marks completion"),
+      "lab guide explains the completion and failure markers");
+
+    const badgeColors = await page.evaluate(() => {
+      const green = document.querySelector('[data-example-id="ch01/green-01-hello"] .badge');
+      const red = document.querySelector('[data-example-id="ch02/red-01-underflow"] .badge');
+      return {
+        green: getComputedStyle(green).color,
+        red: getComputedStyle(red).color,
+        expectedRed: getComputedStyle(document.documentElement).getPropertyValue("--err").trim(),
+        redClass: red.classList.contains("diag") && !red.classList.contains("ok"),
+      };
+    });
+    assert(badgeColors.redClass && badgeColors.red !== badgeColors.green,
+      `red labels have a distinct error color (${JSON.stringify(badgeColors)})`);
+
+    // Run the real corpus in both substrates. Compilation alone used to
+    // pass even when no main ran, as? trapped, or a task import was missing.
+    const labs = await page.evaluate(async () => (await import("./pkg/examples.js")).EXAMPLES);
+    const greenLabs = labs.filter((ex) => ex.kind === "runnable" && ex.expect.outcome === "ok");
+    assert(greenLabs.length === 17, `all executable green labs covered (${greenLabs.length})`);
+    for (const ex of greenLabs) {
+      const outputs = [];
+      for (const backend of ["interp", "wasm"]) {
+        await page.click(`[data-backend="${backend}"]`);
+        // Confirm output also raises its tab in both execution modes.
+        await page.click("#tab-stack");
+        await run(ex.source);
+        const status = await page.textContent("#status");
+        const out = await page.textContent("#console");
+        outputs.push(out);
+        assert(status.includes(`${backend} ${backend === "interp" ? "run · ok" : "· ok"}`),
+          `${ex.id} executes in ${backend} (${status}; ${await page.textContent("#backend-notice")})`);
+        assert(out.endsWith("S\n") && !out.split("\n").includes("F") && out.length > 2,
+          `${ex.id} ${backend} prints a demonstration and completes without failed checks (${JSON.stringify(out)})`);
+        assert(await page.$eval("#panel-console", (el) => !el.hidden),
+          `${ex.id} ${backend} reveals console output`);
+      }
+      assert(outputs[0] === outputs[1], `${ex.id} output agrees across both backends`);
+    }
+    await page.click('[data-backend="interp"]');
 
     // Deep link → red example: the checker rejects with the EXPECTED code.
     await page.goto(`${base}#example=${encodeURIComponent("ch02/red-01-underflow")}`);
@@ -373,6 +413,8 @@ end;`;
     const afterType = await page.evaluate(() =>
       document.querySelector(".cm-content").textContent);
     assert(!afterType.includes("X"), `native-only buffer is read-only (${JSON.stringify(afterType)})`);
+    assert(await page.isDisabled("#run") && await page.isDisabled("#submit"),
+      "native-only labs explain their platform requirement and disable execution");
 
     // Unknown deep link: inline notice, page functional.
     await page.goto(`${base}#example=no-such-lab`);
@@ -629,20 +671,24 @@ end;`;
     const allCount = await page.$$eval("#examples .example", (els) => els.length);
     assert(allCount === 77, `clearing the filter restores the corpus (${allCount})`);
 
-    // The DEC-3 hint: a compiled module exporting main says how to run it.
+    // Submit compiles a module; Run invokes main and removes the compile hint.
     await page.goto(`${base}#example=${encodeURIComponent("ch01/green-01-hello")}`);
     await page.waitForFunction(
       () => document.querySelector("#examples .example.target"),
       null,
       { timeout: 10_000 }
     );
-    await page.click("#run");
-    await page.waitForFunction(() => !document.getElementById("run")?.disabled, null, { timeout: 10_000 });
+    await page.click("#submit");
     const mainHint = await page.textContent("#run-main-hint");
     assert(
       mainHint.includes("main") && mainHint.includes("submit"),
       `module compiles hint at the main submit (${JSON.stringify(mainHint)})`
     );
+    assert(await page.textContent("#console") === "", "Submit only compiles a module");
+    await page.click("#run");
+    await page.waitForFunction(() => !document.getElementById("run")?.disabled, null, { timeout: 10_000 });
+    assert(await page.textContent("#run-main-hint") === "", "Run clears the compile-only hint");
+    assert(await page.textContent("#console") === "assembling in tyu\nS\n", "Run then executes main");
 
     // Reload resets (Fresh state, §4.2).
     await page.reload({ waitUntil: "load" });
