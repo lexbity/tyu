@@ -113,7 +113,13 @@ fn labs_ir_render_is_byte_equal_to_langc() {
         let Kind::Runnable = ex.kind else {
             continue;
         };
-        let lab_path = labs.join(format!("{}.mod", ex.id));
+        // Browser editions have their own output code. Compile the exact
+        // displayed buffer natively so IR parity still compares equal inputs.
+        let scratch =
+            std::env::temp_dir().join(format!("tyu-browser-lab-parity-{}", std::process::id()));
+        std::fs::create_dir_all(&scratch).unwrap();
+        let lab_path = scratch.join("example.mod");
+        std::fs::write(&lab_path, &ex.source).unwrap();
 
         // The native verdict: `langc --emit=ir` for the same buffer.
         let native = Command::new(&langc)
@@ -127,7 +133,7 @@ fn labs_ir_render_is_byte_equal_to_langc() {
         let result = session.transactional_submit(ex.source.as_bytes(), &refs);
 
         match &ex.expect {
-            Expect::Ok => {
+            Expect::Ok | Expect::Trap { .. } => {
                 // Compile-clean labs: the IR pane is byte-equal to the
                 // native `--emit=ir` (DEC-13: one renderer, I-2).
                 assert!(
@@ -182,12 +188,12 @@ fn labs_ir_render_is_byte_equal_to_langc() {
                 }
                 reds_checked += 1;
             }
-            Expect::Trap { .. } => {
-                panic!("{} packs a trap expectation — never emitted", ex.id)
-            }
         }
     }
-    assert_eq!(checked, 17, "IR parity covers every executable green lab");
+    assert_eq!(
+        checked, 20,
+        "IR parity covers green and runtime-error demonstrations"
+    );
     assert!(
         reds_checked >= 20,
         "the labs IR-parity leg covered the red corpus ({reds_checked})"

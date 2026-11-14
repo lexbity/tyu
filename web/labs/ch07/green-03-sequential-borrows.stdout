@@ -1,0 +1,2 @@
+reborrow ( i64'4 -- i64'4 ): typechecked
+Two sequential borrow blocks accepted (no array value is constructed)

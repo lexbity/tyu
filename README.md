@@ -78,8 +78,10 @@ servers, no post-boot network.
 
 **Run** starts a fresh program and calls a module's `main` in either interpreter
 or wasm32 mode. **Submit** keeps the live session and compiles module declarations;
-submit `main` to call it in that session. Green labs print their demonstration
-and an `S` completion marker; an `F` line means a check failed. Labs that need
+submit `main` to call it in that session. Browser editions of the green labs
+print computed values; compilation errors and runtime traps appear in the console.
+Their sources and expected output live in `web/labs/`, separate from the native
+book fixtures. Labs that need
 native tasks, channels, hardware, or packaging tools show their requirements
 and disable browser execution.
 

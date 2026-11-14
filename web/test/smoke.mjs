@@ -240,6 +240,8 @@ end;`;
     await run(subtypeTrap);
     assert((await page.textContent("#status")).includes("wasm · trapped 21"), "backend subtype guard reports trap 21");
     assert((await page.textContent("#diag")).includes("E21"), "backend trap is visible in the diagnostic pane");
+    assert((await page.textContent("#console")).includes("error: E21 (value outside subtype range)"),
+      "backend runtime errors appear in the console");
     const trapDiag = await page.textContent("#diag");
     const castStart = subtypeTrap.indexOf("as Percent");
     assert(trapDiag.includes(`@${castStart}..${castStart + 2}`), `backend trap carries the exact source span (${trapDiag})`);
@@ -341,10 +343,10 @@ end;`;
       document.getElementById("status")?.textContent.includes("interp run ·"), null, { timeout: 10_000 });
     const greenStatus = await page.textContent("#status");
     assert(greenStatus.includes("ok"), `green example runs ok (${greenStatus})`);
-    assert(await page.textContent("#console") === "assembling in tyu\nS\n",
+    assert(await page.textContent("#console") === "assembling in tyu\n",
       "the actual hello lab executes main and prints its full output");
-    assert((await page.textContent("#lab-guide")).includes("S marks completion"),
-      "lab guide explains the completion and failure markers");
+    assert((await page.textContent("#lab-guide")).includes("computed results"),
+      "lab guide explains live console results");
 
     const badgeColors = await page.evaluate(() => {
       const green = document.querySelector('[data-example-id="ch01/green-01-hello"] .badge');
@@ -376,12 +378,44 @@ end;`;
         outputs.push(out);
         assert(status.includes(`${backend} ${backend === "interp" ? "run · ok" : "· ok"}`),
           `${ex.id} executes in ${backend} (${status}; ${await page.textContent("#backend-notice")})`);
-        assert(out.endsWith("S\n") && !out.split("\n").includes("F") && out.length > 2,
-          `${ex.id} ${backend} prints a demonstration and completes without failed checks (${JSON.stringify(out)})`);
+        assert(out === ex.output,
+          `${ex.id} ${backend} prints the computed result (${JSON.stringify(out)})`);
         assert(await page.$eval("#panel-console", (el) => !el.hidden),
           `${ex.id} ${backend} reveals console output`);
       }
       assert(outputs[0] === outputs[1], `${ex.id} output agrees across both backends`);
+    }
+    const trapLabs = labs.filter((ex) => ex.kind === "runnable" && ex.expect.outcome === "trap");
+    assert(trapLabs.length === 3, "three engine labs demonstrate runtime errors in the browser");
+    for (const ex of trapLabs) {
+      for (const backend of ["interp", "wasm"]) {
+        await page.click(`[data-backend="${backend}"]`);
+        await run(ex.source);
+        const output = await page.textContent("#console");
+        assert((await page.textContent("#status")).includes(`trapped ${ex.expect.code}`)
+          && output.includes(`error: E${ex.expect.code}`),
+          `${ex.id} ${backend} prints its expected runtime error`);
+        assert(!output.split("\n").some((line) => line === "S" || line === "F"),
+          `${ex.id} ${backend} shows the error without a harness marker`);
+      }
+    }
+    const distanceLab = labs.find((ex) => ex.id === "ch02/green-02-locals-dist2");
+    const rangeLab = labs.find((ex) => ex.id === "ch04/green-01-two-sided-range");
+    for (const backend of ["interp", "wasm"]) {
+      await page.click(`[data-backend="${backend}"]`);
+      await run(distanceLab.source.replace("1 2 4 6 dist2 number", "1 2 7 10 dist2 number"));
+      assert(await page.textContent("#console") === "distance² = 100\n",
+        `${backend} console prints the new computed value after editing an input`);
+      await run(distanceLab.source.replace("1 2 4 6 dist2 number",
+        "-9223372036854775807 1 - number -123 number 0 number 9 number 10 number 9223372036854775807 number"));
+      assert(await page.textContent("#console") === "distance² = -9223372036854775808\n-123\n0\n9\n10\n9223372036854775807\n",
+        `${backend} formats signed integers exactly, including both i64 limits`);
+      await run(rangeLab.source.replace("0 set-range number", "-1 set-range number"));
+      const failure = await page.textContent("#console");
+      assert(failure.startsWith("set-range(0) = \nerror: E20") && failure.includes("contract failed"),
+        `${backend} retains prior program output and prints the runtime error (${JSON.stringify(failure)})`);
+      assert(await page.$eval("#panel-console", (el) => !el.hidden),
+        `${backend} runtime errors stay visible in the console`);
     }
     await page.click('[data-backend="interp"]');
 
@@ -399,6 +433,8 @@ end;`;
     const redDiag = await page.textContent("#diag");
     assert(redStatus.includes("E3202"), `red example rejected with its expected code (${redStatus})`);
     assert(redDiag.includes("3202"), `diagnostic carries the code (${redDiag})`);
+    assert((await page.textContent("#console")).includes("error: E3202"),
+      "compile errors appear in the console");
 
     // Native-only: loads read-only with its reason banner.
     await page.goto(`${base}#example=${encodeURIComponent("ch12/green-01-spawn-join-run")}`);
@@ -493,6 +529,7 @@ end;`;
 
     // Click-to-source: the trap row's jump selects the span in the editor
     // (doc-anchored, I-9) — the selection equals the span's text.
+    await page.click("#tab-debug");
     await page.click("#frames .trap-row button");
     const selected = await page.evaluate(() => {
       const cm = document.querySelector(".cm-content");
@@ -688,7 +725,7 @@ end;`;
     await page.click("#run");
     await page.waitForFunction(() => !document.getElementById("run")?.disabled, null, { timeout: 10_000 });
     assert(await page.textContent("#run-main-hint") === "", "Run clears the compile-only hint");
-    assert(await page.textContent("#console") === "assembling in tyu\nS\n", "Run then executes main");
+    assert(await page.textContent("#console") === "assembling in tyu\n", "Run then executes main");
 
     // Reload resets (Fresh state, §4.2).
     await page.reload({ waitUntil: "load" });

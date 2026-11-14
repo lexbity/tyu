@@ -1,0 +1,2 @@
+pass ( Point -- Point ): typechecked
+Point fields: x: i32, y: i32 (no struct literal is constructed)

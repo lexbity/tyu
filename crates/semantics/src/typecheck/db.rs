@@ -161,7 +161,7 @@ pub fn build_nominal_db(module: &ModuleAst, src: &[u8]) -> Result<NominalDb, TcE
             variants
                 .push(EnumVariantInfo {
                     name: vname,
-                    value: 0,
+                    value: v.value,
                 })
                 .map_err(|_| TcError::EnumVariantCapacityExceeded { span: v.name })?;
         }
@@ -312,6 +312,19 @@ mod tests {
     use alloc::format;
     use alloc::vec::Vec;
     use frontend::parse::{AttrAst, DeclAst};
+
+    #[test]
+    fn enum_database_preserves_declared_discriminants() {
+        let src = b"module E; enum State : i64 Idle = 0 Run = 0x2a Error = -7 end; end;";
+        let module = frontend::parse::Parser::new(src)
+            .parse_module_ast()
+            .unwrap();
+        let db = build_nominal_db(&module, src).unwrap();
+        let variants = &db.enums.get(0).unwrap().variants;
+        assert_eq!(variants.get(0).unwrap().value, 0);
+        assert_eq!(variants.get(1).unwrap().value, 42);
+        assert_eq!(variants.get(2).unwrap().value, -7);
+    }
 
     fn isr_word(src: &mut Vec<u8>, decls: &mut FixedVec<DeclAst, 256>, name: &str, body: &str) {
         let ns = src.len();

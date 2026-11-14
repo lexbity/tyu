@@ -125,6 +125,22 @@ function showDiag(text) {
   }
 }
 
+function consoleError(text) {
+  const descriptions = {
+    20: "contract failed", 21: "value outside subtype range", 27: "unsupported import",
+    3202: "stack underflow", 3210: "unknown word", 3220: "declared stack effect does not match the body",
+    3246: "branches leave different stack depths", 9150: "execution fuel exhausted",
+  };
+  const code = text.match(/^E(\d+)/)?.[1];
+  if (descriptions[code]) text = text.replace(/^E\d+/, (prefix) => `${prefix} (${descriptions[code]})`);
+  if (consoleEl.textContent && !consoleEl.textContent.endsWith("\n")) {
+    consoleEl.textContent += "\n";
+  }
+  consoleEl.textContent += `error: ${text}\n`;
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+  selectTab("console");
+}
+
 // FR-33: the PAGE-FAIL view — a post-boot wasm trap (a thrown boundary
 // call) or an E9158-family status fails the page loudly with the artifact
 // hashes + engine version (§10). The un-guarded submit path is closed:
@@ -346,9 +362,9 @@ function renderExamples(examples, query = "") {
       const badge = document.createElement("span");
       badge.className = `badge ${ex.kind}`;
       if (ex.kind === "runnable") {
-        badge.textContent =
-          ex.expect?.outcome === "diag" ? "red" : "green";
-        badge.classList.add(ex.expect?.outcome === "diag" ? "diag" : "ok");
+        const outcome = ex.expect?.outcome;
+        badge.textContent = outcome === "trap" ? "trap" : outcome === "diag" ? "red" : "green";
+        badge.classList.add(outcome === "ok" ? "ok" : "diag");
       } else {
         badge.textContent = "native-only";
         badge.classList.add("native-only");
@@ -383,6 +399,7 @@ function showLabGuide(ex) {
   const lines = [];
   for (const line of header) {
     if (!line.startsWith("#")) break;
+    if (/^# (Native fixture:|Expected output is pinned)/.test(line)) continue;
     lines.push(line.replace(/^#\s?/, ""));
   }
   purpose.textContent = lines.join(" ");
@@ -391,7 +408,9 @@ function showLabGuide(ex) {
     ? `Native tools required: ${ex.reason}`
     : ex.expect?.outcome === "diag"
       ? `Run to see the expected compile error${ex.expect.code ? ` E${ex.expect.code}` : ""}.`
-      : "Run executes main. S marks completion; any F line reports a failed check. Read the demonstration above the marker, then change an input and run again.";
+      : ex.expect?.outcome === "trap"
+        ? `Run to see runtime error E${ex.expect.code} in the console. Output before the error is retained.`
+      : "Run executes main and prints the computed results. Change an input and run again to see its effect. Compilation errors and runtime traps appear in the console.";
   guide.append(title, purpose, expectation);
 }
 
@@ -493,15 +512,13 @@ function renderResult(repl, result, mode) {
   noteDiagnostics(result);
   bumpLint();
   renderDebugPanes(repl, result);
-  pushTranscript(mode, result);
   // The execution-model badge (W7 P3): the mode is visible before the
   // status line reports it after the fact.
   setModeBadge(
     mode.includes("session") ? "session" : "program",
     mode.includes("session") ? "session · accumulates" : "program · run resets"
   );
-  // A post-mortem backtrace lives in the debug tab — raise it (W7).
-  if (result.status === "trapped") selectTab("debug");
+  // Errors stay visible alongside program output; backtraces remain in Debug.
   // §7.4: one line, every field ABI data — mode · outcome · stack · words ·
   // fuel. No JS-side inference.
   const summary = repl.last_status();
@@ -555,6 +572,12 @@ function renderResult(repl, result, mode) {
     }
     showDiag(`E${d} @${result.diag_span_start}..${result.diag_span_end} ${result.diag_message}${detailText}`);
   }
+  if (result.status !== "ok" && result.status !== "exited") {
+    consoleError(diagEl.textContent);
+  } else if (result.status === "exited" && result.exit_code !== 0n) {
+    consoleError(`program exited with code ${result.exit_code}`);
+  }
+  pushTranscript(mode, result);
   stepBtn.disabled = result.status !== "fuel";
   submitBtn.disabled = false;
   runBtn.disabled = false;
@@ -670,10 +693,7 @@ function pushTranscript(mode, result) {
     status: result.status,
     diag_code: result.diag_code,
     diag_message: result.diag_message,
-    output: replInstance
-      .output_total()
-      .slice(result.output_start, result.output_end)
-      .toString(),
+    output: new TextDecoder().decode(replInstance.output_total().slice(result.output_start, result.output_end)),
     stack_depth: replInstance.stack().length,
   });
   while (transcript.length > TRANSCRIPT_CAP) transcript.shift();
@@ -850,6 +870,8 @@ function wire(repl) {
       }
     }
     consoleEl.textContent = new TextDecoder().decode(new Uint8Array(backendOutput));
+    if (status === "trapped") consoleError(diagEl.textContent);
+    else if (exitCode !== 0n) consoleError(`program exited with code ${exitCode}`);
     if (backendOutput.length) selectTab("console");
     const summary = status === "trapped"
       ? `wasm · trapped ${exitCode}`

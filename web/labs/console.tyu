@@ -1,0 +1,42 @@
+import platform/testio { testio.write-byte };
+
+# Decimal console formatting, implemented in Tyu. Negative remainders
+# keep the full i64 range representable, including -9223372036854775808.
+: subtract-place ( i64 i64 i64 -- i64 i64 )
+  => place => rest => digit
+  digit 1 + rest place - ;
+
+: decimal-place ( i64 bool i64 -- i64 bool )
+  => place => started => remaining
+  0 remaining
+  [ dup place <= ] [ place subtract-place ] while
+  => rest => digit
+  started digit 0 > or place -1 == or
+  [ digit 48 + testio.write-byte rest true ] [ rest false ] if ;
+
+: print-i64 ( i64 -- )
+  dup 0 < [ "-" platform.io.log ] [ 0 swap - ] if
+  false
+  -1000000000000000000 decimal-place
+  -100000000000000000 decimal-place
+  -10000000000000000 decimal-place
+  -1000000000000000 decimal-place
+  -100000000000000 decimal-place
+  -10000000000000 decimal-place
+  -1000000000000 decimal-place
+  -100000000000 decimal-place
+  -10000000000 decimal-place
+  -1000000000 decimal-place
+  -100000000 decimal-place
+  -10000000 decimal-place
+  -1000000 decimal-place
+  -100000 decimal-place
+  -10000 decimal-place
+  -1000 decimal-place
+  -100 decimal-place
+  -10 decimal-place
+  -1 decimal-place
+  drop drop ;
+
+: number ( i64 -- ) print-i64 "\n" platform.io.log ;
+: boolean ( bool -- ) [ "true\n" ] [ "false\n" ] if platform.io.log ;

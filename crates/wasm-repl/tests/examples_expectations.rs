@@ -1,8 +1,8 @@
 //! G58's behavioral expectation leg (PLAN-WASM-2 W5, §Q2/§5.4): the packer's
 //! `expect` tags are derived from filenames and headers, never from running
 //! the labs — so THIS test runs them. Every runnable example in the real
-//! corpus is run in a fresh session: a green lab MUST execute, reach S,
-//! and emit no F; a red lab MUST be rejected, with the checker's code equal to
+//! corpus is run in a fresh session: a browser green lab MUST execute and
+//! print its exact computed results; a red lab MUST be rejected, with its code equal to
 //! the packed `expect.code` whenever that is non-null. The labs corpus is
 //! read-only input; a failure here is a classification finding, never a
 //! golden-regen.
@@ -14,6 +14,26 @@ use wasm_repl::compile::SourceTable;
 use wasm_repl::examples_pack::{classify_examples, Expect, Kind, LabFile};
 
 struct MemTable(std::collections::BTreeMap<Vec<u8>, Arc<[u8]>>);
+
+#[test]
+fn browser_console_formats_full_signed_integer_range() {
+    let helpers = include_str!("../../../web/labs/console.tyu");
+    let source = format!("module Console; import platform/linux {{ platform.io.log }};\n: main ( -- i64 ) -9223372036854775807 1 - number -123 number 0 number 9 number 10 number 9223372036854775807 number 0 ;\n{helpers}\nend;");
+    let search = sysroot_search();
+    let refs: Vec<&dyn SourceTable> = search
+        .iter()
+        .map(|table| table.as_ref() as &dyn SourceTable)
+        .collect();
+    let mut session = wasm_repl::ReplSession::new(wasm_repl::SessionOpts::default());
+    assert_eq!(
+        session.run(source.as_bytes(), &refs).status,
+        wasm_repl::Status::Ok
+    );
+    assert_eq!(
+        session.out_total(),
+        b"-9223372036854775808\n-123\n0\n9\n10\n9223372036854775807\n"
+    );
+}
 
 impl SourceTable for MemTable {
     fn read(&self, path: &[u8]) -> Option<&[u8]> {
@@ -111,6 +131,7 @@ fn every_runnable_example_pinned_behaviorally() {
     // their rules were probe-verified in W3 and live in the table.)
     let mut greens = 0usize;
     let mut reds = 0usize;
+    let mut traps = 0usize;
     let mut failures = Vec::new();
     for ex in &packed {
         let Kind::Runnable = ex.kind else {
@@ -127,11 +148,7 @@ fn every_runnable_example_pinned_behaviorally() {
             Expect::Ok => {
                 greens += 1;
                 if !matches!(status, wasm_repl::Status::Ok)
-                    || !session.out_total().ends_with(b"S\n")
-                    || session
-                        .out_total()
-                        .split(|b| *b == b'\n')
-                        .any(|line| line == b"F")
+                    || Some(session.out_total()) != ex.output.as_deref().map(str::as_bytes)
                 {
                     failures.push(format!(
                         "{}: {status:?}, output {:?}",
@@ -153,20 +170,27 @@ fn every_runnable_example_pinned_behaviorally() {
                 }
                 reds += 1;
             }
-            Expect::Trap { .. } => {
-                panic!(
-                    "{} packs a trap expectation — the as-built classifier never emits those",
+            Expect::Trap { code } => {
+                let wasm_repl::Status::Trapped { code: actual, .. } = status else {
+                    panic!("{} must demonstrate a runtime trap: {status:?}", ex.id);
+                };
+                assert_eq!(
+                    Some(ir::trap_code_u32(actual)),
+                    *code,
+                    "{} trap code",
                     ex.id
-                )
+                );
+                traps += 1;
             }
         }
     }
     // Task/channel, QEMU measurement and packaging demos require native tools.
     assert_eq!(greens, 17, "executable green coverage");
     assert!(reds >= 20, "red coverage ({reds})");
+    assert_eq!(traps, 3, "runtime-error demonstration coverage");
     assert!(
         failures.is_empty(),
-        "green labs must execute their checks and reach the success marker:\n{}",
+        "browser labs must print their computed results exactly:\n{}",
         failures.join("\n")
     );
 }

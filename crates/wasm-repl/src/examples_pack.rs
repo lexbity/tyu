@@ -45,8 +45,7 @@ pub enum Kind {
 
 /// The behavioral expectation (§5.4's closed set, as-built): `ok` — the
 /// program executes cleanly; `diag` — the checker rejects it with `code`
-/// (or some code, when `code` is `null`); `trap` is reserved for run-time
-/// demos that retain their native tool workflow in this pack.
+/// (or some code, when `code` is `null`); `trap` demonstrates a runtime failure.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Expect {
     Ok,
@@ -67,6 +66,8 @@ pub struct Example {
     /// Native-only reason (empty for runnable examples).
     pub reason: String,
     pub source: String,
+    /// Exact console output of a browser edition, independent of execution.
+    pub output: Option<String>,
 }
 
 /// The native-only rules and exceptions, as `(id-or-pattern, reason)`.
@@ -87,7 +88,14 @@ fn native_only_reason(chapter: &str, id: &str, stem: &str) -> Option<String> {
         return Some("book prose snippet (not a runnable REPL lab)".to_string());
     }
     // Engine demos retain their native tool/hardware workflow here.
-    if stem.starts_with("engine-") {
+    if stem.starts_with("engine-")
+        && !matches!(
+            id,
+            "ch01/engine-broken-promise"
+                | "ch03/engine-broken-range"
+                | "ch04/engine-ensures-violated"
+        )
+    {
         return Some(
             "runtime-trap demo — use the book's native run command and trap transcript".to_string(),
         );
@@ -203,11 +211,13 @@ fn manifest_names(manifest: &str) -> Vec<(String, String)> {
 /// (run-time traps). `None` when the header declares neither — the
 /// extractor MUST NOT guess (§5.4).
 fn header_expect(content: &str) -> Option<Expect> {
+    let mut in_expectation = false;
     for line in content.lines() {
         if !line.starts_with('#') {
             break; // the header ends at the first non-comment line
         }
-        if !line.contains("Expected") {
+        in_expectation |= line.contains("Expected");
+        if !in_expectation {
             continue;
         }
         // Run-time trap: "traps at run time with CONTRACT_FAIL (trap code 20".
@@ -254,6 +264,44 @@ fn title_for(stem: &str, chapter: u32, manifest_name: Option<&str>) -> String {
         }
     }
     stem.to_string()
+}
+
+/// Browser editions print computed values; native book fixtures stay intact.
+fn browser_example(id: &str) -> Option<(String, &'static str)> {
+    macro_rules! edition {
+        ($path:literal) => {
+            (
+                include_str!(concat!("../../../web/labs/", $path, ".mod")),
+                include_str!(concat!("../../../web/labs/", $path, ".stdout")),
+            )
+        };
+    }
+    let (source, output) = match id {
+        "ch01/green-01-hello" => edition!("ch01/green-01-hello"),
+        "ch01/green-02-promise-kept" => edition!("ch01/green-02-promise-kept"),
+        "ch02/green-01-arithmetic-check" => edition!("ch02/green-01-arithmetic-check"),
+        "ch02/green-02-locals-dist2" => edition!("ch02/green-02-locals-dist2"),
+        "ch02/green-03-while-counter" => edition!("ch02/green-03-while-counter"),
+        "ch02/green-04-over-from-locals" => edition!("ch02/green-04-over-from-locals"),
+        "ch03/green-01-enums" => edition!("ch03/green-01-enums"),
+        "ch03/green-02-struct-resource" => edition!("ch03/green-02-struct-resource"),
+        "ch03/green-03-subtypes" => edition!("ch03/green-03-subtypes"),
+        "ch04/green-01-two-sided-range" => edition!("ch04/green-01-two-sided-range"),
+        "ch04/green-02-ensures" => edition!("ch04/green-02-ensures"),
+        "ch05/green-01-alloc-effect" => edition!("ch05/green-01-alloc-effect"),
+        "ch05/green-02-the-grant" => edition!("ch05/green-02-the-grant"),
+        "ch06/green-01-stack-shapes" => edition!("ch06/green-01-stack-shapes"),
+        "ch07/green-01-pointer-roundtrip" => edition!("ch07/green-01-pointer-roundtrip"),
+        "ch07/green-03-sequential-borrows" => edition!("ch07/green-03-sequential-borrows"),
+        "ch09/green-02-reused-loop-bodies" => edition!("ch09/green-02-reused-loop-bodies"),
+        _ => return None,
+    };
+    let at = source
+        .rfind("end;")
+        .expect("browser edition ends its module");
+    let mut source = source.to_string();
+    source.insert_str(at, include_str!("../../../web/labs/console.tyu"));
+    Some((source, output))
 }
 
 /// Classify and emit the whole corpus (§7.3). `files` is the complete
@@ -332,6 +380,7 @@ pub fn classify_examples(files: &[LabFile]) -> Result<Vec<Example>, String> {
                 expect: Expect::Ok,
                 reason,
                 source: f.content.clone(),
+                output: None,
             });
             continue;
         }
@@ -345,11 +394,22 @@ pub fn classify_examples(files: &[LabFile]) -> Result<Vec<Example>, String> {
                 expect: Expect::Ok,
                 reason,
                 source: f.content.clone(),
+                output: None,
             });
             continue;
         }
 
-        let expect = if stem.starts_with("red-") {
+        let expect = if stem.starts_with("engine-") {
+            match header_expect(&f.content) {
+                Some(expect @ Expect::Trap { .. }) => expect,
+                _ => {
+                    return Err(format!(
+                        "{}: runtime demo must declare its trap code",
+                        f.path
+                    ))
+                }
+            }
+        } else if stem.starts_with("red-") {
             match header_expect(&f.content) {
                 Some(Expect::Diag { code }) => Expect::Diag { code },
                 Some(Expect::Trap { code }) => Expect::Trap { code },
@@ -371,6 +431,7 @@ pub fn classify_examples(files: &[LabFile]) -> Result<Vec<Example>, String> {
         } else {
             return Err(format!("unclassifiable lab: {} (stem convention)", f.path));
         };
+        let browser = browser_example(&id);
         examples.push(Example {
             id,
             chapter: chapter_num(&chapter),
@@ -378,7 +439,11 @@ pub fn classify_examples(files: &[LabFile]) -> Result<Vec<Example>, String> {
             kind: Kind::Runnable,
             expect,
             reason: String::new(),
-            source: f.content.clone(),
+            source: browser
+                .as_ref()
+                .map(|(source, _)| source.clone())
+                .unwrap_or_else(|| f.content.clone()),
+            output: browser.map(|(_, output)| output.to_string()),
         });
     }
 
@@ -472,6 +537,10 @@ fn emit(examples: &[Example]) -> Result<Vec<u8>, String> {
                 write_code(&mut out, *code);
                 out.extend_from_slice(b" }");
             }
+        }
+        if let Some(output) = &e.output {
+            out.extend_from_slice(b", ");
+            write_kv(&mut out, "output", output);
         }
         out.extend_from_slice(b",\n    source: ");
         write_kv(&mut out, "", &e.source);

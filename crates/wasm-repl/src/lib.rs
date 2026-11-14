@@ -95,7 +95,8 @@ mod transactional_props;
 /// Engine surface version (PLAN-WASM-1 §10): bumped on any change to the
 /// REPL's execution semantics. The browser exposes it for bug reports; the
 /// wasm artifact hash plus this version identify a page's engine exactly.
-pub const ENGINE_VERSION: u32 = 8;
+pub const ENGINE_VERSION: u32 = 9;
+// v9: enum variants retain their declared numeric discriminants.
 // v8: Run executes a module's main while Submit remains compile-only;
 // Cast follows the IR's explicit range guards so as? can return false.
 // v7 (W7): `platform.io.log` gained a session implementation (the book's
