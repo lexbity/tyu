@@ -1,15 +1,17 @@
 [package]
 name = "loader-core"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Core loader implementation for Tyu `.lmod` modules."
+license.workspace = true
+repository.workspace = true
 
 # no_std — used by on-device loader and host-side testing.
 # CI runs both: `cargo test --workspace` (no encryption feature) and
 # `cargo test --features encryption -p loader-core` (or the workspace
 # variant in ci.yml).  Both states are meaningful.
 [dependencies]
-lmod = { path = "../lmod" }
+lmod = { workspace = true }
 hmac = { version = "0.12", default-features = false, optional = true }
 sha2 = { version = "0.10", default-features = false, optional = true }
 zeroize = { version = "1", default-features = false, optional = true }
@@ -18,8 +20,8 @@ zeroize = { version = "1", default-features = false, optional = true }
 hmac = { version = "0.12", default-features = false }
 sha2 = { version = "0.10", default-features = false }
 chacha20poly1305 = { version = "0.10", default-features = false }
-lmod-sign = { path = "../lmod-sign" }
-lmod-encrypt = { path = "../lmod-encrypt" }
+lmod-sign = { workspace = true }
+lmod-encrypt = { workspace = true }
 trybuild = "1"
 
 [features]

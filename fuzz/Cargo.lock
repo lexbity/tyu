@@ -93,9 +93,9 @@ dependencies = [
 name = "codegen-core"
 version = "0.1.0"
 dependencies = [
- "frontend",
- "ir",
  "lmod",
+ "tyu-frontend",
+ "tyu-ir",
 ]
 
 [[package]]
@@ -180,10 +180,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "frontend"
-version = "0.1.0"
-
-[[package]]
 name = "generic-array"
 version = "0.14.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -214,14 +210,6 @@ dependencies = [
  "libc",
  "r-efi",
  "wasip2",
-]
-
-[[package]]
-name = "harness-core"
-version = "0.1.0"
-dependencies = [
- "loader-core",
- "serde",
 ]
 
 [[package]]
@@ -262,14 +250,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01"
 dependencies = [
  "generic-array",
-]
-
-[[package]]
-name = "ir"
-version = "0.1.0"
-dependencies = [
- "frontend",
- "lmod",
 ]
 
 [[package]]
@@ -350,7 +330,6 @@ name = "loader-core"
 version = "0.1.0"
 dependencies = [
  "lmod",
- "zeroize",
 ]
 
 [[package]]
@@ -635,10 +614,7 @@ version = "0.1.0"
 dependencies = [
  "codegen-core",
  "diag-core",
- "frontend",
- "harness-core",
  "hex",
- "ir",
  "lang-symtab-gen",
  "libc",
  "lmod",
@@ -651,20 +627,51 @@ dependencies = [
  "sha2",
  "thiserror",
  "toml",
- "verifier",
+ "tyu-frontend",
+ "tyu-harness-core",
+ "tyu-ir",
+ "tyu-verifier",
  "zeroize",
 ]
+
+[[package]]
+name = "tyu-frontend"
+version = "0.1.0"
 
 [[package]]
 name = "tyu-fuzz"
 version = "0.0.0"
 dependencies = [
  "arbitrary",
- "ir",
  "libfuzzer-sys",
  "lmod",
  "tyu",
- "verifier",
+ "tyu-ir",
+ "tyu-verifier",
+]
+
+[[package]]
+name = "tyu-harness-core"
+version = "0.1.0"
+dependencies = [
+ "loader-core",
+ "serde",
+]
+
+[[package]]
+name = "tyu-ir"
+version = "0.1.0"
+dependencies = [
+ "lmod",
+ "tyu-frontend",
+]
+
+[[package]]
+name = "tyu-verifier"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+ "tyu-ir",
 ]
 
 [[package]]
@@ -681,14 +688,6 @@ checksum = "fc1de2c688dc15305988b563c3854064043356019f97a4b46276fe734c4f07ea"
 dependencies = [
  "crypto-common",
  "subtle",
-]
-
-[[package]]
-name = "verifier"
-version = "0.1.0"
-dependencies = [
- "ir",
- "sha2",
 ]
 
 [[package]]

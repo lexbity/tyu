@@ -1,13 +1,15 @@
 [package]
 name = "lang-symtab-gen"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Generate Tyu firmware runtime symbol tables from runtime objects."
+license.workspace = true
+repository.workspace = true
 
 [[bin]]
 name = "lang-symtab-gen"
 path = "src/main.rs"
 
 [dependencies]
-lmod = { path = "../lmod" }
+lmod = { workspace = true }
 object = "0.36"

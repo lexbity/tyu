@@ -1,8 +1,10 @@
 [package]
-name = "verifier"
-version = "0.1.0"
-edition = "2021"
+name = "tyu-verifier"
+version.workspace = true
+edition.workspace = true
 description = "Static verification subsystem: IR op semantics table, obligation model, interval discharge."
+license.workspace = true
+repository.workspace = true
 
 [features]
 # Test fixture builders used by the closure test surfaces across crates
@@ -11,9 +13,10 @@ description = "Static verification subsystem: IR op semantics table, obligation 
 test-util = []
 
 [lib]
+name = "verifier"
 
 [dependencies]
-ir = { path = "../ir" }
+ir = { workspace = true }
 sha2 = { version = "0.10", default-features = false }
 
 [dev-dependencies]

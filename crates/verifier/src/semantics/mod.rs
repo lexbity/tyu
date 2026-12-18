@@ -13,7 +13,7 @@
 //! match is the source of truth); the drift test
 //! `crates/verifier/tests/semantics_coverage.rs::semantics_artifact_is_current`
 //! regenerates it in-memory and fails on any difference. Regenerate the
-//! committed file with `TYU_EXPORT_SEMANTICS=1 cargo test -p verifier`.
+//! committed file with `TYU_EXPORT_SEMANTICS=1 cargo test -p tyu-verifier`.
 
 use ir::{
     AddrOfBase, Atom, BlockId, CapSet, CmpKind, EffectSet, OpKind, Sig, StackBound, TrapCode,

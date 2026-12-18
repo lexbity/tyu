@@ -1,15 +1,17 @@
 [package]
 name = "hosted"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Host-side runtime glue for Tyu binaries."
+license.workspace = true
+repository.workspace = true
 
 [lib]
 doctest = false
 
 [dependencies]
-loader-core = { path = "../loader-core", features = ["verify-manifest"] }
-lmod = { path = "../lmod" }
+loader-core = { workspace = true, features = ["verify-manifest"] }
+lmod = { workspace = true }
 
 [features]
 default = []

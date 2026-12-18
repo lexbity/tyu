@@ -33,6 +33,44 @@ exclude = [
   "fuzz",
 ]
 
+# Single source of truth for member metadata. `cargo publish` expands the
+# inherited fields into every packaged manifest.
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/lexbity/tyu"
+
+# Every workspace member, with BOTH a path and a version: the path keeps the
+# local build graph, the version is what `cargo publish` writes into the
+# packaged manifest once the path is stripped (a path-only dep is rejected:
+# "all dependencies must have a version requirement specified when
+# publishing"). Renamed entries keep the in-tree dependency key as their name
+# so member manifests, feature tables and source imports (`use ir::...`) are
+# unchanged; the crate's crates.io name lives in `package`.
+[workspace.dependencies]
+hosted = { path = "crates/hosted", version = "0.1.0" }
+hosted-rt = { path = "crates/hosted-rt", version = "0.1.0" }
+frontend = { package = "tyu-frontend", path = "crates/frontend", version = "0.1.0" }
+ir = { package = "tyu-ir", path = "crates/ir", version = "0.1.0" }
+verifier = { package = "tyu-verifier", path = "crates/verifier", version = "0.1.0" }
+codegen-core = { path = "crates/codegen-core", version = "0.1.0" }
+codegen-wasm = { path = "crates/codegen-wasm", version = "0.1.0" }
+codegen-x86_64 = { path = "crates/codegen-x86_64", version = "0.1.0" }
+codegen-arm = { path = "crates/codegen-arm", version = "0.1.0" }
+codegen-riscv = { path = "crates/codegen-riscv", version = "0.1.0" }
+lang-symtab-gen = { path = "crates/lang-symtab-gen", version = "0.1.0" }
+semantics = { package = "tyu-semantics", path = "crates/semantics", version = "0.1.0" }
+lmod = { path = "crates/lmod", version = "0.1.0" }
+lmod-pack = { path = "crates/lmod-pack", version = "0.1.0" }
+loader-core = { path = "crates/loader-core", version = "0.1.0" }
+harness-core = { package = "tyu-harness-core", path = "crates/harness-core", version = "0.1.0" }
+diag-core = { path = "crates/diag-core", version = "0.1.0" }
+rsp-client = { path = "crates/rsp-client", version = "0.1.0" }
+tyu = { path = "crates/tyu", version = "0.1.0" }
+lmod-encrypt = { path = "crates/lmod-encrypt", version = "0.1.0" }
+lmod-sign = { path = "crates/lmod-sign", version = "0.1.0" }
+
 # Panic=abort is intentional: the hosted-rt crate provides a custom panic handler
 # and the compiler pipeline uses manual Drop (assume_init_drop) in several places.
 # A panic that unwinds could double-free or leave memory in an inconsistent state.

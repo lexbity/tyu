@@ -12,8 +12,8 @@ arbitrary = { version = "1", features = ["derive"] }
 libfuzzer-sys = "0.4"
 lmod = { path = "../crates/lmod" }
 tyu = { path = "../crates/tyu" }
-verifier = { path = "../crates/verifier" }
-ir = { path = "../crates/ir" }
+verifier = { package = "tyu-verifier", path = "../crates/verifier" }
+ir = { package = "tyu-ir", path = "../crates/ir" }
 
 [[bin]]
 name = "parse_container"

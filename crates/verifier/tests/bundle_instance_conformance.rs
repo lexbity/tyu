@@ -17,7 +17,7 @@
 //!   committed files must byte-match (the band rule applies to the bundle
 //!   surface too).
 //!
-//! Regenerate with `TYU_REGEN_BUNDLE_VECTORS=1 cargo test -p verifier
+//! Regenerate with `TYU_REGEN_BUNDLE_VECTORS=1 cargo test -p tyu-verifier
 //! --test bundle_instance_conformance`.
 
 mod common;

@@ -1,8 +1,16 @@
 [package]
 name = "lang-assemble"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Assembly emission glue for Tyu code generation."
+license.workspace = true
+repository.workspace = true
+# Not publishable: the binary is `no_std` with its own panic handler and must
+# be built with panic=abort. The workspace profile supplies that in-tree, but
+# a packaged crate cannot carry it without a non-root profile, which Cargo
+# ignores with a warning on every workspace build. Distributed via the
+# release tarball instead.
+publish = false
 
 [[bin]]
 name = "lang-assemble"
@@ -15,6 +23,6 @@ test = false
 doctest = false
 
 [dependencies]
-hosted = { path = "../hosted" }
-hosted-rt = { path = "../hosted-rt" }
-codegen-core = { path = "../codegen-core" }
+hosted = { workspace = true }
+hosted-rt = { workspace = true }
+codegen-core = { workspace = true }

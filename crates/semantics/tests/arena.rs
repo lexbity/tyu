@@ -1,5 +1,5 @@
 // Miri tests for ArenaAllocator.
-// Run: cargo +nightly miri test -p semantics --test arena
+// Run: cargo +nightly miri test -p tyu-semantics --test arena
 //
 // ArenaAllocator is heap-backed (Box<[MaybeUninit<Word>]>, P3 root-cause fix):
 // the words arena never lives on the stack. The tests run on the

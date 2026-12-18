@@ -1,8 +1,10 @@
 [package]
 name = "lmod-sign"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Signing tooling for `.lmod` modules."
+license.workspace = true
+repository.workspace = true
 
 [lib]
 name = "lmod_sign"
@@ -13,7 +15,7 @@ name = "lmod-sign"
 path = "src/main.rs"
 
 [dependencies]
-lmod = { path = "../lmod" }
+lmod = { workspace = true }
 hmac = { version = "0.12", default-features = false }
 sha2 = { version = "0.10", default-features = false }
 hex = "0.4"

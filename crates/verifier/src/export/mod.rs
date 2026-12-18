@@ -5,7 +5,7 @@
 //! interfaces. Hand-ported tables are disqualifying for port recognition
 //! (developer-proof-pipeline.md §Q11 item 1) — the committed port files are
 //! byte-drift-locked against this renderer
-//! (`TYU_EXPORT_PORTS=1 cargo test -p verifier --test export_drift`).
+//! (`TYU_EXPORT_PORTS=1 cargo test -p tyu-verifier --test export_drift`).
 //!
 //! Layering (developer-proof-pipeline.md §5): `verification/ports/*`
 //! consume generated artifacts; the generator edge (`verifier::export` →

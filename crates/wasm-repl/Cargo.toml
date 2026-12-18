@@ -1,8 +1,15 @@
 [package]
 name = "wasm-repl"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Tyu console interpreter fork (PLAN-WASM-1): the concrete fuel-metered interpreter over the production IR; no_std, zero-dependency, forbid(unsafe_code)."
+license.workspace = true
+repository.workspace = true
+# Not publishable standalone yet: examples_pack.rs embeds `web/labs/*` with
+# include_str! at compile time, and those files live outside this package
+# root, so a packaged crate would not build. Shipping it needs the lab corpus
+# moved into (or generated inside) the crate first.
+publish = false
 
 [features]
 # G52 red-path instrument (PLAN-WASM-1 §Q10 / AC-9): with this feature the
@@ -41,25 +48,25 @@ wasm-bindgen = "=0.2.108"
 # compiler-front layers it compiles with (parse → typecheck → IR structs).
 # All are `no_std` + zero-external-dep; nothing below talks to a filesystem
 # (the `SourceTable` seam, §Q12).
-ir = { path = "../ir" }
-frontend = { path = "../frontend" }
-semantics = { path = "../semantics" }
-verifier = { path = "../verifier" }
+ir = { workspace = true }
+frontend = { workspace = true }
+semantics = { workspace = true }
+verifier = { workspace = true }
 # The compiled platform descriptor type (P4): `compile` takes
 # `Option<&CompiledDescriptor>` and resolves the aperture table from it —
 # the descriptor *is* the target-spec's compiled board identity (§Q5/DEC-8),
 # and P4 deliberately wires platform packs through it (the plan's R-A
 # "codegen-core (target spec only)" grows exactly by this type).
-codegen-core = { path = "../codegen-core" }
+codegen-core = { workspace = true }
 # PLAN-WASM-2 B2: the optional browser backend uses the same zero-dependency
 # Wasm code generator in-process; its bytes cross into JS as an opaque module.
-codegen-wasm = { path = "../codegen-wasm" }
+codegen-wasm = { workspace = true }
 
 [dev-dependencies]
 # The frozen upstream surface the fork is pinned against (G52). `test-util`
 # is the verifier's existing dev-only feature: as a *dev*-dependency here it
 # is never part of a production build (FR-1).
-verifier = { path = "../verifier", features = ["test-util"] }
+verifier = { workspace = true, features = ["test-util"] }
 # Property tests (P2): transaction/aliasing invariants over the engine
 # (proptest is the repo's shared dev-dep for exactly this).
 proptest = "1"
@@ -67,4 +74,4 @@ proptest = "1"
 # tests/bin use (`ir`, `frontend`, `codegen-core`) resolve through
 # [dependencies] — regular deps are visible to test targets, so re-declaring
 # them as dev-deps would be a redundant duplicate.
-tyu = { path = "../tyu" }
+tyu = { workspace = true }

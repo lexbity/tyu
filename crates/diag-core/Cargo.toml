@@ -1,8 +1,10 @@
 [package]
 name = "diag-core"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Diagnostic record schema and decoder helpers."
+license.workspace = true
+repository.workspace = true
 
 [features]
 default = []
@@ -11,4 +13,4 @@ std = ["lmod"]
 [lib]
 
 [dependencies]
-lmod = { path = "../lmod", optional = true }
+lmod = { workspace = true, optional = true }

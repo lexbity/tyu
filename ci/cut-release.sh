@@ -170,10 +170,11 @@ fi
 # STEP 5 — cut (real mode only; dry-run prints the plan)
 # ---------------------------------------------------------------------------
 if [ "$DRY_RUN" -eq 1 ]; then
-    to_bump="$(for f in crates/*/Cargo.toml; do grep -q "^version = \"$VERSION\"" "$f" || echo "$f"; done | wc -l)"
+    to_bump=0
+    grep -q "^version = \"$VERSION\"" Cargo.toml || to_bump=1
     echo ""
     echo "--- dry-run plan (no side effects taken) ---"
-    say "version bump to $VERSION: $to_bump manifest(s) differ; cargo update -w --offline after"
+    say "version bump to $VERSION: workspace manifest $([ "$to_bump" -eq 1 ] && echo differs || echo current); cargo update -w --offline after"
     say "commit 'release: v$VERSION'"
     say "SSH-signed annotated tag: git -c gpg.format=ssh -c user.signingkey=$SIGNING_KEY tag -s $TAG -m 'tyu $VERSION'"
     say "tarball: git archive --format=tar.gz -o target/release-artifacts/tyu-${VERSION}.tar.gz $TAG"
@@ -189,21 +190,22 @@ echo ""
 say "STEP 5: cutting $TAG"
 mkdir -p target/release-artifacts
 
-# 5a — bump every crate manifest to $VERSION (current is always 0.x.0-mostly)
+# 5a — bump the workspace version to $VERSION (every member inherits it, and
+# the internal dependency requirements in [workspace.dependencies] must track
+# it or `cargo publish` would ask crates.io for the old release).
 bumped=0
-for f in crates/*/Cargo.toml; do
-    if grep -q '^version = "' "$f"; then
-        cur="$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$f" | head -n 1)"
-        if [ -n "$cur" ] && [ "$cur" != "$VERSION" ]; then
-            if ! sed -i.bak "s/^version = \"$cur\"/version = \"$VERSION\"/" "$f" 2>/dev/null; then
-                die "failed to bump $f"
-            fi
-            rm -f "$f.bak"
-            say "   bumped $f: $cur -> $VERSION"
-            bumped=1
-        fi
+cur="$(sed -n '/^\[workspace\.package\]/,/^\[/s/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+if [ -n "$cur" ] && [ "$cur" != "$VERSION" ]; then
+    if ! sed -i.bak \
+        -e "s/^version = \"$cur\"/version = \"$VERSION\"/" \
+        -e "/^\[workspace\.dependencies\]/,/^\[/ s/version = \"$cur\"/version = \"$VERSION\"/" \
+        Cargo.toml 2>/dev/null; then
+        die "failed to bump Cargo.toml"
     fi
-done
+    rm -f Cargo.toml.bak
+    say "   bumped workspace version: $cur -> $VERSION"
+    bumped=1
+fi
 if [ "$bumped" -eq 1 ]; then
     cargo update -w --offline >/dev/null
 fi

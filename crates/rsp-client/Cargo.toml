@@ -1,8 +1,10 @@
 [package]
 name = "rsp-client"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Hermetic GDB RSP client used by Tyu tests."
+license.workspace = true
+repository.workspace = true
 
 [lib]
 

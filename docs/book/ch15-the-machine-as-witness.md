@@ -195,7 +195,7 @@ catch.
 ### Lab 15.3 — The differential, on demand *(green)*
 
 ```console
-$ cargo test --release -p verifier --test rederive_differential
+$ cargo test --release -p tyu-verifier --test rederive_differential
 test result: ok. 2 passed; 0 failed
 ```
 

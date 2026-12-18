@@ -1,8 +1,10 @@
 [package]
 name = "lmod-encrypt"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Encryption tooling for `.lmod` modules."
+license.workspace = true
+repository.workspace = true
 
 [lib]
 name = "lmod_encrypt"
@@ -13,7 +15,7 @@ name = "lmod-encrypt"
 path = "src/main.rs"
 
 [dependencies]
-lmod = { path = "../lmod" }
+lmod = { workspace = true }
 # default-features = false keeps `crypto-common`'s `std` feature off, so this
 # crate does not leak `std` into the no_std crates it shares chacha20poly1305
 # with (loader-core, and transitively hosted/hosted-rt) under workspace feature

@@ -1,12 +1,14 @@
 [package]
 name = "codegen-x86_64"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "x86_64 code generation backend for Tyu."
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
-frontend     = { path = "../frontend" }
-ir           = { path = "../ir" }
-semantics    = { path = "../semantics" }
-codegen-core = { path = "../codegen-core" }
-lmod         = { path = "../lmod" }
+frontend = { workspace = true }
+ir = { workspace = true }
+semantics = { workspace = true }
+codegen-core = { workspace = true }
+lmod = { workspace = true }

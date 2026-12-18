@@ -127,7 +127,7 @@ jobs:
         # Authoritative backstop for the consolidation dead-API gate: any
         # orphaned item on the semantics surface fails the build. Catches new
         # dead code the named-symbol denylist in ci-lint.sh cannot see.
-        run: RUSTFLAGS="-D dead_code" cargo build --release -p semantics
+        run: RUSTFLAGS="-D dead_code" cargo build --release -p tyu-semantics
       - name: Workspace unit tests (all crates, default features)
         run: cargo test --workspace --release
         env:
@@ -383,9 +383,9 @@ jobs:
       - name: loader-core + lmod byte logic under Miri
         run: cargo +nightly-2026-09-29 miri test -p loader-core -p lmod
       - name: frontend/fixed — unsafe FixedVec tests under Miri
-        run: cargo +nightly-2026-09-29 miri test -p frontend --test fixed
+        run: cargo +nightly-2026-09-29 miri test -p tyu-frontend --test fixed
       - name: semantics/arena — unsafe manual-Drop tests under Miri
-        run: cargo +nightly-2026-09-29 miri test -p semantics --test arena
+        run: cargo +nightly-2026-09-29 miri test -p tyu-semantics --test arena
 
   # ---------------------------------------------------------------------------
   # Pin audit (PLAN-RELEASE-1 S3) — the committed toolchain pin is citable.

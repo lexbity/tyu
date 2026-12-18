@@ -1,14 +1,17 @@
 [package]
-name = "ir"
-version = "0.1.0"
-edition = "2021"
+name = "tyu-ir"
+version.workspace = true
+edition.workspace = true
 description = "Intermediate representation and verifier types for Tyu."
+license.workspace = true
+repository.workspace = true
 
 [lib]
+name = "ir"
 
 [dependencies]
-frontend = { path = "../frontend" }
-lmod = { path = "../lmod" }
+frontend = { workspace = true }
+lmod = { workspace = true }
 
 [dev-dependencies]
 proptest = "1"

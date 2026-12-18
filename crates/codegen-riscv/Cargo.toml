@@ -1,11 +1,13 @@
 [package]
 name = "codegen-riscv"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "RISC-V code generation backend for Tyu."
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
-frontend     = { path = "../frontend" }
-ir           = { path = "../ir" }
-codegen-core = { path = "../codegen-core" }
-lmod         = { path = "../lmod" }
+frontend = { workspace = true }
+ir = { workspace = true }
+codegen-core = { workspace = true }
+lmod = { workspace = true }

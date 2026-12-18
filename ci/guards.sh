@@ -1124,7 +1124,7 @@ failures=$((failures + g29_fail))
 # The first port's generated data layer + conformance runner are *material*
 # contracts of the developer-proof pipeline: the committed generated files
 # must carry the drift-lock and the completeness marker, the exporter test
-# must exist (`TYU_EXPORT_PORTS=1 cargo test -p verifier --test export_drift`
+# must exist (`TYU_EXPORT_PORTS=1 cargo test -p tyu-verifier --test export_drift`
 # regenerates; committed files byte-compare otherwise), and the port gate
 # (`ci/port.sh`) must be present and executable. The *port build itself* is
 # the blocking `ci/port.sh` job (separate CI tier — needs Lean); this gate

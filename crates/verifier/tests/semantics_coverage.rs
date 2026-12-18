@@ -6,7 +6,7 @@
 //!   variant has a row);
 //! - `src/semantics/ops.json` is byte-identical to the regenerated artifact
 //!   (drift fails CI); regenerate with
-//!   `TYU_EXPORT_SEMANTICS=1 cargo test -p verifier --test semantics_coverage`;
+//!   `TYU_EXPORT_SEMANTICS=1 cargo test -p tyu-verifier --test semantics_coverage`;
 //! - every row's mnemonic is the exact first token the `--emit=ir` printer
 //!   emits for its representative op (one canonical printer, two consumers);
 //! - the canonical check-form ops (the cmp/trap pairs the subtype-range and

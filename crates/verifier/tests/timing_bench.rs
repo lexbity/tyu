@@ -1,6 +1,6 @@
 //! NFR-1 timing bench (static-verification.md slice P5): the interval
 //! engine's per-word discharge cost. `#[ignore]`d by default — run with
-//! `cargo test -p verifier --test timing_bench -- --ignored --nocapture` (the
+//! `cargo test -p tyu-verifier --test timing_bench -- --ignored --nocapture` (the
 //! weekly CI job). The gate is a generous log-only bound (the engine is
 //! O(ops) per word with ≤ 16 blocks, so real cost is microseconds; the bound
 //! guards against accidental blowups, never flakes).

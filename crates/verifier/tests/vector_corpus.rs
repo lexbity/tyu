@@ -17,7 +17,7 @@
 //! - regeneration is deterministic (double-regen byte-equal);
 //! - committed files byte-match regeneration (the golden gate).
 //!
-//! Regenerate with `TYU_REGEN_VECTORS=1 cargo test -p verifier
+//! Regenerate with `TYU_REGEN_VECTORS=1 cargo test -p tyu-verifier
 //! --test vector_corpus`; a committed-file mismatch is a *reviewed update*
 //! (the band rule's spirit applies to the transfer table too).
 

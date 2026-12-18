@@ -1,13 +1,15 @@
 [package]
 name = "codegen-wasm"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "The wasm32-unknown-unknown codegen backend (PLAN-WASM-2 B1): a hand-rolled zero-dependency binary WebAssembly encoder + the §6.7 op mapping. R-C/DEC-35: NO external crates — the validator/runtime that check the output are CI tools, never dependencies."
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
-ir = { path = "../ir" }
-codegen-core = { path = "../codegen-core" }
-frontend = { path = "../frontend" }
+ir = { workspace = true }
+codegen-core = { workspace = true }
+frontend = { workspace = true }
 
 [features]
 # G54's miscompile selftest (AC-B1): a deliberately wrong opcode arm under

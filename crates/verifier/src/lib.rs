@@ -58,7 +58,7 @@ pub mod semantics;
 /// pipeline consumes it, and it must not compile into a production build.
 /// Its tests live in `tests/cross_surface.rs` and `tests/fragment_vectors.rs`
 /// and are likewise `test-util`-gated — run them with
-/// `cargo test -p verifier --features test-util`.
+/// `cargo test -p tyu-verifier --features test-util`.
 #[cfg(feature = "test-util")]
 pub mod src_interp;
 pub mod stmt;

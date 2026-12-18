@@ -43,7 +43,7 @@ msg 2 "  differential.sh: port built; rederive exe present: $([ -x "$PORT_DIR/.l
 msg 3 "  differential.sh: Rust re-derivation differential over ${N} programs (TYU_REDERIVE_E2E=1)"
 START=$(date +%s)
 ( cd "$ROOT" && TYU_REDERIVE_E2E=1 TYU_REDERIVE_N="$N" \
-    cargo test -q -p verifier --test rederive_differential rederive_differential_exact_agreement ) || {
+    cargo test -q -p tyu-verifier --test rederive_differential rederive_differential_exact_agreement ) || {
     msg 1 "  differential.sh: the re-derivation differential DIVERGED (port vs in-tree engine)"
     exit 1
 }
@@ -66,7 +66,7 @@ msg 2 "  differential.sh: automation-only proven build green (rederive discharge
 
 # --- the committed-corpus surface (always-on differential pin) -------------
 msg 3 "  differential.sh: committed rederive corpus (byte-stable + coverage)"
-( cd "$ROOT" && cargo test -q -p verifier --test rederive_differential committed_rederive_corpus_matches_regeneration ) || {
+( cd "$ROOT" && cargo test -q -p tyu-verifier --test rederive_differential committed_rederive_corpus_matches_regeneration ) || {
     msg 1 "  differential.sh: committed rederive corpus drifted from the generator"
     exit 1
 }

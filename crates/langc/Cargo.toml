@@ -1,8 +1,16 @@
 [package]
 name = "langc"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Single-module Tyu compiler CLI."
+license.workspace = true
+repository.workspace = true
+# Not publishable: the binary is `no_std` with its own panic handler and must
+# be built with panic=abort. The workspace profile supplies that in-tree, but
+# a packaged crate cannot carry it without a non-root profile, which Cargo
+# ignores with a warning on every workspace build. Distributed via the
+# release tarball instead.
+publish = false
 
 [features]
 # G54's red-path build deliberately corrupts one backend arm in the compiler
@@ -20,15 +28,15 @@ path = "src/main.rs"
 test = false
 
 [dependencies]
-hosted = { path = "../hosted" }
-hosted-rt = { path = "../hosted-rt" }
-frontend = { path = "../frontend" }
-semantics = { path = "../semantics" }
-ir = { path = "../ir" }
-codegen-core  = { path = "../codegen-core" }
-codegen-x86_64 = { path = "../codegen-x86_64" }
-codegen-wasm = { path = "../codegen-wasm" }
-codegen-arm   = { path = "../codegen-arm" }
-codegen-riscv = { path = "../codegen-riscv" }
-lmod           = { path = "../lmod" }
-verifier       = { path = "../verifier" }
+hosted = { workspace = true }
+hosted-rt = { workspace = true }
+frontend = { workspace = true }
+semantics = { workspace = true }
+ir = { workspace = true }
+codegen-core = { workspace = true }
+codegen-x86_64 = { workspace = true }
+codegen-wasm = { workspace = true }
+codegen-arm = { workspace = true }
+codegen-riscv = { workspace = true }
+lmod = { workspace = true }
+verifier = { workspace = true }

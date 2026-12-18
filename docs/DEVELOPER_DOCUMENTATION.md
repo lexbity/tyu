@@ -1153,8 +1153,8 @@ For loader failures:
 ### Run only part of the system locally
 Examples:
 ```bash
-cargo test -p frontend
-cargo test -p semantics
+cargo test -p tyu-frontend
+cargo test -p tyu-semantics
 cargo test -p loader-core
 tyu test --filter=corpus --manifest=fixtures/manifest.toml
 ```

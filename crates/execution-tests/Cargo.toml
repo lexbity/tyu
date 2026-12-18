@@ -1,27 +1,31 @@
 [package]
 name    = "execution-tests"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "QEMU-backed end-to-end execution tests for Tyu."
+license.workspace = true
+repository.workspace = true
+# Test-only harness crate (no published surface).
+publish = false
 
 [dependencies]
-codegen-core = { path = "../codegen-core" }
-harness-core = { path = "../harness-core" }
-diag-core = { path = "../diag-core", features = ["std"] }
-hosted = { path = "../hosted" }
-loader-core = { path = "../loader-core" }
-lmod = { path = "../lmod" }
-lmod-pack = { path = "../lmod-pack" }
-tyu = { path = "../tyu" }
+codegen-core = { workspace = true }
+harness-core = { workspace = true }
+diag-core = { workspace = true, features = ["std"] }
+hosted = { workspace = true }
+loader-core = { workspace = true }
+lmod = { workspace = true }
+lmod-pack = { workspace = true }
+tyu = { workspace = true }
 
 [dev-dependencies]
-codegen-arm = { path = "../codegen-arm" }
-codegen-riscv = { path = "../codegen-riscv" }
-codegen-wasm = { path = "../codegen-wasm" }
-codegen-x86_64 = { path = "../codegen-x86_64" }
-frontend = { path = "../frontend" }
-ir = { path = "../ir" }
-verifier = { path = "../verifier" }
+codegen-arm = { workspace = true }
+codegen-riscv = { workspace = true }
+codegen-wasm = { workspace = true }
+codegen-x86_64 = { workspace = true }
+frontend = { workspace = true }
+ir = { workspace = true }
+verifier = { workspace = true }
 serde_json = "1"
 
 [features]

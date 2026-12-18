@@ -2,7 +2,7 @@ namespace Tyu.IR
 
 /- The port's generated data layer (PLAN-VERIFY-3 P3.1), rendered by
 `crates/verifier/src/export/lean.rs` — DO NOT EDIT. Drift-locked:
-`TYU_EXPORT_PORTS=1 cargo test -p verifier --test export_drift`
+`TYU_EXPORT_PORTS=1 cargo test -p tyu-verifier --test export_drift`
 regenerates; the committed file must byte-match. -/
 /-- One printable op form: the canonical `--emit=ir` mnemonic (one
 constructor per row of `verifier::semantics`, 42 rows). -/

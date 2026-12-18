@@ -95,7 +95,7 @@ run_gate CR-03b "gen-render drift lock" \
 
 # --- CR-04: port CI — conformance + registry theorems (§11.4) -----------------
 run_gate CR-04 "port surface drift lock" \
-    cargo test -q -p verifier --test export_drift
+    cargo test -q -p tyu-verifier --test export_drift
 if [ -n "$ALL" ] && have_lean; then
     run_gate CR-04b "port conformance + audits (port tier)" \
         bash ci/port.sh lean
@@ -105,7 +105,7 @@ fi
 
 # --- CR-05: differential ≥10^5 exact agreement (§11.5) ------------------------
 run_gate CR-05 "committed rederive corpus pin" \
-    cargo test -q -p verifier --test rederive_differential committed_rederive_corpus_matches_regeneration
+    cargo test -q -p tyu-verifier --test rederive_differential committed_rederive_corpus_matches_regeneration
 if [ -n "$ALL" ] && have_lean; then
     run_gate CR-05b "≥10^5 differential (port tier)" \
         bash ci/differential.sh
@@ -129,7 +129,7 @@ fi
 
 # --- CR-07: determinism (§11.7) -----------------------------------------------
 run_gate CR-07 "statement encoder determinism" \
-    cargo test -q -p verifier --test stmt_encoder determinism
+    cargo test -q -p tyu-verifier --test stmt_encoder determinism
 run_gate CR-07b "cert package byte-identical assembly" \
     cargo test -q -p tyu --test cert_assembly two_deploys_produce_byte_identical_cert_index
 

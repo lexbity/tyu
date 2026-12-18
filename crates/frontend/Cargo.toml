@@ -1,10 +1,13 @@
 [package]
-name = "frontend"
-version = "0.1.0"
-edition = "2021"
+name = "tyu-frontend"
+version.workspace = true
+edition.workspace = true
 description = "Lexer, parser, spans, and token handling for Tyu source files."
+license.workspace = true
+repository.workspace = true
 
 [lib]
+name = "frontend"
 doctest = false
 
 [dependencies]

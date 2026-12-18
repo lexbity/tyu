@@ -28,7 +28,7 @@ verification/ports/lean/
 
 The `Tyu/IR/*.lean` and `Tyu/Mem.lean` files are rendered by
 `crates/verifier/src/export/lean.rs` and **must not be edited** — regenerate
-with `TYU_EXPORT_PORTS=1 cargo test -p verifier --test export_drift` and
+with `TYU_EXPORT_PORTS=1 cargo test -p tyu-verifier --test export_drift` and
 review the diff.
 
 ## What Phase P3 ships

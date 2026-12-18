@@ -1,8 +1,10 @@
 [package]
 name = "lmod-pack"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Pack ELF objects into `.lmod` containers."
+license.workspace = true
+repository.workspace = true
 
 [lib]
 name = "lmod_pack"
@@ -13,5 +15,5 @@ name = "lmod-pack"
 path = "src/main.rs"
 
 [dependencies]
-lmod = { path = "../lmod" }
+lmod = { workspace = true }
 sha2 = { version = "0.10", default-features = false }

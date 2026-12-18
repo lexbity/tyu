@@ -1,11 +1,13 @@
 [package]
 name = "hosted-rt"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Host runtime support for panic handling and hosted execution."
+license.workspace = true
+repository.workspace = true
 
 [lib]
 doctest = false
 
 [dependencies]
-hosted = { path = "../hosted" }
+hosted = { workspace = true }

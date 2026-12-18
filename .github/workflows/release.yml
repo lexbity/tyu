@@ -139,7 +139,7 @@ jobs:
         env:
           TYU_BIN_DIR: ${{ github.workspace }}/target/release
       - name: Dead-code gate (effect/context consolidation, S13)
-        run: RUSTFLAGS="-D dead_code" cargo build --release -p semantics
+        run: RUSTFLAGS="-D dead_code" cargo build --release -p tyu-semantics
       - name: Workspace unit tests (all crates, default features)
         run: cargo test --workspace --release
         env:

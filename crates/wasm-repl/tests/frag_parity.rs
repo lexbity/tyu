@@ -45,7 +45,7 @@ fn fragvec_corpus_agrees_with_committed_traces_and_frozen_upstream() {
     let raw = fs::read_to_string(corpus_path()).unwrap_or_else(|e| {
         panic!(
             "fragvec corpus missing at {} ({e}); regenerate with \
-             `TYU_REGEN_FRAG_VECTORS=1 cargo test -p verifier --features test-util \
+             `TYU_REGEN_FRAG_VECTORS=1 cargo test -p tyu-verifier --features test-util \
              --test fragment_vectors`",
             corpus_path().display()
         )

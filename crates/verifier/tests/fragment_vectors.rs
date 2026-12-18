@@ -1,7 +1,7 @@
 //! Fragment-vector conformance corpus (PLAN-VERIFY-3 P9.3).
 //!
 //! `verifier::src_interp` is gated behind the `test-util` feature (PLAN-WASM-1
-//! D-2, FR-15): run this file with `cargo test -p verifier --features test-util`.
+//! D-2, FR-15): run this file with `cargo test -p tyu-verifier --features test-util`.
 #![cfg(feature = "test-util")]
 //!
 //! The pure-fragment *source* surface (`Tyu/Src.lean` ↔ `verifier::src_interp`)
@@ -29,7 +29,7 @@
 //! including a wrong `swap`, the first real bug this corpus caught — diverges
 //! the corpus.
 //!
-//! Regenerate with `TYU_REGEN_FRAG_VECTORS=1 cargo test -p verifier
+//! Regenerate with `TYU_REGEN_FRAG_VECTORS=1 cargo test -p tyu-verifier
 //! --test fragment_vectors`; a committed-file mismatch is a reviewed update.
 
 use std::fmt::Write as _;

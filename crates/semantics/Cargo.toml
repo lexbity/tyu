@@ -1,14 +1,17 @@
 [package]
-name = "semantics"
-version = "0.1.0"
-edition = "2021"
+name = "tyu-semantics"
+version.workspace = true
+edition.workspace = true
 description = "Semantic analysis, typechecking, and effect checking for Tyu."
+license.workspace = true
+repository.workspace = true
 
 [lib]
+name = "semantics"
 doctest = false
 
 [dependencies]
-codegen-core = { path = "../codegen-core" }
-frontend = { path = "../frontend" }
-ir = { path = "../ir" }
-verifier = { path = "../verifier" }
+codegen-core = { workspace = true }
+frontend = { workspace = true }
+ir = { workspace = true }
+verifier = { workspace = true }

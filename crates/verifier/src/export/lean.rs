@@ -252,7 +252,7 @@ fn render_op_lean(rows: &[SemanticsRow]) -> String {
         "namespace Tyu.IR\n\n\
          /- The port's generated data layer (PLAN-VERIFY-3 P3.1), rendered by\n\
             `crates/verifier/src/export/lean.rs` — DO NOT EDIT. Drift-locked:\n\
-            `TYU_EXPORT_PORTS=1 cargo test -p verifier --test export_drift`\n\
+            `TYU_EXPORT_PORTS=1 cargo test -p tyu-verifier --test export_drift`\n\
             regenerates; the committed file must byte-match. -/\n\
          /-- One printable op form: the canonical `--emit=ir` mnemonic (one\n\
          constructor per row of `verifier::semantics`, {SEMANTICS_ROWS} rows). -/\n\

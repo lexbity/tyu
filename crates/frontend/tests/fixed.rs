@@ -1,5 +1,5 @@
 // Miri tests for FixedVec, IterMut, IntoIter — exercises all unsafe code paths.
-// Run: cargo +nightly miri test -p frontend --test fixed
+// Run: cargo +nightly miri test -p tyu-frontend --test fixed
 
 use frontend::fixed::FixedVec;
 

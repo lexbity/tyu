@@ -5,7 +5,7 @@
 //! the T-S theorem `Tyu.Src.transcription_run`).
 //!
 //! `verifier::src_interp` is gated behind the `test-util` feature (PLAN-WASM-1
-//! D-2, FR-15): run this file with `cargo test -p verifier --features test-util`.
+//! D-2, FR-15): run this file with `cargo test -p tyu-verifier --features test-util`.
 #![cfg(feature = "test-util")]
 //!
 //! Two layers:

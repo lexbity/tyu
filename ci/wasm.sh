@@ -132,7 +132,7 @@ g52_green() {
     # the proof. In the isolated dir every libverifier rlib is a product of
     # the featureless build below; checking ALL of them is sound (the dir is
     # only ever written by this gate). Gitignored via the `target` entry.
-    if CARGO_TARGET_DIR="$PWD/target/g52-prod" cargo build -p verifier --release \
+    if CARGO_TARGET_DIR="$PWD/target/g52-prod" cargo build -p tyu-verifier --release \
         > /tmp/verifier-prod-build.log 2>&1; then
         if ! command -v nm >/dev/null 2>&1; then
             msg $YELLOW "  G52: (nm unavailable; symbol-absence check skipped)"
@@ -154,7 +154,7 @@ g52_green() {
             elif [ "$sym_hit" -eq 1 ]; then
                 fail "featureless verifier build contains src_interp symbols (nm under target/g52-prod, FR-15)"
             else
-                msg $GREEN "  G52: production 'cargo build -p verifier' contains no src_interp symbols (FR-15)"
+                msg $GREEN "  G52: production 'cargo build -p tyu-verifier' contains no src_interp symbols (FR-15)"
             fi
         fi
     else
@@ -163,7 +163,7 @@ g52_green() {
 
     # The verifier's OWN corpus gates must still pass with the feature on
     # (the gating must not have orphaned the upstream tests).
-    if cargo test -p verifier --features test-util \
+    if cargo test -p tyu-verifier --features test-util \
         --test cross_surface --test fragment_vectors --release > /tmp/g52-verifier.log 2>&1; then
         msg $GREEN "  G52: upstream cross_surface + fragment_vectors green under --features test-util"
     else

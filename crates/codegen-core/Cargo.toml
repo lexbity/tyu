@@ -1,18 +1,20 @@
 [package]
 name = "codegen-core"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
 description = "Shared target and backend abstractions for Tyu code generation."
+license.workspace = true
+repository.workspace = true
 
 [lib]
 doctest = false
 
 [dependencies]
-ir = { path = "../ir" }
-frontend = { path = "../frontend" }
-lmod = { path = "../lmod" }
+ir = { workspace = true }
+frontend = { workspace = true }
+lmod = { workspace = true }
 
 [dev-dependencies]
-ir = { path = "../ir" }
-frontend = { path = "../frontend" }
-lmod = { path = "../lmod" }
+ir = { workspace = true }
+frontend = { workspace = true }
+lmod = { workspace = true }

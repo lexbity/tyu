@@ -112,19 +112,19 @@ name = "codegen-arm"
 version = "0.1.0"
 dependencies = [
  "codegen-core",
- "frontend",
- "ir",
  "lmod",
- "semantics",
+ "tyu-frontend",
+ "tyu-ir",
+ "tyu-semantics",
 ]
 
 [[package]]
 name = "codegen-core"
 version = "0.1.0"
 dependencies = [
- "frontend",
- "ir",
  "lmod",
+ "tyu-frontend",
+ "tyu-ir",
 ]
 
 [[package]]
@@ -132,9 +132,9 @@ name = "codegen-riscv"
 version = "0.1.0"
 dependencies = [
  "codegen-core",
- "frontend",
- "ir",
  "lmod",
+ "tyu-frontend",
+ "tyu-ir",
 ]
 
 [[package]]
@@ -142,8 +142,8 @@ name = "codegen-wasm"
 version = "0.1.0"
 dependencies = [
  "codegen-core",
- "frontend",
- "ir",
+ "tyu-frontend",
+ "tyu-ir",
 ]
 
 [[package]]
@@ -151,10 +151,10 @@ name = "codegen-x86_64"
 version = "0.1.0"
 dependencies = [
  "codegen-core",
- "frontend",
- "ir",
  "lmod",
- "semantics",
+ "tyu-frontend",
+ "tyu-ir",
+ "tyu-semantics",
 ]
 
 [[package]]
@@ -230,16 +230,16 @@ dependencies = [
  "codegen-wasm",
  "codegen-x86_64",
  "diag-core",
- "frontend",
- "harness-core",
  "hosted",
- "ir",
  "lmod",
  "lmod-pack",
  "loader-core",
  "serde_json",
  "tyu",
- "verifier",
+ "tyu-frontend",
+ "tyu-harness-core",
+ "tyu-ir",
+ "tyu-verifier",
 ]
 
 [[package]]
@@ -269,13 +269,6 @@ name = "foldhash"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
-
-[[package]]
-name = "frontend"
-version = "0.1.0"
-dependencies = [
- "proptest",
-]
 
 [[package]]
 name = "generic-array"
@@ -328,15 +321,6 @@ name = "glob"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0cc23270f6e1808e30a928bdc84dea0b9b4136a8bc82338574f23baf47bbd280"
-
-[[package]]
-name = "harness-core"
-version = "0.1.0"
-dependencies = [
- "loader-core",
- "serde",
- "serde_json",
-]
 
 [[package]]
 name = "hashbrown"
@@ -417,15 +401,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ir"
-version = "0.1.0"
-dependencies = [
- "frontend",
- "lmod",
- "proptest",
-]
-
-[[package]]
 name = "itoa"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -457,13 +432,13 @@ dependencies = [
  "codegen-riscv",
  "codegen-wasm",
  "codegen-x86_64",
- "frontend",
  "hosted",
  "hosted-rt",
- "ir",
  "lmod",
- "semantics",
- "verifier",
+ "tyu-frontend",
+ "tyu-ir",
+ "tyu-semantics",
+ "tyu-verifier",
 ]
 
 [[package]]
@@ -770,16 +745,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "semantics"
-version = "0.1.0"
-dependencies = [
- "codegen-core",
- "frontend",
- "ir",
- "verifier",
-]
-
-[[package]]
 name = "semver"
 version = "1.0.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1020,7 +985,6 @@ version = "0.1.0"
 dependencies = [
  "codegen-core",
  "diag-core",
- "harness-core",
  "hex",
  "hosted",
  "hosted-rt",
@@ -1030,7 +994,8 @@ dependencies = [
  "serde_json",
  "sha2",
  "tyu",
- "verifier",
+ "tyu-harness-core",
+ "tyu-verifier",
 ]
 
 [[package]]
@@ -1070,11 +1035,8 @@ version = "0.1.0"
 dependencies = [
  "codegen-core",
  "diag-core",
- "frontend",
- "harness-core",
  "hex",
  "hosted",
- "ir",
  "lang-symtab-gen",
  "libc",
  "lmod",
@@ -1088,8 +1050,55 @@ dependencies = [
  "sha2",
  "thiserror",
  "toml 0.8.23",
- "verifier",
+ "tyu-frontend",
+ "tyu-harness-core",
+ "tyu-ir",
+ "tyu-verifier",
  "zeroize",
+]
+
+[[package]]
+name = "tyu-frontend"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+]
+
+[[package]]
+name = "tyu-harness-core"
+version = "0.1.0"
+dependencies = [
+ "loader-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "tyu-ir"
+version = "0.1.0"
+dependencies = [
+ "lmod",
+ "proptest",
+ "tyu-frontend",
+]
+
+[[package]]
+name = "tyu-semantics"
+version = "0.1.0"
+dependencies = [
+ "codegen-core",
+ "tyu-frontend",
+ "tyu-ir",
+ "tyu-verifier",
+]
+
+[[package]]
+name = "tyu-verifier"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "sha2",
+ "tyu-ir",
 ]
 
 [[package]]
@@ -1118,15 +1127,6 @@ checksum = "fc1de2c688dc15305988b563c3854064043356019f97a4b46276fe734c4f07ea"
 dependencies = [
  "crypto-common",
  "subtle",
-]
-
-[[package]]
-name = "verifier"
-version = "0.1.0"
-dependencies = [
- "ir",
- "serde_json",
- "sha2",
 ]
 
 [[package]]
@@ -1241,12 +1241,12 @@ version = "0.1.0"
 dependencies = [
  "codegen-core",
  "codegen-wasm",
- "frontend",
- "ir",
  "proptest",
- "semantics",
  "tyu",
- "verifier",
+ "tyu-frontend",
+ "tyu-ir",
+ "tyu-semantics",
+ "tyu-verifier",
  "wasm-bindgen",
 ]
 
