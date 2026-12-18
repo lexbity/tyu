@@ -12,22 +12,6 @@ mod common;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn ensure_langc() {
-    // Capture stdio so the nested cargo never flips the shared test terminal
-    // to O_NONBLOCK; that flag leaks back to the outer `cargo test` harness,
-    // whose writes then panic with EAGAIN.
-    let out = Command::new(env!("CARGO"))
-        .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc"])
-        .output()
-        .expect("cargo build");
-    assert!(
-        out.status.success(),
-        "cargo build failed:\n{}",
-        String::from_utf8_lossy(&out.stderr)
-    );
-}
-
 fn tool_available(name: &str) -> bool {
     // Workspace binaries (langc, lmod-*) resolve through the shared chain
     // (TYU_BIN_DIR / target dirs) — a bare `which` cannot see them under CI,
@@ -78,10 +62,11 @@ fn temp_dir(label: &str) -> PathBuf {
 }
 
 fn langc_exe() -> PathBuf {
-    common::workspace_root()
-        .join("target")
-        .join("debug")
-        .join("langc")
+    // The shared e2e resolver: $TYU_BIN_DIR (CI: the release dir) first, then
+    // target/{debug,release}. A hardcoded target/debug path here silently
+    // diverged from every other e2e test and failed remotely where only the
+    // release artifact exists.
+    common::bin::resolve("langc")
 }
 
 fn sysroot_dir() -> PathBuf {
@@ -235,7 +220,6 @@ fn corpus_subtype_fail_21() {
     if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
         return;
     }
-    ensure_langc();
 
     let dir = temp_dir("corpus_21");
     let target = codegen_core::Target::X86_64UnknownNone;
@@ -321,7 +305,6 @@ fn corpus_contract_fail_20() {
     if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
         return;
     }
-    ensure_langc();
 
     let dir = temp_dir("corpus_20");
     let target = codegen_core::Target::X86_64UnknownNone;
