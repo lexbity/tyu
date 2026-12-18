@@ -1,5 +1,5 @@
 [package]
-name = "langc"
+name = "tyu-compiler"
 version.workspace = true
 edition.workspace = true
 description = "Single-module Tyu compiler CLI."
@@ -19,11 +19,11 @@ publish = false
 wasm-selftest = ["codegen-wasm/wasm-selftest"]
 
 [lib]
-name = "langc"
+name = "tyu_compiler"
 path = "src/lib.rs"
 
 [[bin]]
-name = "langc"
+name = "tyu-compiler"
 path = "src/main.rs"
 test = false
 

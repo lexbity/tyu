@@ -238,7 +238,7 @@ it: tyu/Gen carries no placeholders.
   `relies: ["T-S"]` and the statement hash carrying
   `refinement: "rp2350.uart-fr"` (§Q13/P13.1). The word is fragment-
   parseable BECAUSE the fixture omits the `addr_of`/`mmio_place` address
-  materialization langc's lowering inserts ahead of a real MMIO `vol_load`
+  materialization tyu-compiler's lowering inserts ahead of a real MMIO `vol_load`
   — those ops are NOT in `Tyu.Src.Op`, so a *full lowering's* MMIO word is
   refused at the source surface (`non-fragment-ops`; the fragment boundary
   of `Tyu/Src.lean`, §Q2). The example demonstrates the source-surface

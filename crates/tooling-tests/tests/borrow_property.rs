@@ -14,13 +14,13 @@
 
 use std::process::Command;
 
-fn langc_exe() -> std::path::PathBuf {
+fn compiler_exe() -> std::path::PathBuf {
     let workspace = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap();
-    workspace.join("target").join("debug").join("langc")
+    workspace.join("target").join("debug").join("tyu-compiler")
 }
 
 fn repo_sysroot() -> std::path::PathBuf {
@@ -166,7 +166,7 @@ resource a : u32 = 0;\n\
 
     let mod_path = dir.join("seq.mod");
     std::fs::write(&mod_path, &src).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .current_dir(dir)
         .arg("--emit=ir")
         .arg(format!("--sysroot={}", repo_sysroot().to_string_lossy()))

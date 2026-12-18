@@ -34,8 +34,8 @@ fn workspace_root() -> PathBuf {
     common::workspace_root()
 }
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -96,14 +96,14 @@ fn assert_corpus_artifact(module: &str, artifact_bytes: &[u8]) {
         .find(|(_, m)| *m == module)
         .map(|(f, _)| src_src.join(f))
         .expect("corpus source");
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--target={TARGET}"))
         .arg(format!("--out-dir={}", dir.display()))
         .arg(src.to_str().unwrap())
         .output()
-        .unwrap_or_else(|e| panic!("langc spawn: {e}"));
-    assert!(out.status.success(), "langc failed for {module}");
+        .unwrap_or_else(|e| panic!("tyu-compiler spawn: {e}"));
+    assert!(out.status.success(), "tyu-compiler failed for {module}");
     let gen = fs::read_dir(&dir)
         .unwrap()
         .filter_map(|e| e.ok())
@@ -123,7 +123,7 @@ fn assert_corpus_artifact(module: &str, artifact_bytes: &[u8]) {
         return;
     }
     // the artifact bytes differ only in the mtime-free JSON (deterministic) —
-    // compare exactly (langc is deterministic)
+    // compare exactly (tyu-compiler is deterministic)
     assert_eq!(
         gen_bytes, artifact_bytes,
         "committed artifact for {module} is stale — rerun TYU_REGEN_GEN_GOLDENS=1 and review"

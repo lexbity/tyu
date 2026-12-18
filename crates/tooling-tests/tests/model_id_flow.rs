@@ -8,7 +8,7 @@
 //!
 //! The pack is synthetic (schema 3, a real model id) but its metal is the
 //! real x86_64-unknown-none runtime, so the build exercises the full static
-//! path. A direct langc run with no `--model-semantics` is also pinned to
+//! path. A direct tyu-compiler run with no `--model-semantics` is also pinned to
 //! the §Q15 honest default (`unmodeled`) — identity is never invented.
 
 mod common;
@@ -82,21 +82,21 @@ concurrency = "unmodeled"
     .unwrap();
 }
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
-/// Direct-langc legs: the flag is the only identity source for a direct run,
+/// Direct-tyu-compiler legs: the flag is the only identity source for a direct run,
 /// and the absence of a bundle keeps the §Q15 `unmodeled` default.
 #[test]
-fn langc_defaults_to_unmodeled_and_passes_the_flag_through() {
+fn compiler_defaults_to_unmodeled_and_passes_the_flag_through() {
     common::ensure_bins();
-    let root = fresh_dir("langc");
+    let root = fresh_dir("tyu-compiler");
     write_modeled_pack(&root);
     let main = root.join("Main.mod");
     fs::write(&main, common::BUNDLE_MAIN_MOD).unwrap();
 
-    // langc consumes the *compiled* descriptor (`platform.desc`, E3647
+    // tyu-compiler consumes the *compiled* descriptor (`platform.desc`, E3647
     // otherwise); tyu compiles it for pack-backed runs. Mirror the manifest
     // path so this synthetic pack gets its compiled board identity.
     tyu::platform::ensure_compiled_descriptor(
@@ -111,7 +111,7 @@ fn langc_defaults_to_unmodeled_and_passes_the_flag_through() {
     ] {
         let out_dir = root.join(format!("out{}", expected));
         fs::create_dir_all(&out_dir).unwrap();
-        let mut cmd = Command::new(langc_exe());
+        let mut cmd = Command::new(compiler_exe());
         cmd.arg("--emit=obligations")
             .arg("--target=x86_64-unknown-none")
             .arg(format!(
@@ -125,7 +125,7 @@ fn langc_defaults_to_unmodeled_and_passes_the_flag_through() {
             .arg(format!("--out-dir={}", out_dir.display()))
             .args(&args)
             .arg(&main);
-        let st = cmd.status().expect("langc run");
+        let st = cmd.status().expect("tyu-compiler run");
         assert!(st.success(), "pass-1 failed for {expected:?}");
 
         let obl_path = out_dir.join("Main.obl.json");

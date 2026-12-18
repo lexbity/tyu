@@ -7,7 +7,7 @@
 //! §Q14 atomics) ONLY when the producing bundle declared
 //! `concurrency = "abstract-atomic"`; otherwise the affected obligations fail
 //! closed open with the `service-unmodeled` witness. This test drives the
-//! REAL port machinery (`gen` renderer, harvest, langc) over the
+//! REAL port machinery (`gen` renderer, harvest, tyu-compiler) over the
 //! `verification/ports/lean/tests/conc-fixture/` fixture (`module Conc`,
 //! model `tyu.model/linux-x86_64-hosted/1`; `roundtrip-pct` rounds a
 //! constant payload through a make-local channel and narrows the received
@@ -26,7 +26,7 @@
 //!      The opaque `$top` cast obligation (`::0`) stays `open` with
 //!      `opaque-site` — the honest refusal (the renderer's classification
 //!      for an obligation with no oel root, Render.lean `serviceClassify`).
-//!   3. **FR-5 consumption + concurrency staleness**: langc consuming the
+//!   3. **FR-5 consumption + concurrency staleness**: tyu-compiler consuming the
 //!      verdicts with `--concurrency=abstract-atomic` discharges the proven
 //!      site; consuming the SAME verdicts under `--concurrency=unmodeled` is
 //!      E6421-stale (the file's concurrency declaration differs from the
@@ -168,7 +168,7 @@ fn compile_conc(root: &Path, dir: &Path, concurrency: &str, proven: bool) -> (bo
             .display()
             .to_string(),
     );
-    let out = Command::new(common::bin::resolve("langc"))
+    let out = Command::new(common::bin::resolve("tyu-compiler"))
         .args(&args)
         .output()
         .unwrap();

@@ -3,7 +3,7 @@
 //! `[refinements]` device (`UARTFR` → `rp2350.uart-fr`) relativizes a
 //! developer certificate — the statement context carries the refinement, the
 //! kernel-checked theorem is harvested at the SOURCE surface (`T-S`), and
-//! langc's FR-5 consumption BINDS the certificate only when the consuming
+//! tyu-compiler's FR-5 consumption BINDS the certificate only when the consuming
 //! build carries the same refinement context (§Q3/P13.1 — without it the
 //! recompute is E6421-stale, fail-closed to open).
 //!
@@ -30,7 +30,7 @@
 //!      SOURCE-surface statement — with the port library; the harvest binds
 //!      it with `surface: "source"`, `proof.relies: ["T-S"]`, the refined
 //!      statement hash, and `model_semantics: "tyu.model/rp2350/1"`;
-//!   4. langc consumes the verdicts through `--refinements=<the same
+//!   4. tyu-compiler consumes the verdicts through `--refinements=<the same
 //!      context>` + `--bind-obl` and the site discharges; the run-once
 //!      negative (consumption without the context) stays healthy — the
 //!      recompute is E6421-stale, the site stays open, the check retained
@@ -184,7 +184,7 @@ fn run_harvest(dir: &Path) -> String {
     fs::read_to_string(&out).unwrap()
 }
 
-/// Compile the real source with langc under the rp2350 pack; returns
+/// Compile the real source with tyu-compiler under the rp2350 pack; returns
 /// `(success, stderr, out-dir)` (the FR-5 consumption leg).
 fn compile_with_refinements(
     root: &Path,
@@ -219,7 +219,7 @@ fn compile_with_refinements(
         ));
     }
     args.push(root.join(FIXTURE).join("Uart7.mod").display().to_string());
-    let out = Command::new(common::bin::resolve("langc"))
+    let out = Command::new(common::bin::resolve("tyu-compiler"))
         .args(&args)
         .output()
         .unwrap();
@@ -230,7 +230,7 @@ fn compile_with_refinements(
     )
 }
 
-/// The obligation ids discharged at langc (the `.verdicts.inTree.json`
+/// The obligation ids discharged at tyu-compiler (the `.verdicts.inTree.json`
 /// echo — only non-open records are listed). Open/retained sites are ABSENT,
 /// which is exactly the fail-closed stance this test asserts.
 fn echo_discharged_proof_ids(out_dir: &Path) -> Vec<String> {
@@ -364,7 +364,7 @@ fn refined_worked_example_harvests_and_binds_with_refinement_context() {
         "verdict carries the bundle model identity:\n{verdicts}"
     );
 
-    // 4. langc FR-5 consumption — the site must DISCHARGE with the refinement
+    // 4. tyu-compiler FR-5 consumption — the site must DISCHARGE with the refinement
     //    context in hand (even under `--verify-policy=proven` — the
     //    certificate is proof-class), and must stay OPEN with the check
     //    retained (E6421-stale, fail-closed — never a wrong discharge, never
@@ -372,7 +372,7 @@ fn refined_worked_example_harvests_and_binds_with_refinement_context() {
     let (ok, stderr, out) = compile_with_refinements(&root, &dir, true, true);
     assert!(
         ok,
-        "langc must bind the refined verdict with --refinements in context; stderr:\n{stderr}"
+        "tyu-compiler must bind the refined verdict with --refinements in context; stderr:\n{stderr}"
     );
     assert!(
         echo_discharged_proof_ids(&out)
@@ -384,7 +384,7 @@ fn refined_worked_example_harvests_and_binds_with_refinement_context() {
     let (ok_neg, stderr_neg, out_neg) = compile_with_refinements(&root, &dir, false, true);
     assert!(
         ok_neg,
-        "langc must stay healthy without the refinement in context (E6421-stale → open, check retained); stderr:\n{stderr_neg}"
+        "tyu-compiler must stay healthy without the refinement in context (E6421-stale → open, check retained); stderr:\n{stderr_neg}"
     );
     assert!(
         !echo_discharged_proof_ids(&out_neg).iter().any(|id| id == OBL_ID),

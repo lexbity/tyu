@@ -12,10 +12,10 @@ use std::process::Command;
 
 use tyu::test_helpers::*;
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -36,10 +36,10 @@ fn ensure_langc() {
 
 #[test]
 fn poison_fail_marker() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("poison_fail");
     std::fs::write(
@@ -87,10 +87,10 @@ poison = \"fail-marker\"
 
 #[test]
 fn poison_no_completion() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("poison_nocomp");
     std::fs::write(
@@ -138,10 +138,10 @@ poison = \"no-completion\"
 
 #[test]
 fn poison_clean_fixture_rejected() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("poison_clean");
     // A fixture that passes cleanly (no F marker, no hang)
@@ -201,7 +201,7 @@ fn ci_missing_tools_hard_error() {
         eprintln!("SKIP: CI=1 test skipped because all riscv32 tools are present");
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("ci_missing");
     std::fs::write(
@@ -253,10 +253,10 @@ requires = []
 
 #[test]
 fn poison_non_poison_fixtures_unaffected() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("non_poison");
     std::fs::write(

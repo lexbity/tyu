@@ -8,11 +8,11 @@ A Tyu word is a named stack transformer with declared inputs, outputs, and optio
 
 ## Module
 
-A `.mod` file is a compilation unit. A `.def` file is the interface record used for separate compilation. See `crates/frontend/src/parse/mod.rs`, `crates/langc/src/iface.rs`, and `sysroot/Core.def`.
+A `.mod` file is a compilation unit. A `.def` file is the interface record used for separate compilation. See `crates/frontend/src/parse/mod.rs`, `crates/tyu-compiler/src/iface.rs`, and `sysroot/Core.def`.
 
 ## Interface
 
-An interface is the signature-only view of a module. The tracked code uses `.def` files and the interface-checking helpers in `crates/langc/src/iface.rs`.
+An interface is the signature-only view of a module. The tracked code uses `.def` files and the interface-checking helpers in `crates/tyu-compiler/src/iface.rs`.
 
 ## Effect
 

@@ -5,9 +5,9 @@
 //! "port re-derivation upgrades the interval engine's discharges from
 //! `checked` to `proof` without developer effort".
 //!
-//! Flow: `langc --emit=obligations` produces the artifact; the `rederive`
+//! Flow: `tyu-compiler --emit=obligations` produces the artifact; the `rederive`
 //! exe re-runs the abstract interpreter `Tyu.Abs` over it and writes a
-//! `tyu.verdicts/v2` document (`method: rederive`, statement-bound); langc
+//! `tyu.verdicts/v2` document (`method: rederive`, statement-bound); tyu-compiler
 //! consumes it under `proven` and must close every site. The negative arms
 //! prove the gate: without the rederive file (the in-tree interval
 //! discharge alone, `checked`/`interval`) `proven` FORCES the sites open —
@@ -28,8 +28,8 @@ fn workspace_root() -> PathBuf {
     common::workspace_root()
 }
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn toolchain_present() -> bool {
@@ -70,7 +70,7 @@ const EMPTY: &str = "{\"schema\":\"tyu.verdicts/v2\",\"certifier\":null,\"semant
 fn pass1(dir: &Path) -> PathBuf {
     let p1 = dir.join("p1");
     fs::create_dir_all(&p1).unwrap();
-    let s = Command::new(langc_exe())
+    let s = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", p1.display()))
@@ -105,7 +105,7 @@ fn rederive_verdicts(root: &Path, dir: &Path, artifact: &Path) -> PathBuf {
 fn compile_proven(dir: &Path, verdicts: Option<&Path>, bind_obl: Option<&Path>) -> (bool, String) {
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -123,7 +123,7 @@ fn compile_proven(dir: &Path, verdicts: Option<&Path>, bind_obl: Option<&Path>) 
         cmd.arg(format!("--bind-obl={}", b.display()));
     }
     cmd.arg(dir.join("Auto.mod").to_str().unwrap());
-    let out = cmd.output().expect("langc invocation");
+    let out = cmd.output().expect("tyu-compiler invocation");
     (
         out.status.success(),
         String::from_utf8_lossy(&out.stderr).into_owned(),

@@ -1,5 +1,5 @@
 //! Cross-module assumption-closure fixtures (PLAN-VERIFY-3 P8.2): the
-//! A-calls-B matrix executed on REAL langc artifacts through the T-CL image
+//! A-calls-B matrix executed on REAL tyu-compiler artifacts through the T-CL image
 //! walker (`tyu::closure::check_image_closure`).
 //!
 //! The two-module §11.1 shape: `Bank` (callee) contracts `withdraw` on the
@@ -29,8 +29,8 @@ mod common;
 use tyu::closure::{check_image_closure, unresolved_witness, ImageClosure};
 use verifier::testutil::{mk_echo, APP_MOD, BANK_DEF, BANK_MOD, TRIPLE};
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -51,7 +51,7 @@ fn fresh_dir(tag: &str) -> PathBuf {
 
 fn compile_obl(dir: &Path, module: &str, source: &str) -> verifier::model::OblSet {
     fs::write(dir.join(format!("{module}.mod")), source).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--target={TRIPLE}"))
         .arg(format!("--out-dir={}", dir.display()))

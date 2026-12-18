@@ -271,7 +271,7 @@ end;
 ```
 
 ```console
-$ langc --emit=tc labs/ch12/red-03-channel-absent.mod \
+$ tyu-compiler --emit=tc labs/ch12/red-03-channel-absent.mod \
         --target=x86_64-unknown-none --sysroot=sysroot
 error[E2201]: import interface file (.def) not found
 ```

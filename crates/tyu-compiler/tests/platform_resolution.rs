@@ -8,13 +8,13 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-fn langc_exe() -> PathBuf {
+fn compiler_exe() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap()
-        .join("target/debug/langc")
+        .join("target/debug/tyu-compiler")
 }
 
 fn hosted_desc_dir() -> PathBuf {
@@ -28,7 +28,7 @@ fn hosted_desc_dir() -> PathBuf {
 
 fn temp_dir(label: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "tyu-langc-res-{label}-{}-{}",
+        "tyu-tyu-compiler-res-{label}-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -39,11 +39,11 @@ fn temp_dir(label: &str) -> PathBuf {
     dir
 }
 
-/// Run langc `--emit=ir` on `src` with optional `--platform`; return stderr.
+/// Run tyu-compiler `--emit=ir` on `src` with optional `--platform`; return stderr.
 fn compile_ir(src: &str, platform: Option<&str>) -> String {
     let dir = temp_dir("ir");
     fs::write(dir.join("Main.mod"), src).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.current_dir(&dir).arg("--emit=ir").arg("Main.mod");
     if let Some(p) = platform {
         cmd.arg(format!("--platform={p}"));

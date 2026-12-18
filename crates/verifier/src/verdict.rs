@@ -29,7 +29,7 @@
 //! declared once per surface; the strict reader rejects closed-enum jells on
 //! both surfaces.
 //!
-//! The same schema doubles as the *echo* langc writes beside the artifact
+//! The same schema doubles as the *echo* tyu-compiler writes beside the artifact
 //! (`<Module>.verdicts.inTree.json`): a verdicts file plus the module's
 //! `stale_verdicts`, `emitted` accounting, `provably_failing` records, and
 //! open reasons (P4/P5) — the added keys are echo-only and skipped by the
@@ -68,13 +68,13 @@ pub const VERDICT_ID_MAX_BYTES: usize = 512;
 pub const RECOGNIZED_CERTIFIERS: &[&str] = &["tyu-port/lean/1"];
 
 /// The parse surface (§3.2 debt item 1): the *input* verdicts file is closed
-/// to `discharged`/`assumed`; the *echo* (langc's own output, re-readable as
+/// to `discharged`/`assumed`; the *echo* (tyu-compiler's own output, re-readable as
 /// input) also admits `open`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ParseSurface {
     /// A caller-supplied `--verdicts` file: `status ∈ {discharged, assumed}`.
     Input,
-    /// langc's echoes: additionally `open` (the in-tree resolution state).
+    /// tyu-compiler's echoes: additionally `open` (the in-tree resolution state).
     Echo,
 }
 
@@ -411,7 +411,7 @@ pub struct Verdicts {
     pub model_semantics: String,
     /// P15.1 (§Q14): the file-level concurrency-service modeling declaration
     /// the statements were rendered under (`abstract-atomic` | `unmodeled`).
-    /// Part of the FR-5 statement-binding identity consumed by langc — a
+    /// Part of the FR-5 statement-binding identity consumed by tyu-compiler — a
     /// verdict produced under a different concurrency declaration is stale.
     pub concurrency: String,
     pub records: Vec<VerdictRecord>,
@@ -457,7 +457,7 @@ impl Verdicts {
     /// the ONE class that requires a recognized producer, §Q11) becomes
     /// `assumed` with its claim preserved. `checked` records are the
     /// toolchain's own class (the in-tree determinism survives the round-trip
-    /// of langc's own echo). Returns `self` unchanged when recognized.
+    /// of tyu-compiler's own echo). Returns `self` unchanged when recognized.
     pub fn restrict_to_recognized(self) -> Verdicts {
         if self.producer_recognized() {
             return self;
@@ -683,7 +683,7 @@ fn push_record_json(out: &mut Vec<u8>, r: &VerdictRecord) {
     out.push(b'}');
 }
 
-/// Serialize a langc *echo* (the superset document `<Module>.verdicts.inTree.
+/// Serialize a tyu-compiler *echo* (the superset document `<Module>.verdicts.inTree.
 /// json`): a v2 verdicts file plus the module's `stale_verdicts`, `emitted`
 /// accounting, `provably_failing` records, and open reasons (P4/P5). The
 /// result is itself a valid `--verdicts` input — the added keys are echo-only
@@ -793,7 +793,7 @@ pub fn read_verdicts(bytes: &[u8]) -> Result<Verdicts, VerdictError> {
     Ok(e.verdicts)
 }
 
-/// Parse a langc verdicts echo (`<Module>.verdicts.inTree.json`), which is a
+/// Parse a tyu-compiler verdicts echo (`<Module>.verdicts.inTree.json`), which is a
 /// verdicts file plus the module's `stale_verdicts` count and `emitted`
 /// check-accounting (FR-15). Same fail-closed validation as
 /// [`read_verdicts`], on the echo surface (admits `open`); the echo-only

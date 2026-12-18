@@ -169,11 +169,11 @@ fn downgrade_preserves_claimed_for_unrecognized_producers() {
 
 #[test]
 fn checked_survives_the_round_trip_of_unrecognized_files() {
-    // The toolchain's own `checked` records ride langc's echo round-trip even
+    // The toolchain's own `checked` records ride tyu-compiler's echo round-trip even
     // when the echo's in-tree certifier is not a port (never downgraded).
     let rec = VerdictRecord::discharged("x".into(), "0".into(), Trust::Checked, Method::Interval);
     let body = verifier::verdict::encode_verdicts(
-        "langc",
+        "tyu-compiler",
         "0.1.0",
         Some(&certifier("-")),
         "x86_64-unknown-none",

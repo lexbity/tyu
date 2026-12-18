@@ -241,7 +241,7 @@ module Main;\nimport platform/testio { testio.write-byte };\n\
 : main ( -- i64 ) 83 testio.write-byte 10 testio.write-byte 0 ;\nexport { main };\nend;\n";
 
 fn deploy(dir: &Path) -> bool {
-    if !require_tools(&["langc", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
         return true;
     }
     let status = Command::new(env!("CARGO"))
@@ -250,7 +250,7 @@ fn deploy(dir: &Path) -> bool {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",
@@ -300,7 +300,7 @@ fn deploy(dir: &Path) -> bool {
 
 #[test]
 fn two_deploys_produce_byte_identical_cert_index() {
-    if !require_tools(&["langc", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
         return;
     }
     let dir = temp_dir("cert_e2e_det");

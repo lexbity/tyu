@@ -71,7 +71,7 @@ pub enum ToolRole {
 impl ToolRole {
     pub fn default_name(self, target: Target) -> &'static [u8] {
         match self {
-            ToolRole::Compiler => b"langc",
+            ToolRole::Compiler => b"tyu-compiler",
             ToolRole::Assembler => match target.spec().assembler {
                 codegen_core::AssemblerKind::Fasm => b"fasm",
                 codegen_core::AssemblerKind::GasArm => b"arm-none-eabi-as",
@@ -135,7 +135,7 @@ fn resolve_one(
     flag_overrides: &std::collections::HashMap<String, PathBuf>,
 ) -> Option<ResolvedTool> {
     let role_name = match role {
-        ToolRole::Compiler => "langc",
+        ToolRole::Compiler => "tyu-compiler",
         ToolRole::Assembler => "as",
         ToolRole::Linker => "ld",
         ToolRole::Qemu => "qemu",
@@ -338,8 +338,8 @@ pub(crate) fn probe_version(path: &Path) -> Option<String> {
         .file_name()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
-    // langc/tyu: presence only, never a version probe (§6.2).
-    if name.starts_with("langc") || name == "tyu" {
+    // tyu-compiler/tyu: presence only, never a version probe (§6.2).
+    if name.starts_with("tyu-compiler") || name == "tyu" {
         return None;
     }
     // fasm does not support `--version` — probe with no args; different fasm
@@ -757,10 +757,14 @@ mod tests {
     }
 
     #[test]
-    fn probe_langc_is_presence_only() {
-        let base = temp_dir("langc");
-        // langc/tyu are never version-probed (§6.2): presence only.
-        let fake = write_script(&base, "langc", "#!/bin/sh\necho 'langc 0.1.0'\n");
+    fn probe_compiler_is_presence_only() {
+        let base = temp_dir("tyu-compiler");
+        // tyu-compiler/tyu are never version-probed (§6.2): presence only.
+        let fake = write_script(
+            &base,
+            "tyu-compiler",
+            "#!/bin/sh\necho 'tyu-compiler 0.1.0'\n",
+        );
         assert_eq!(probe_version(&fake), None);
         fs::remove_dir_all(&base).unwrap();
     }
@@ -796,7 +800,10 @@ mod tests {
         let manifest = ProjectManifest::default();
         let target = Target::X86_64UnknownNone;
         let res = resolve_tools(target, &manifest, &Default::default());
-        let compiler = res.compiler.as_ref().expect("workspace langc resolves");
+        let compiler = res
+            .compiler
+            .as_ref()
+            .expect("workspace tyu-compiler resolves");
         let report = toolchain_check(target, &manifest);
 
         let expected = format!(

@@ -76,7 +76,7 @@ if [ -n "$TAG" ] && [ -n "$BRANCH" ]; then
 fi
 
 # HOST_BIN_SET mirrors ci.yml/FR-8 exactly.
-HOST_BIN_SET=(langc tyu lmod-pack lmod-sign lmod-encrypt)
+HOST_BIN_SET=(tyu-compiler tyu lmod-pack lmod-sign lmod-encrypt)
 
 # ===========================================================================
 # stage: ensure-git
@@ -243,10 +243,10 @@ fi
 # stage: build (the pinned nightly provisions itself via rust-toolchain.toml)
 # ===========================================================================
 if [ "$DRY_RUN" -eq 1 ]; then
-    say "build        : cargo build --release -p langc -p tyu -p lmod-pack -p lmod-sign -p lmod-encrypt (provisions the rust-toolchain.toml pin)"
+    say "build        : cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-sign -p lmod-encrypt (provisions the rust-toolchain.toml pin)"
 else
     say "build        : cargo build --release (host binary set)"
-    if ! cargo build --release -p langc -p tyu -p lmod-pack -p lmod-sign -p lmod-encrypt; then
+    if ! cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-sign -p lmod-encrypt; then
         die "source build failed — see the build log; the pinned nightly must build the release set (FR-5)"
     fi
 fi

@@ -64,7 +64,7 @@ pub fn find_subtype(subtypes: &[SubtypeInfo], name: TypeAtom) -> Option<SubtypeI
 /// body such as `dup 0 >=`) is not a name — inline clauses are compiled
 /// inline and carry no named ABI surface. Shared by the semantics driver
 /// (the module's predicate-name set for `facts.predicates` capture) and
-/// langc (the `.def` boundary's names-only contract clauses).
+/// tyu-compiler (the `.def` boundary's names-only contract clauses).
 pub fn contract_predicate_names<'s>(
     src: &'s [u8],
     span: Option<Span>,

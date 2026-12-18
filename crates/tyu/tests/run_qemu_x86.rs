@@ -18,7 +18,7 @@ fn build_x86_image(src: &str, dir: &Path, label: &str) -> PathBuf {
 
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -54,7 +54,7 @@ fn run_platform_x86(src: &str, dir: &Path, label: &str) -> std::process::Output 
 
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc", "-p", "tyu"])
+        .args(["build", "-q", "-p", "tyu-compiler", "-p", "tyu"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -80,7 +80,7 @@ fn run_dynamic_x86(src: &str, dir: &Path, label: &str) -> (std::process::Output,
 
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc", "-p", "tyu"])
+        .args(["build", "-q", "-p", "tyu-compiler", "-p", "tyu"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -123,7 +123,7 @@ module Main;\n: main ( -- i64 ) 0 ;\nexport { main };\nend;\n";
 
 #[test]
 fn run_qemu_pass() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     let dir = temp_dir("pass");
@@ -141,7 +141,7 @@ fn run_qemu_pass() {
 
 #[test]
 fn run_qemu_fail_marker() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     let dir = temp_dir("fail");
@@ -160,7 +160,7 @@ fn run_qemu_fail_marker() {
 
 #[test]
 fn run_qemu_uart_time_words() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     let dir = temp_dir("uart_time");
@@ -180,7 +180,7 @@ fn run_qemu_uart_time_words() {
 
 #[test]
 fn run_qemu_no_completion() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     let dir = temp_dir("nocomplete");
@@ -195,7 +195,7 @@ fn run_qemu_no_completion() {
 
 #[test]
 fn run_platform_x86_uses_resolved_target() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     let dir = temp_dir("platform_run");
@@ -209,7 +209,7 @@ fn run_platform_x86_uses_resolved_target() {
 
 #[test]
 fn run_qemu_dynamic_loads_lmod_from_modpack() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
         return;
     }
     let dir = temp_dir("dynamic_modpack");
@@ -257,7 +257,7 @@ export { main };\nend;\n";
 
 #[test]
 fn run_qemu_hang_detected() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     let dir = temp_dir("hang");

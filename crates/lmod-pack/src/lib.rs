@@ -1436,16 +1436,16 @@ mod tests {
         let mod_src = std::fs::read(gold_dir.join("golden.mod")).unwrap();
         std::fs::write(tmp.join("golden.mod"), &mod_src).unwrap();
 
-        let langc = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        let compiler = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .unwrap()
             .parent()
             .unwrap()
             .join("target")
             .join("debug")
-            .join("langc");
+            .join("tyu-compiler");
 
-        let out = std::process::Command::new(&langc)
+        let out = std::process::Command::new(&compiler)
             .args([
                 "--emit=obj",
                 "--target=x86_64-unknown-none",
@@ -1453,10 +1453,10 @@ mod tests {
                 tmp.join("golden.mod").to_string_lossy().as_ref(),
             ])
             .output()
-            .expect("langc");
+            .expect("tyu-compiler");
         assert!(
             out.status.success(),
-            "langc failed:\n{}",
+            "tyu-compiler failed:\n{}",
             String::from_utf8_lossy(&out.stderr)
         );
 

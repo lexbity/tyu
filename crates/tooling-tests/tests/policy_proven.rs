@@ -3,7 +3,7 @@
 //! site; interval-alone and assumed stay open (checks retained) until P14's
 //! rederive or a developer certificate upgrades them.
 //!
-//! Driven at the langc consumption surface (hermetic — no Lean toolchain):
+//! Driven at the tyu-compiler consumption surface (hermetic — no Lean toolchain):
 //! the two-pass certificate path uses `--bind-obl` (the pass-1 artifact the
 //! proofs were certified against; the live lowering's word IR is
 //! verdict-dependent, so the recompute would stale-eval otherwise — FR-5)
@@ -12,7 +12,7 @@
 //!
 //! The report-level E6410 enforcement of `proven` is tyu's job (covered by
 //! `crates/tyu/tests/build_verify_integration.rs::proven_policy_fails_closed_
-//! without_proof_class_discharges`); this suite pins the *langc-side* gate:
+//! without_proof_class_discharges`); this suite pins the *tyu-compiler-side* gate:
 //! what discharges, what is forced open, and with which reason.
 
 use std::fs;
@@ -21,8 +21,8 @@ use std::process::Command;
 
 mod common;
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -66,7 +66,7 @@ fn json(s: &str) -> String {
     out
 }
 
-/// Compile `Bank.mod` through langc with the given verdicts doc (or `None`
+/// Compile `Bank.mod` through tyu-compiler with the given verdicts doc (or `None`
 /// for no file) and `--verify-policy=proven`; returns (success, stderr,
 /// out-dir). `bind_obl` optionally arms the two-pass binding surface.
 fn compile_proven(
@@ -76,7 +76,7 @@ fn compile_proven(
 ) -> (bool, String, PathBuf) {
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -99,7 +99,7 @@ fn compile_proven(
         cmd.arg(format!("--bind-obl={}", b.display()));
     }
     cmd.arg(dir.join("Bank.mod").to_str().unwrap());
-    let out = cmd.output().expect("langc invocation");
+    let out = cmd.output().expect("tyu-compiler invocation");
     (
         out.status.success(),
         String::from_utf8_lossy(&out.stderr).into_owned(),
@@ -117,7 +117,7 @@ fn read_echo(out_dir: &Path) -> verifier::verdict::Echo {
 fn pass1(dir: &Path) -> PathBuf {
     let p1 = dir.join("p1");
     fs::create_dir_all(&p1).unwrap();
-    let s = Command::new(langc_exe())
+    let s = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", p1.display()))

@@ -326,7 +326,7 @@ impl PlatformPack {
     /// model_semantics` id verbatim, or `"unmodeled"` when the pack declares
     /// no `[model]` (§Q15). This is the single identity string that flows
     /// pack → obligation artifact → verdicts → `verify_manifest` record →
-    /// certification package; the build forwards it to langc as
+    /// certification package; the build forwards it to tyu-compiler as
     /// `--model-semantics` and keys the verdicts cache on it (§7.2).
     pub fn model_semantics(&self) -> &str {
         match self.manifest.model.as_ref() {
@@ -800,7 +800,7 @@ pub fn resolve_platform_selection(
 
 /// Resolve the platform pack that owns `target` for a bare `--target=` run.
 ///
-/// langc rejects MMIO constructs compiled without `--platform=<dir>`
+/// tyu-compiler rejects MMIO constructs compiled without `--platform=<dir>`
 /// (D-1 / E3640), so a bare-target run needs the matching pack's platform
 /// binding. Preference: a pack *named* exactly after the triple (the
 /// per-triple packs under `platforms/`), else the single pack that declares

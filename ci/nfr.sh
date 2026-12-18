@@ -3,7 +3,7 @@
 # ci/ACCEPTANCE.md; runs under `bash ci/acceptance.sh --measure-nfr`).
 #
 #   NFR-1  Build-time overhead: p95 per-module SVS-inclusive emission wall
-#          time ≤ 250 ms on the corpus (`langc --emit=obj` — extraction +
+#          time ≤ 250 ms on the corpus (`tyu-compiler --emit=obj` — extraction +
 #          discharge + emission run in the same pass; FR-22 fast path stays
 #          the comparator).
 #   NFR-4  Stability: the id-stability suite is green (0 id changes under
@@ -24,9 +24,9 @@ cd "$ROOT"
 
 msg() { local c=$1; shift; tput setaf "$c" 2>/dev/null || true; echo "  $*"; tput sgr0 2>/dev/null || true; }
 
-LANGC="${TYU_BIN_DIR:+$TYU_BIN_DIR/langc}"
-[ -n "$LANGC" ] || LANGC="$ROOT/target/debug/langc"
-[ -x "$LANGC" ] || { msg 1 "nfr.sh: langc missing at $LANGC (cargo build -p langc)"; exit 1; }
+compiler="${TYU_BIN_DIR:+$TYU_BIN_DIR/tyu-compiler}"
+[ -n "$compiler" ] || compiler="$ROOT/target/debug/tyu-compiler"
+[ -x "$compiler" ] || { msg 1 "nfr.sh: tyu-compiler missing at $compiler (cargo build -p tyu-compiler)"; exit 1; }
 
 MODULES=(ci/verify-corpus/clean.mod ci/verify-corpus/contract.mod
          ci/verify-corpus/event-loop.mod ci/verify-corpus/open-cast.mod)
@@ -46,7 +46,7 @@ TMP=$(mktemp -d /tmp/tyu-nfr.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
 # --- NFR-1: per-module p95 SVS-inclusive emission time -----------------------
-msg 3 "  NFR-1: p95 per-module emission time (SVS-inclusive, langc --emit=obj)"
+msg 3 "  NFR-1: p95 per-module emission time (SVS-inclusive, tyu-compiler --emit=obj)"
 times=()
 for m in "${MODULES[@]}"; do
     name="$(basename "$m" .mod)"
@@ -56,7 +56,7 @@ for m in "${MODULES[@]}"; do
     for s in 1 2 3 4 5; do
         out2="$out/$s"; mkdir -p "$out2"
         start=$(date +%s%N)
-        "$LANGC" --emit=obj --target=x86_64-unknown-linux-gnu \
+        "$compiler" --emit=obj --target=x86_64-unknown-linux-gnu \
             --out-dir="$out2" "$m" 2>/dev/null
         end=$(date +%s%N)
         ms=$(( (end - start) / 1000000 ))
@@ -85,7 +85,7 @@ worst=0; worst_mod=""
 for m in "${MODULES[@]}"; do
     name="$(module_of "$m")"
     out="$TMP/sz-$name"; mkdir -p "$out"
-    "$LANGC" --emit=obj --write-obl --target=x86_64-unknown-linux-gnu \
+    "$compiler" --emit=obj --write-obl --target=x86_64-unknown-linux-gnu \
         --out-dir="$out" "$m" 2>/dev/null
     obl="$out/$name.obl.json"
     asm="$out/$name.asm"

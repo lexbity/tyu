@@ -48,13 +48,16 @@ fn repo_sysroot() -> PathBuf {
 }
 
 #[test]
-fn langc_help() {
+fn compiler_help() {
     build_tools();
-    let out = Command::new(exe("langc")).arg("--help").output().unwrap();
+    let out = Command::new(exe("tyu-compiler"))
+        .arg("--help")
+        .output()
+        .unwrap();
     assert!(out.status.success());
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("USAGE:"));
-    assert!(stdout.contains("langc"));
+    assert!(stdout.contains("tyu-compiler"));
 }
 
 #[test]
@@ -71,15 +74,15 @@ fn lang_assemble_help() {
 }
 
 #[test]
-fn langc_unknown_target_triple_fails() {
+fn compiler_unknown_target_triple_fails() {
     build_tools();
-    let dir = fresh_dir("langc_unknown_target_triple_fails");
+    let dir = fresh_dir("compiler_unknown_target_triple_fails");
     std::fs::write(
         dir.join("Main.mod"),
         b"module Main;\n: main ( -- i64 ) 0 ;\nend;\n",
     )
     .unwrap();
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "--target=not-a-real-target", "Main.mod"])
         .output()
@@ -93,15 +96,15 @@ fn langc_unknown_target_triple_fails() {
 }
 
 #[test]
-fn langc_obj_without_target_fails() {
+fn compiler_obj_without_target_fails() {
     build_tools();
-    let dir = fresh_dir("langc_obj_without_target_fails");
+    let dir = fresh_dir("compiler_obj_without_target_fails");
     std::fs::write(
         dir.join("Main.mod"),
         b"module Main;\n: main ( -- i64 ) 0 ;\nend;\n",
     )
     .unwrap();
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=obj", "Main.mod"])
         .output()
@@ -161,7 +164,7 @@ fn sysroot_two_level_layout_resolves_target_platform_modules() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args([
             "--emit=ir",
@@ -188,9 +191,9 @@ fn hosted_read_file_roundtrip() {
 }
 
 #[test]
-fn langc_emit_ast_simple_module() {
+fn compiler_emit_ast_simple_module() {
     build_tools();
-    let dir = fresh_dir("langc_emit_ast_simple_module");
+    let dir = fresh_dir("compiler_emit_ast_simple_module");
     let path = dir.join("demo.mod");
     let core_def = dir.join("Core.def");
 
@@ -200,7 +203,7 @@ fn langc_emit_ast_simple_module() {
     let src = b"module Demo;\nimport Core { add3, add };\nexport { add3 };\n: add3 ( a b c -- sum )\n  + +\n;\nstruct Point\n  x : i32\n  y : i32\nend;\nend;\n";
     std::fs::write(&path, src).unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .args(["--emit=ast", path.to_string_lossy().as_ref()])
         .output()
         .unwrap();
@@ -234,7 +237,7 @@ iso Message;\n\
 end;\n";
     std::fs::write(&path, src).unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .args(["--emit=ast", path.to_string_lossy().as_ref()])
         .output()
         .unwrap();
@@ -268,7 +271,7 @@ fn milestone2_import_missing_def_has_stable_diag() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ast", "Main.mod"])
         .output()
@@ -295,7 +298,7 @@ fn milestone2_import_symbol_not_exported_has_stable_diag() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ast", "Main.mod"])
         .output()
@@ -327,7 +330,7 @@ fn milestone2_iface_sig_mismatch_has_stable_diag() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ast", "Main.mod"])
         .output()
@@ -355,7 +358,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .env("LANG_SYSROOT", repo_sysroot())
         .args(["--emit=ir", "Main.mod"])
@@ -389,7 +392,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .env("LANG_SYSROOT", &bad_sysroot)
         .args([
@@ -436,7 +439,7 @@ fn milestone2_nested_imports_compile_each_unit() {
     .unwrap();
 
     // Compile A as its own unit; this must resolve B via the same search path rules.
-    let out_a = Command::new(exe("langc"))
+    let out_a = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "A.mod"])
         .output()
@@ -453,7 +456,7 @@ fn milestone2_nested_imports_compile_each_unit() {
         b"module Main;\nimport A { y };\n: main ( -- i64 ) y ;\nend;\n",
     )
     .unwrap();
-    let out_main = Command::new(exe("langc"))
+    let out_main = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()

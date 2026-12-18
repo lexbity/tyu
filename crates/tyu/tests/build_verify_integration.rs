@@ -34,7 +34,7 @@ fn fresh_dir(tag: &str) -> PathBuf {
     dir
 }
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let s = Command::new(env!("CARGO"))
         .current_dir(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -43,7 +43,7 @@ fn ensure_langc() {
                 .parent()
                 .unwrap(),
         )
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
@@ -100,7 +100,7 @@ fn build(tag: &str, envs: &[(&str, &str)]) -> (PathBuf, bool, serde_json::Value,
 
 #[test]
 fn tier_b_skip_mode_builds_and_reports_unproven_statements() {
-    ensure_langc();
+    ensure_compiler();
     let (dir, ok, report, stderr) = build("tierb", &[("TYU_SKIP_PORT_BUILD", "1")]);
     assert!(
         ok,
@@ -144,7 +144,7 @@ fn toolchain_available() -> bool {
 #[test]
 fn proven_policy_fails_closed_without_proof_class_discharges() {
     // `--verify-policy=proven` (§Q12): interval-legacy `checked` discharges
-    // are NOT admitted — the langc trust gate forces them open, the report
+    // are NOT admitted — the tyu-compiler trust gate forces them open, the report
     // sees only opens, and the build fails E6410. Runs without the Lean
     // toolchain (the in-tree pipeline alone exercises the gate).
     let dir = fresh_dir("proven");
@@ -173,7 +173,7 @@ fn proven_policy_fails_closed_without_proof_class_discharges() {
     .unwrap();
     assert_eq!(report["policy"], "proven");
     assert!(!report["open"].as_array().unwrap().is_empty());
-    // The langc trust gate records the not-admitted reason per open site.
+    // The tyu-compiler trust gate records the not-admitted reason per open site.
     let reasons: Vec<&str> = report["open"]
         .as_array()
         .unwrap()
@@ -200,7 +200,7 @@ fn tier_a_full_pipeline_builds_and_lists_unproven_statements_per_module() {
         toolchain_available(),
         "TYU_PROOF_E2E=1 requires `lean` and `lake` on PATH"
     );
-    ensure_langc();
+    ensure_compiler();
     let (dir, ok, report, stderr) = build("tiera", &[]);
     assert!(ok, "the full pipeline must build:\n{stderr}");
     let proof = &report["proof"];

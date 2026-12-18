@@ -1,6 +1,6 @@
 //! Authoritative builtin word table.
 //!
-//! Single source of truth consumed by both the langc driver (to populate
+//! Single source of truth consumed by both the tyu-compiler driver (to populate
 //! the typecheck environment) and the test harness (for checker unit tests).
 //! Any divergence between the two is a bug — fix it here.
 

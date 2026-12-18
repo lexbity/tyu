@@ -1,6 +1,6 @@
 Human Authors
 
-Pr.Liu
+Prestin Liu
 
 AI Authors:
 
@@ -10,3 +10,4 @@ AI Authors:
 
 - Deepseek V4 flash 
 - Z.ai GLM 5.2 , 5.3
+- SubQ Savant 1.4

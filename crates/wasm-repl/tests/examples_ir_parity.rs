@@ -1,6 +1,6 @@
 //! W6 labs-corpus IR parity (PLAN-WASM-2 FR-32, AC-W6): for every RUNNABLE
 //! example in the book's lab corpus, the session's `--emit=ir` render is
-//! byte-identical to the native toolchain's `langc --emit=ir` for the same
+//! byte-identical to the native toolchain's `tyu-compiler --emit=ir` for the same
 //! buffer — the G53-b mechanism extended from the fixtures to the whole
 //! teaching corpus. One renderer (DEC-13), two surfaces; any drift is a
 //! defect.
@@ -29,19 +29,22 @@ fn workspace_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn build_langc() {
+fn build_compiler() {
     let s = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
-    assert!(s.success(), "cargo build -p langc failed");
+    assert!(s.success(), "cargo build -p tyu-compiler failed");
 }
 
 #[test]
-fn labs_ir_render_is_byte_equal_to_langc() {
-    build_langc();
-    let langc = workspace_root().join("target").join("debug").join("langc");
+fn labs_ir_render_is_byte_equal_to_compiler() {
+    build_compiler();
+    let compiler = workspace_root()
+        .join("target")
+        .join("debug")
+        .join("tyu-compiler");
 
     // The corpus, classified exactly as the packer does.
     let labs = workspace_root().join("docs/book/labs");
@@ -121,12 +124,12 @@ fn labs_ir_render_is_byte_equal_to_langc() {
         let lab_path = scratch.join("example.mod");
         std::fs::write(&lab_path, &ex.source).unwrap();
 
-        // The native verdict: `langc --emit=ir` for the same buffer.
-        let native = Command::new(&langc)
+        // The native verdict: `tyu-compiler --emit=ir` for the same buffer.
+        let native = Command::new(&compiler)
             .args(["--emit=ir", &format!("--sysroot={}", sysroot.display())])
             .arg(&lab_path)
             .output()
-            .expect("langc --emit=ir runs");
+            .expect("tyu-compiler --emit=ir runs");
 
         // The session's verdict + the pane's bytes (the same renderer).
         let mut session = wasm_repl::ReplSession::new(wasm_repl::SessionOpts::default());
@@ -138,7 +141,7 @@ fn labs_ir_render_is_byte_equal_to_langc() {
                 // native `--emit=ir` (DEC-13: one renderer, I-2).
                 assert!(
                     native.status.success(),
-                    "{}: langc --emit=ir failed:\n{}",
+                    "{}: tyu-compiler --emit=ir failed:\n{}",
                     ex.id,
                     String::from_utf8_lossy(&native.stderr)
                 );
@@ -153,7 +156,7 @@ fn labs_ir_render_is_byte_equal_to_langc() {
                     .expect("a successful compile renders IR");
                 assert_eq!(
                     rendered, native.stdout,
-                    "{}: the IR pane's bytes drifted from `langc --emit=ir`                      (DEC-13: one renderer)",
+                    "{}: the IR pane's bytes drifted from `tyu-compiler --emit=ir`                      (DEC-13: one renderer)",
                     ex.id
                 );
                 checked += 1;
@@ -170,14 +173,14 @@ fn labs_ir_render_is_byte_equal_to_langc() {
                 };
                 assert!(
                     !native.status.success(),
-                    "{} packs red but langc --emit=ir succeeded",
+                    "{} packs red but tyu-compiler --emit=ir succeeded",
                     ex.id
                 );
                 if let Some(want) = code {
                     let stderr = String::from_utf8_lossy(&native.stderr);
                     assert!(
                         stderr.contains(&format!("E{want}")),
-                        "{}: langc rejects with a different code than the packed                          expect ({want}):\n{stderr}",
+                        "{}: tyu-compiler rejects with a different code than the packed                          expect ({want}):\n{stderr}",
                         ex.id
                     );
                     assert_eq!(

@@ -115,8 +115,8 @@ jobs:
             gcc-arm-none-eabi \
             gcc-riscv64-unknown-elf \
             binutils
-      - name: Build langc (goldens prerequisite, debug)
-        run: cargo build -p langc
+      - name: Build tyu-compiler (goldens prerequisite, debug)
+        run: cargo build -p tyu-compiler
       - name: Statement goldens (PLAN-VERIFY-3 P1.3, blocking gate)
         run: |
           TYU_REGEN_STATEMENT_GOLDENS=1 cargo test --release -p tooling-tests --test statement_goldens
@@ -128,7 +128,7 @@ jobs:
       - name: Test-delivery guard
         run: bash ci/guards.sh
       - name: Build (release)
-        run: cargo build --release -p langc -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
+        run: cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
       - name: Platform QEMU matrix
         run: |
           ./target/release/tyu platform lint x86_64-unknown-none
@@ -145,7 +145,7 @@ jobs:
         env:
           TYU_BIN_DIR: ${{ github.workspace }}/target/release
       - name: Golden codegen corpus
-        run: cargo test --release -p langc --test golden_codegen
+        run: cargo test --release -p tyu-compiler --test golden_codegen
       - name: Encryption feature tests
         run: cargo test --release -p loader-core --features encryption
       - name: diag-core std feature tests
@@ -182,8 +182,8 @@ jobs:
         run: bash ci/bootstrap-loaders.sh
       - name: Test-delivery guard
         run: bash ci/guards.sh
-      - name: Build langc
-        run: cargo build --release -p langc -p tyu
+      - name: Build tyu-compiler
+        run: cargo build --release -p tyu-compiler -p tyu
       - name: ARM codegen unit tests
         run: cargo test --release -p codegen-arm
       - name: ARM runtime symbol export test
@@ -212,8 +212,8 @@ jobs:
         run: bash ci/bootstrap-loaders.sh
       - name: Test-delivery guard
         run: bash ci/guards.sh
-      - name: Build langc
-        run: cargo build --release -p langc -p tyu
+      - name: Build tyu-compiler
+        run: cargo build --release -p tyu-compiler -p tyu
       - name: RISC-V codegen unit tests
         run: cargo test --release -p codegen-riscv
       - name: RISC-V runtime symbol export test
@@ -285,7 +285,7 @@ jobs:
       - name: Bootstrap bare-metal targets + loader archives
         run: bash ci/bootstrap-loaders.sh
       - name: Build (debug — the acceptance e2e gates resolve the in-tree bins)
-        run: cargo build -p langc -p tyu
+        run: cargo build -p tyu-compiler -p tyu
       - name: Acceptance matrix (P16.3, §11.1–§11.10)
         run: bash ci/acceptance.sh
         env:

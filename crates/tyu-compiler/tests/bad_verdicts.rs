@@ -10,13 +10,13 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-fn langc_exe() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_langc"))
+fn compiler_exe() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_tyu-compiler"))
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "tyu-langc-badverdicts-{tag}-{}-{}",
+        "tyu-tyu-compiler-badverdicts-{tag}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -48,7 +48,7 @@ fn compile_with(tag: &str, verdicts_body: &[u8]) -> (bool, String, PathBuf) {
     fs::create_dir_all(&out_dir).unwrap();
     let vf = dir.join("v.json");
     fs::write(&vf, verdicts_body).unwrap();
-    let output = Command::new(langc_exe())
+    let output = Command::new(compiler_exe())
         .arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -57,7 +57,7 @@ fn compile_with(tag: &str, verdicts_body: &[u8]) -> (bool, String, PathBuf) {
         .arg(format!("--verdicts={}", vf.display()))
         .arg(mod_path.to_str().unwrap())
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
     (
         output.status.success(),
         String::from_utf8_lossy(&output.stderr).into_owned(),
@@ -302,7 +302,7 @@ fn open_record_witness_survives_to_the_echo() {
     // stale — the record would never be consulted and the witness lost).
     let obl_dir = dir.join("obl");
     fs::create_dir_all(&obl_dir).unwrap();
-    let obl = Command::new(langc_exe())
+    let obl = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--out-dir={}", obl_dir.display()))
         .arg(mod_path.to_str().unwrap())
@@ -323,7 +323,7 @@ fn open_record_witness_survives_to_the_echo() {
     fs::create_dir_all(&out_dir).unwrap();
     let vf = dir.join("v.json");
     fs::write(&vf, doc).unwrap();
-    let output = Command::new(langc_exe())
+    let output = Command::new(compiler_exe())
         .arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -332,7 +332,7 @@ fn open_record_witness_survives_to_the_echo() {
         .arg(format!("--verdicts={}", vf.display()))
         .arg(mod_path.to_str().unwrap())
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
     assert!(
         output.status.success(),
         "an open record must fail closed to more checking, not fail the build"

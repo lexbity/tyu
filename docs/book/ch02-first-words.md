@@ -115,7 +115,7 @@ Run it on a program and it prints the stack state after every single term,
 which is precisely the pencil simulation of §2.2, performed by the machine:
 
 ```console
-$ langc --emit=tc devdocs/book_v3/labs/ch02/green-01-arithmetic-check.mod \
+$ tyu-compiler --emit=tc devdocs/book_v3/labs/ch02/green-01-arithmetic-check.mod \
         --sysroot=sysroot
 word main (  -- i64 )
   2 | stack: i64
@@ -376,7 +376,7 @@ end;
 Run it clean, then read its trace and follow along:
 
 ```console
-$ langc --emit=tc devdocs/book_v3/labs/ch02/green-02-locals-dist2.mod \
+$ tyu-compiler --emit=tc devdocs/book_v3/labs/ch02/green-02-locals-dist2.mod \
         --target=x86_64-unknown-linux-gnu --sysroot=sysroot
 word dist2 ( i64 i64 i64 i64 -- i64 )
   => | stack: i64 i64 i64
@@ -478,7 +478,7 @@ compile-time sentence.
 # labs/ch02/red-02-forgotten-return.mod — Lab 2.6 (red)
 # main calls twice, which leaves TWO values; the declaration promises ONE.
 # Note: the error does not name the word; see §2.4 for the
-# `langc --emit=tc` idiom that shows where the counts go wrong.
+# `tyu-compiler --emit=tc` idiom that shows where the counts go wrong.
 module ForgottenReturn;
 
 : dice ( -- i64 )
@@ -497,7 +497,7 @@ end;
 
 **Why:** each call to `dice` leaves a value. Two calls leave two; the string
 and the marker and the `0` pile on top; `main` declared *one* output and ends
-with three. Run `langc --emit=tc` on it and find the first line where the
+with three. Run `tyu-compiler --emit=tc` on it and find the first line where the
 counts stop matching the declaration — the trace names the word the error
 message does not.
 
@@ -550,7 +550,7 @@ copy and destroy, the smaller the trusted surface that enforces the rules.
 ### Exercises
 
 1. **Trace by hand.** For `1 2 3 swap drop dup +`, write the stack state
-   after each term, then confirm with `langc --emit=tc`. What is the final
+   after each term, then confirm with `tyu-compiler --emit=tc`. What is the final
    value, and what would `E3202` have caught if the final `dup` were
    deleted?
 2. **Build `nip`.** Define `nip ( i64 i64 -- i64 )` — keep only the top.

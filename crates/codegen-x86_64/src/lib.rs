@@ -79,7 +79,7 @@ pub struct X86_64HostedBackend<'a> {
     pub scoped_next: u32,
 
     // --- P3: descriptor-sourced MMIO apertures (D-7) ---
-    /// Apertures the board/runtime declares, copied from the langc driver
+    /// Apertures the board/runtime declares, copied from the tyu-compiler driver
     /// (compiled platform descriptor, or the target's static defaults).
     /// Index `mmio_aperture_count` and beyond are `EMPTY`.
     pub mmio_apertures: [MmioApertureSpec; 8],
@@ -192,7 +192,7 @@ impl<'a> X86_64HostedBackend<'a> {
         }
     }
 
-    /// Set the MMIO apertures this backend lowers against (P3, D-7). The langc
+    /// Set the MMIO apertures this backend lowers against (P3, D-7). The tyu-compiler
     /// driver supplies either the target's static defaults or the compiled
     /// platform descriptor's apertures.
     pub fn set_mmio_apertures(

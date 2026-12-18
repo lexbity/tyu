@@ -3,7 +3,7 @@
 //!
 //! `compile` converts a validated [`Descriptor`] into a [`CompiledDescriptor`]
 //! (apertures + `platform_hash`), serialized with the shared `codegen-core`
-//! encoder so `langc` and the loader decode the same format. The compiled
+//! encoder so `tyu-compiler` and the loader decode the same format. The compiled
 //! file is written next to `platform.toml` as `platform.desc`; the guard
 //! (G14) and the sync test pin it to the source descriptor.
 
@@ -170,9 +170,9 @@ pub fn compile(desc: &Descriptor) -> Result<CompiledDescriptor, DescriptorError>
 ///
 /// `manifest_path` locates the descriptor TOML (a pack may use the
 /// `<name>.platform.toml` layout, so the pack root alone is insufficient);
-/// `pack_root` is where `platform.desc` is written (matching langc's
+/// `pack_root` is where `platform.desc` is written (matching tyu-compiler's
 /// `--platform=<dir>` → `<dir>/platform.desc` contract). Every build/test path
-/// that selects a platform calls this before invoking `langc`.
+/// that selects a platform calls this before invoking `tyu-compiler`.
 pub fn ensure_compiled_descriptor(
     manifest_path: &Path,
     pack_root: &Path,
@@ -218,7 +218,7 @@ pub fn ensure_compiled_descriptor(
 }
 
 /// Decode + validate a compiled descriptor from bytes (used by the sync test
-/// and exposed for langc-side parity checks).
+/// and exposed for tyu-compiler-side parity checks).
 pub fn decode_and_validate(bytes: &[u8]) -> Result<CompiledDescriptor, TyuError> {
     let cd = codegen_core::compiled_desc::decode_compiled_desc(bytes)
         .map_err(|e| TyuError::Platform(format!("decoding compiled descriptor: {}", e)))?;

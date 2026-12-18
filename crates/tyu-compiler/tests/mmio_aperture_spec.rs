@@ -10,8 +10,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use codegen_core::{FeatureSet, MmioApertureKind, MmioApertureSpec, Target};
 use frontend::parse::Parser;
-use langc::driver::emit_obj_driver;
 use semantics::typecheck::ChecksMode;
+use tyu_compiler::driver::emit_obj_driver;
 
 const SOURCE: &[u8] = b"\
 module MmioWin;\n\

@@ -24,8 +24,8 @@ use std::process::Command;
 
 mod common;
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -90,7 +90,7 @@ end;
 fn compile_obl(dir: &Path, module: &str, source: &str) -> verifier::model::OblSet {
     let mod_path = dir.join(format!("{module}.mod"));
     fs::write(&mod_path, source).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--target={TRIPLE}"))
         .arg(format!("--out-dir={}", dir.display()))

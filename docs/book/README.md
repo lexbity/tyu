@@ -71,7 +71,7 @@ judge.
   below are unaffected.
 
 - **ISR budget error masked in the production path**: a handler whose peak
-  exceeds its binding-site budget reports `E5030` via `langc --emit=ir`,
+  exceeds its binding-site budget reports `E5030` via `tyu-compiler --emit=ir`,
   but through `tyu build` the same program surfaces as `E7001` (missing
   word: main) — the typecheck abort masks the real verdict. Red lab 11.5
   uses the inspection path; the masking is worth a toolchain fix.

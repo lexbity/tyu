@@ -31,7 +31,7 @@ paths under `bash ci/wasm.sh --selftest`.
 | AC-W3 (W3) | `pack-examples` classifies 100% of labs; byte-identical re-packs; hash pin; sidebar hello lab runs Ok | G58 pack + determinism legs; smoke sidebar/deep-link legs | Rust + browser | this branch |
 | AC-W4 (W4) | Red lab → trap 20 with backtrace + sig-vs-actual from ABI data; click-to-source lands on the span; spanmap property test; G57(a) | smoke G57(b) fixture leg vs the committed native dump; `debug_dump_parity.rs`; `spanmap.test.mjs` | Rust + browser | this branch |
 | AC-W5 (W5) | Completions offer imported words with signatures; `?word` + view-source for sysroot words; transcript statuses; G58 red-lab expectations | smoke W5 legs; `examples_expectations.rs` (every runnable lab driven) | Rust + browser | this branch |
-| AC-W6 (W6) | IR pane byte-equal to `langc --emit=ir` over the labs corpus; page-fail path demonstrated; foundation record + doc sweep | `examples_ir_parity.rs`; `smoke.mjs --pagefail`; the D-W13/D-W8 sweep | Rust + browser | this branch |
+| AC-W6 (W6) | IR pane byte-equal to `tyu-compiler --emit=ir` over the labs corpus; page-fail path demonstrated; foundation record + doc sweep | `examples_ir_parity.rs`; `smoke.mjs --pagefail`; the D-W13/D-W8 sweep | Rust + browser | this branch |
 | AC-W7 (W7) | `ci/wasm.sh` standalone green; selftest red paths (G52/G53/G55/G56/G58 + page-fail); budgets enforced; artifact upload in `ci.yml`; docs updated | this matrix + the workflow's `if: failure()` upload | CI | this branch |
 | AC-B1/B2/H1 | The wasm32 codegen backend, platform pack, and hardening (B1/B2/H1) | not yet scheduled — G54's validator/run legs await them (DEC-28) | — | pending |
 

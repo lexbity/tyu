@@ -76,7 +76,7 @@ fn phase0_et_rel_object_structure() {
     .unwrap();
 
     // --- Static path (--emit=asm) must still work ---
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=asm", "Arith.mod"])
         .output()
@@ -100,7 +100,7 @@ fn phase0_et_rel_object_structure() {
     );
 
     // --- Dynamic/obj path (--emit=obj) produces valid ET_REL ---
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args([
             "--emit=obj",
@@ -206,7 +206,7 @@ fn phase1_modinfo_section_present_and_decodable() {
     )
     .unwrap();
 
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args([
             "--emit=obj",
@@ -330,7 +330,7 @@ fn phase3_lmod_packer_produces_valid_container() {
     .unwrap();
 
     // Compile to .o first.
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args([
             "--emit=obj",
@@ -448,7 +448,7 @@ fn phase4_container_reader_validates_packed_module() {
     .unwrap();
 
     // Compile to .o → pack to .lmod → read back with Container::parse
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args([
             "--emit=obj",
@@ -560,7 +560,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=asm", "Main.mod"])
         .output()

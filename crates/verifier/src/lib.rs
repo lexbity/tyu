@@ -7,8 +7,8 @@
 //! models and algorithms, no I/O.
 //!
 //! Dependency direction (static-verification.md §5): `ir` → `verifier` →
-//! (`semantics`, `langc`) → `tyu`. This crate MUST NOT depend on `semantics`
-//! or `langc`; it knows only `ir` and its own model, so external tool authors
+//! (`semantics`, `tyu-compiler`) → `tyu`. This crate MUST NOT depend on `semantics`
+//! or `tyu-compiler`; it knows only `ir` and its own model, so external tool authors
 //! can reuse its types and codecs without the compiler.
 //!
 //! Currently implemented:

@@ -2,7 +2,7 @@ use codegen_core::{EmitMode, FeatureSet, Target};
 use hosted::{args::RawArgs, cstr, io};
 use semantics::typecheck::ChecksMode;
 
-pub const HELP: &[u8] = b"langc (tyu_lang) v0.1.0\n\nUSAGE:\n  langc [options] <file.mod|file.def>\n\nOPTIONS:\n  --help, -h                  Print help\n  --emit=ast                  Parse and dump AST (inspection)\n  --emit=ir                   Typecheck and dump IR (inspection)\n  --emit=tc                   Stack-trace typecheck dump (inspection)\n  --emit=asm                  Emit assembly text (inspection only, not assemblable standalone)\n  --emit=obligations          Extract verification obligations and write <Module>.obl.json\n                              (requires --out-dir; no codegen)\n  --emit=obj                  Emit relocatable object file (production output)\n  --write-obl                 Also write <Module>.obl.json beside the object (with --emit=obj)\n  --lib                       Compile as a library (no main required, --emit=obj only)\n  -g                          Enable trap-with-location stubs\n  -I <path>                   Add include path\n  --checks=off|contracts|all|undischarged\n                              Checks insertion mode (default all). 'undischarged'\n                              emits a runtime check only at obligation sites whose\n                              verdict is not discharged/assumed, and requires\n                              --verdicts (else E6402)\n  --verdicts=<path>           Verdicts file (tyu.verdicts/v2) for --checks=undischarged
+pub const HELP: &[u8] = b"tyu-compiler (tyu_lang) v0.1.0\n\nUSAGE:\n  tyu-compiler [options] <file.mod|file.def>\n\nOPTIONS:\n  --help, -h                  Print help\n  --emit=ast                  Parse and dump AST (inspection)\n  --emit=ir                   Typecheck and dump IR (inspection)\n  --emit=tc                   Stack-trace typecheck dump (inspection)\n  --emit=asm                  Emit assembly text (inspection only, not assemblable standalone)\n  --emit=obligations          Extract verification obligations and write <Module>.obl.json\n                              (requires --out-dir; no codegen)\n  --emit=obj                  Emit relocatable object file (production output)\n  --write-obl                 Also write <Module>.obl.json beside the object (with --emit=obj)\n  --lib                       Compile as a library (no main required, --emit=obj only)\n  -g                          Enable trap-with-location stubs\n  -I <path>                   Add include path\n  --checks=off|contracts|all|undischarged\n                              Checks insertion mode (default all). 'undischarged'\n                              emits a runtime check only at obligation sites whose\n                              verdict is not discharged/assumed, and requires\n                              --verdicts (else E6402)\n  --verdicts=<path>           Verdicts file (tyu.verdicts/v2) for --checks=undischarged
   --verify-tool=<name>       P6 pass-through: the developer-proof tool requested
                               (lean); recorded in the verdicts echo, not interpreted here
   --verify-policy=proven      P7.3 trust gate (default open-ok): only proof-class or
@@ -28,14 +28,14 @@ pub struct Config<'a> {
     pub sysroot: Option<&'a [u8]>,
     pub out_dir: Option<&'a [u8]>,
     pub features: FeatureSet,
-    /// Platform pack directory (advisory in P3; arms in P4). langc reads the
+    /// Platform pack directory (advisory in P3; arms in P4). tyu-compiler reads the
     /// compiled descriptor `<dir>/platform.desc` to source MMIO aperture facts.
     pub platform_dir: Option<&'a [u8]>,
     /// P12.1 (§6.7/§Q3): `--model-semantics=<id>` — the bundle's
     /// model-semantics identity, forwarded by `tyu build` from the resolved
     /// pack's `[model]` section. It stamps the `(triple, model_semantics)`
     /// identity of the obligation artifact and the verdicts echo. `None`
-    /// (direct langc runs without a bundle) keeps the §Q15 honest default:
+    /// (direct tyu-compiler runs without a bundle) keeps the §Q15 honest default:
     /// `unmodeled`.
     pub model_semantics: Option<&'a [u8]>,
     /// P15.1 (§Q14): `--concurrency=<value>` — the bundle's concurrency-
@@ -63,7 +63,7 @@ pub struct Config<'a> {
     /// its two-pass elision proof.
     pub elide_ds_guards: bool,
     /// PLAN-VERIFY-3 P6.2: `--verify-tool=<name>` — a pass-through recording
-    /// the developer-proof tool the build requested (`lean` today). langc is
+    /// the developer-proof tool the build requested (`lean` today). tyu-compiler is
     /// tool-agnostic: it consumes verdicts; the flag only rides the echo so
     /// the report's provenance names the requested tool. Never validated
     /// against a closed set here (the driver owns that surface).
@@ -563,15 +563,15 @@ mod tests {
 
     #[test]
     fn minimal_input() {
-        let cfg = ok(&[b"langc", b"--emit=asm", b"input.mod"]);
+        let cfg = ok(&[b"tyu-compiler", b"--emit=asm", b"input.mod"]);
         assert_eq!(cfg.emit, EmitMode::Asm);
         assert_eq!(cfg.input, b"input.mod");
     }
 
     #[test]
     fn help_flag() {
-        assert!(is_help(&[b"langc", b"--help"]));
-        assert!(is_help(&[b"langc", b"-h"]));
+        assert!(is_help(&[b"tyu-compiler", b"--help"]));
+        assert!(is_help(&[b"tyu-compiler", b"-h"]));
         assert!(HELP
             .windows(b"wasm32-unknown-unknown".len())
             .any(|s| s == b"wasm32-unknown-unknown"));
@@ -579,18 +579,24 @@ mod tests {
 
     #[test]
     fn emit_ast() {
-        assert_eq!(ok(&[b"langc", b"--emit=ast", b"x.mod"]).emit, EmitMode::Ast);
+        assert_eq!(
+            ok(&[b"tyu-compiler", b"--emit=ast", b"x.mod"]).emit,
+            EmitMode::Ast
+        );
     }
 
     #[test]
     fn emit_ir() {
-        assert_eq!(ok(&[b"langc", b"--emit=ir", b"x.mod"]).emit, EmitMode::Ir);
+        assert_eq!(
+            ok(&[b"tyu-compiler", b"--emit=ir", b"x.mod"]).emit,
+            EmitMode::Ir
+        );
     }
 
     #[test]
     fn emit_tc() {
         assert_eq!(
-            ok(&[b"langc", b"--emit=tc", b"x.mod"]).emit,
+            ok(&[b"tyu-compiler", b"--emit=tc", b"x.mod"]).emit,
             EmitMode::StackCheck
         );
     }
@@ -598,7 +604,7 @@ mod tests {
     #[test]
     fn emit_obj() {
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--emit=obj",
             b"--target=x86_64-unknown-linux-gnu",
             b"x.mod",
@@ -609,12 +615,12 @@ mod tests {
 
     #[test]
     fn emit_obj_requires_target() {
-        assert_eq!(err_code(&[b"langc", b"--emit=obj", b"x.mod"]), 2);
+        assert_eq!(err_code(&[b"tyu-compiler", b"--emit=obj", b"x.mod"]), 2);
     }
 
     #[test]
     fn emit_obligations() {
-        let cfg = ok(&[b"langc", b"--emit=obligations", b"x.mod"]);
+        let cfg = ok(&[b"tyu-compiler", b"--emit=obligations", b"x.mod"]);
         assert_eq!(cfg.emit, EmitMode::Obligations);
         assert!(!cfg.write_obl);
     }
@@ -622,7 +628,7 @@ mod tests {
     #[test]
     fn emit_obligations_does_not_require_target() {
         // Extraction is a compiler inspection artifact: no codegen, no target.
-        let cfg = ok(&[b"langc", b"--emit=obligations", b"x.mod"]);
+        let cfg = ok(&[b"tyu-compiler", b"--emit=obligations", b"x.mod"]);
         assert_eq!(cfg.emit, EmitMode::Obligations);
         assert_eq!(cfg.target, None);
     }
@@ -630,7 +636,7 @@ mod tests {
     #[test]
     fn write_obl_flag() {
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--emit=obj",
             b"--target=x86_64-unknown-linux-gnu",
             b"--write-obl",
@@ -643,48 +649,70 @@ mod tests {
     #[test]
     fn multiple_emit_includes_obligations() {
         assert_eq!(
-            err_code(&[b"langc", b"--emit=ast", b"--emit=obligations", b"x.mod"]),
+            err_code(&[
+                b"tyu-compiler",
+                b"--emit=ast",
+                b"--emit=obligations",
+                b"x.mod"
+            ]),
             2
         );
     }
 
     #[test]
     fn emit_obj_requires_target_with_lib() {
-        assert_eq!(err_code(&[b"langc", b"--emit=obj", b"--lib", b"x.mod"]), 2);
+        assert_eq!(
+            err_code(&[b"tyu-compiler", b"--emit=obj", b"--lib", b"x.mod"]),
+            2
+        );
     }
 
     #[test]
     fn multiple_emit_is_error() {
         assert_eq!(
-            err_code(&[b"langc", b"--emit=ast", b"--emit=ir", b"x.mod"]),
+            err_code(&[b"tyu-compiler", b"--emit=ast", b"--emit=ir", b"x.mod"]),
             2
         );
     }
 
     #[test]
     fn no_emit_is_error() {
-        assert_eq!(err_code(&[b"langc", b"x.mod"]), 2);
+        assert_eq!(err_code(&[b"tyu-compiler", b"x.mod"]), 2);
     }
 
     #[test]
     fn include_path() {
-        let cfg = ok(&[b"langc", b"-I", b"/some/path", b"--emit=ast", b"x.mod"]);
+        let cfg = ok(&[
+            b"tyu-compiler",
+            b"-I",
+            b"/some/path",
+            b"--emit=ast",
+            b"x.mod",
+        ]);
         assert_eq!(cfg.include_len, 1);
         assert_eq!(cfg.include_dirs[0], b"/some/path");
     }
 
     #[test]
     fn missing_i_arg() {
-        assert_eq!(err_code(&[b"langc", b"-I", b"--emit=ast", b"x.mod"]), 2);
+        assert_eq!(
+            err_code(&[b"tyu-compiler", b"-I", b"--emit=ast", b"x.mod"]),
+            2
+        );
     }
 
     #[test]
     fn checks_modes() {
-        let c = ok(&[b"langc", b"--checks=off", b"--emit=ast", b"x.mod"]);
+        let c = ok(&[b"tyu-compiler", b"--checks=off", b"--emit=ast", b"x.mod"]);
         assert_eq!(c.checks, ChecksMode::Off);
-        let c = ok(&[b"langc", b"--checks=contracts", b"--emit=ast", b"x.mod"]);
+        let c = ok(&[
+            b"tyu-compiler",
+            b"--checks=contracts",
+            b"--emit=ast",
+            b"x.mod",
+        ]);
         assert_eq!(c.checks, ChecksMode::Contracts);
-        let c = ok(&[b"langc", b"--checks=all", b"--emit=ast", b"x.mod"]);
+        let c = ok(&[b"tyu-compiler", b"--checks=all", b"--emit=ast", b"x.mod"]);
         assert_eq!(c.checks, ChecksMode::All);
     }
 
@@ -693,7 +721,7 @@ mod tests {
         // Gate (P4, E6402): undischarged without --verdicts is a hard error.
         assert_eq!(
             err_code(&[
-                b"langc",
+                b"tyu-compiler",
                 b"--checks=undischarged",
                 b"--emit=obj",
                 b"--target=x86_64-unknown-linux-gnu",
@@ -702,7 +730,7 @@ mod tests {
             2
         );
         let c = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--checks=undischarged",
             b"--verdicts=v.json",
             b"--emit=obj",
@@ -715,48 +743,58 @@ mod tests {
 
     #[test]
     fn verdicts_flag_stored() {
-        let c = ok(&[b"langc", b"--verdicts=/tmp/v.json", b"--emit=ast", b"x.mod"]);
+        let c = ok(&[
+            b"tyu-compiler",
+            b"--verdicts=/tmp/v.json",
+            b"--emit=ast",
+            b"x.mod",
+        ]);
         assert_eq!(c.verdicts, Some(&b"/tmp/v.json"[..]));
-        let c = ok(&[b"langc", b"--emit=ast", b"x.mod"]);
+        let c = ok(&[b"tyu-compiler", b"--emit=ast", b"x.mod"]);
         assert_eq!(c.verdicts, None);
     }
 
     #[test]
     fn elide_ds_guards_flag() {
-        let c = ok(&[b"langc", b"--elide-ds-guards", b"--emit=ast", b"x.mod"]);
+        let c = ok(&[
+            b"tyu-compiler",
+            b"--elide-ds-guards",
+            b"--emit=ast",
+            b"x.mod",
+        ]);
         assert!(c.elide_ds_guards);
-        let c = ok(&[b"langc", b"--emit=ast", b"x.mod"]);
+        let c = ok(&[b"tyu-compiler", b"--emit=ast", b"x.mod"]);
         assert!(!c.elide_ds_guards);
     }
 
     #[test]
     fn invalid_checks_value() {
         assert_eq!(
-            err_code(&[b"langc", b"--checks=bogus", b"--emit=ast", b"x.mod"]),
+            err_code(&[b"tyu-compiler", b"--checks=bogus", b"--emit=ast", b"x.mod"]),
             2
         );
     }
 
     #[test]
     fn lib_flag() {
-        assert!(ok(&[b"langc", b"--lib", b"--emit=ast", b"x.mod"]).is_lib);
+        assert!(ok(&[b"tyu-compiler", b"--lib", b"--emit=ast", b"x.mod"]).is_lib);
     }
 
     #[test]
     fn debug_trap_flag() {
-        assert!(ok(&[b"langc", b"-g", b"--emit=ast", b"x.mod"]).debug_trap_loc);
+        assert!(ok(&[b"tyu-compiler", b"-g", b"--emit=ast", b"x.mod"]).debug_trap_loc);
     }
 
     #[test]
     fn sysroot() {
-        let cfg = ok(&[b"langc", b"--sysroot=/x", b"--emit=ast", b"x.mod"]);
+        let cfg = ok(&[b"tyu-compiler", b"--sysroot=/x", b"--emit=ast", b"x.mod"]);
         assert_eq!(cfg.sysroot, Some(&b"/x"[..]));
     }
 
     #[test]
     fn out_dir() {
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--out-dir=/tmp",
             b"--emit=obj",
             b"--target=x86_64-unknown-linux-gnu",
@@ -768,46 +806,59 @@ mod tests {
     #[test]
     fn platform_dir() {
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--platform=platforms/rp2350",
             b"--emit=obj",
             b"--target=x86_64-unknown-none",
             b"x.mod",
         ]);
         assert_eq!(cfg.platform_dir, Some(&b"platforms/rp2350"[..]));
-        let cfg2 = ok(&[b"langc", b"--emit=asm", b"x.mod"]);
+        let cfg2 = ok(&[b"tyu-compiler", b"--emit=asm", b"x.mod"]);
         assert_eq!(cfg2.platform_dir, None);
     }
 
     #[test]
     fn unknown_target() {
         assert_eq!(
-            err_code(&[b"langc", b"--emit=obj", b"--target=unknown-cpu", b"x.mod"]),
+            err_code(&[
+                b"tyu-compiler",
+                b"--emit=obj",
+                b"--target=unknown-cpu",
+                b"x.mod"
+            ]),
             2
         );
     }
 
     #[test]
     fn no_input_file() {
-        assert_eq!(err_code(&[b"langc", b"--emit=ast"]), 2);
+        assert_eq!(err_code(&[b"tyu-compiler", b"--emit=ast"]), 2);
     }
 
     #[test]
     fn allow_raw_casts() {
-        assert!(ok(&[b"langc", b"--allow-raw-casts", b"--emit=ast", b"x.mod"]).allow_raw_casts);
+        assert!(
+            ok(&[
+                b"tyu-compiler",
+                b"--allow-raw-casts",
+                b"--emit=ast",
+                b"x.mod"
+            ])
+            .allow_raw_casts
+        );
     }
 
     #[test]
     fn unknown_long_flag_is_rejected() {
         assert_eq!(
-            err_code(&[b"langc", b"--bogus-flag", b"--emit=ast", b"x.mod"]),
+            err_code(&[b"tyu-compiler", b"--bogus-flag", b"--emit=ast", b"x.mod"]),
             2
         );
     }
 
     #[test]
     fn features_default_all() {
-        let cfg = ok(&[b"langc", b"--emit=ast", b"x.mod"]);
+        let cfg = ok(&[b"tyu-compiler", b"--emit=ast", b"x.mod"]);
         assert!(cfg.features.contains(codegen_core::Feature::Concurrency));
         assert!(cfg.features.contains(codegen_core::Feature::ModuleLoading));
     }
@@ -815,7 +866,7 @@ mod tests {
     #[test]
     fn features_parse_csv() {
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--no-default-features",
             b"--features=concurrency",
             b"--emit=ast",
@@ -828,7 +879,7 @@ mod tests {
     #[test]
     fn features_multiple_csv() {
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--features=concurrency,module-loading",
             b"--emit=ast",
             b"x.mod",
@@ -840,7 +891,7 @@ mod tests {
     #[test]
     fn features_no_default() {
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--no-default-features",
             b"--features=concurrency",
             b"--emit=ast",
@@ -852,14 +903,24 @@ mod tests {
 
     #[test]
     fn features_no_default_empty() {
-        let cfg = ok(&[b"langc", b"--no-default-features", b"--emit=ast", b"x.mod"]);
+        let cfg = ok(&[
+            b"tyu-compiler",
+            b"--no-default-features",
+            b"--emit=ast",
+            b"x.mod",
+        ]);
         assert!(!cfg.features.contains(codegen_core::Feature::Concurrency));
         assert!(!cfg.features.contains(codegen_core::Feature::ModuleLoading));
     }
 
     #[test]
     fn features_unknown_value_errs() {
-        let code = err_code(&[b"langc", b"--features=bogus", b"--emit=ast", b"x.mod"]);
+        let code = err_code(&[
+            b"tyu-compiler",
+            b"--features=bogus",
+            b"--emit=ast",
+            b"x.mod",
+        ]);
         assert_eq!(code, 2);
     }
 
@@ -867,7 +928,7 @@ mod tests {
     fn model_semantics_parses_and_is_utf8_checked() {
         // Well-formed id.
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--emit=ast",
             b"--model-semantics=tyu.model/demo/1",
             b"x.mod",
@@ -875,7 +936,7 @@ mod tests {
         assert_eq!(cfg.model_semantics, Some(&b"tyu.model/demo/1"[..]));
         // The §Q15 literal.
         let cfg = ok(&[
-            b"langc",
+            b"tyu-compiler",
             b"--emit=ast",
             b"--model-semantics=unmodeled",
             b"x.mod",
@@ -883,14 +944,19 @@ mod tests {
         assert_eq!(cfg.model_semantics, Some(&b"unmodeled"[..]));
         // Empty id → error.
         assert_eq!(
-            err_code(&[b"langc", b"--emit=ast", b"--model-semantics=", b"x.mod"]),
+            err_code(&[
+                b"tyu-compiler",
+                b"--emit=ast",
+                b"--model-semantics=",
+                b"x.mod"
+            ]),
             2
         );
         // Non-UTF8 id → error (the id is stamped verbatim into the evidence
         // chain; a lossy conversion would manufacture a different id).
         assert_eq!(
             err_code(&[
-                b"langc",
+                b"tyu-compiler",
                 b"--emit=ast",
                 b"--model-semantics=\xFF\xFEid",
                 b"x.mod"

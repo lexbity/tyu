@@ -59,7 +59,7 @@ truth. That starts now.
 ## 1.2 The first ten minutes
 
 This book assumes almost nothing: the Tyu toolchain is installed (`tyu` and
-`langc` — see Appendix C), and there is a computer. Every lab in every
+`tyu-compiler` — see Appendix C), and there is a computer. Every lab in every
 chapter runs there, on the hosted Linux target. No boards, no simulators, no
 special hardware — that comes later, and only where the *concept* demands it.
 

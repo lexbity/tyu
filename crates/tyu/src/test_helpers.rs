@@ -1,7 +1,7 @@
 //! Shared test utility functions for `tyu` integration tests.
 //!
 //! Consolidates the `workspace_root`, `tool_available`, `require_tools`,
-//! `temp_dir`, `tyu_exe`, `langc_exe`, `introspect_lmod`, `LmodFacts`,
+//! `temp_dir`, `tyu_exe`, `compiler_exe`, `introspect_lmod`, `LmodFacts`,
 //! and `write_device_keys` helpers that were previously copy-pasted
 //! into every test file.
 
@@ -50,14 +50,14 @@ pub fn tyu_exe() -> PathBuf {
     bin("tyu")
 }
 
-/// The `langc` cross-compiler binary.
-pub fn langc_exe() -> PathBuf {
-    bin("langc")
+/// The `tyu-compiler` cross-compiler binary.
+pub fn compiler_exe() -> PathBuf {
+    bin("tyu-compiler")
 }
 
 /// Returns true if a named binary exists — either on `PATH`, in
 /// `target/debug/`, or in `target/release/` (for workspace-built
-/// binaries like `langc`, `tyu`).
+/// binaries like `tyu-compiler`, `tyu`).
 pub fn tool_available(name: &str) -> bool {
     // Resolve through the product's own candidate chain: "riscv32-elf-as"
     // maps onto riscv64-unknown-elf-as etc. (RISCV_*_CANDIDATES), and the

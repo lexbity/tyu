@@ -15,13 +15,13 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-fn langc_exe() -> PathBuf {
+fn compiler_exe() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap()
-        .join("target/debug/langc")
+        .join("target/debug/tyu-compiler")
 }
 
 fn hosted_desc_dir() -> PathBuf {
@@ -35,7 +35,7 @@ fn hosted_desc_dir() -> PathBuf {
 
 fn temp_dir(label: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "tyu-langc-ir-golden-{label}-{}-{}",
+        "tyu-tyu-compiler-ir-golden-{label}-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -63,13 +63,13 @@ end;\n";
 fn compile_ir_bytes() -> Vec<u8> {
     let dir = temp_dir("run");
     fs::write(dir.join("Main.mod"), MMIO_MOD).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .current_dir(&dir)
         .arg("--emit=ir")
         .arg(format!("--platform={}", hosted_desc_dir().display()))
         .arg("Main.mod")
         .output()
-        .expect("spawn langc");
+        .expect("spawn tyu-compiler");
     assert!(
         out.status.success(),
         "emit=ir compile failed:\n{}",

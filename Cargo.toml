@@ -13,7 +13,7 @@ members = [
   "crates/codegen-riscv",
   "crates/lang-assemble",
   "crates/lang-symtab-gen",
-  "crates/langc",
+  "crates/tyu-compiler",
   "crates/semantics",
   "crates/tooling-tests",
   "crates/execution-tests",
@@ -75,7 +75,7 @@ lmod-sign = { path = "crates/lmod-sign", version = "0.1.0" }
 # and the compiler pipeline uses manual Drop (assume_init_drop) in several places.
 # A panic that unwinds could double-free or leave memory in an inconsistent state.
 #
-# Ideally host tool binaries (tyu, lmod-*, langc) would use panic=unwind to allow
+# Ideally host tool binaries (tyu, lmod-*, tyu-compiler) would use panic=unwind to allow
 # clean ?-based error teardown, but Cargo does not support per-package panic
 # profile overrides (panic is a codegen-level setting that must be consistent
 # across a crate's dependency graph).  The test profile inherits from dev

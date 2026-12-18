@@ -28,7 +28,7 @@ module Main;
 end;
 ";
 
-/// Drive `for_each_ir_word` over the module exactly as langc's drivers do,
+/// Drive `for_each_ir_word` over the module exactly as tyu-compiler's drivers do,
 /// with the given ISR grant. Returns `Ok(())` or the typecheck error code.
 fn compile_with_isr_grant(source: Vec<u8>, isr_stack_slots: u32) -> Result<(), u32> {
     let src = source;

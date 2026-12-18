@@ -64,7 +64,7 @@ fn build(tag: &str, extra: &[&str], source: &str) -> (PathBuf, String, bool) {
 
 #[test]
 fn default_build_populates_cache_and_second_build_hits() {
-    // First build: the verdicts cache slot is created and filled from langc's
+    // First build: the verdicts cache slot is created and filled from tyu-compiler's
     // echo. Second build over the same tree: object + verdicts cache hit.
     let dir = fresh_dir("cache");
     let mod_path = dir.join("Bank.mod");

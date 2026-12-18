@@ -32,7 +32,7 @@ fn fresh_dir(tag: &str) -> PathBuf {
     dir
 }
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let s = Command::new(env!("CARGO"))
         .current_dir(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -41,7 +41,7 @@ fn ensure_langc() {
                 .parent()
                 .unwrap(),
         )
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
@@ -177,7 +177,7 @@ fn run_test_suite(tag: &str, manifest: &str, files: &[(&str, &str)]) -> (bool, S
 
 #[test]
 fn no_open_suite_passes_when_all_obligations_discharge() {
-    ensure_langc();
+    ensure_compiler();
     let (ok, stderr) = run_test_suite(
         "ok_suite",
         "\
@@ -194,7 +194,7 @@ verify_policy = \"no-open\"
 
 #[test]
 fn no_open_suite_fails_with_e6410_on_open_obligations() {
-    ensure_langc();
+    ensure_compiler();
     let (ok, stderr) = run_test_suite(
         "bad_suite",
         "\
@@ -220,7 +220,7 @@ verify_policy = \"no-open\"
 fn legacy_fixture_without_policy_compiles_unconditionally() {
     // Absent policy = the legacy compile; the suite proceeds to run the
     // fixture (which completes with the completion marker), unchanged.
-    ensure_langc();
+    ensure_compiler();
     let (ok, stderr) = run_test_suite(
         "legacy_suite",
         "\

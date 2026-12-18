@@ -23,13 +23,13 @@ pub(crate) fn fnv1a_u64(data: &[u8]) -> u64 {
     hash
 }
 
-/// Produce a compiler fingerprint: folds `CODEGEN_REV` and the `langc` binary
+/// Produce a compiler fingerprint: folds `CODEGEN_REV` and the `tyu-compiler` binary
 /// mtime into a single u64.  When either changes, all cache keys change.
 pub fn compiler_fingerprint() -> u64 {
     let mut h = fnv1a_u64(&CODEGEN_REV.to_le_bytes());
-    // Fold in the langc binary mtime if we can find it.
-    if let Ok(langc) = crate::toolchain::resolve_tool("langc") {
-        if let Ok(meta) = fs::metadata(&langc) {
+    // Fold in the tyu-compiler binary mtime if we can find it.
+    if let Ok(compiler) = crate::toolchain::resolve_tool("tyu-compiler") {
+        if let Ok(meta) = fs::metadata(&compiler) {
             if let Ok(mtime) = meta.modified() {
                 let nanos = mtime
                     .duration_since(UNIX_EPOCH)

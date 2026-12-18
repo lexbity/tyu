@@ -19,8 +19,8 @@ mod common;
 use std::path::PathBuf;
 use std::process::Command;
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 const POST_MOD: &str = "\
@@ -52,7 +52,7 @@ fn compile_with(tag: &str, extra: &[&str]) -> (bool, String) {
     std::fs::create_dir_all(&dir).unwrap();
     let mod_path = dir.join("P.mod");
     std::fs::write(&mod_path, POST_MOD).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", dir.display()));
@@ -85,7 +85,7 @@ fn constant_ensures_is_discharged_under_undischarged() {
     let (ok, asm) = compile_with(
         "undischarged",
         &[
-            // The discharge must be reachable: default langc features enable
+            // The discharge must be reachable: default tyu-compiler features enable
             // module-loading, under which FR-21 retains every contract check.
             "--no-default-features",
             "--checks=undischarged",

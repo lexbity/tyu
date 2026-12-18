@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use codegen_core::{FeatureSet, Target};
 use frontend::parse::Parser;
-use langc::driver::emit_obj_driver;
 use semantics::typecheck::ChecksMode;
+use tyu_compiler::driver::emit_obj_driver;
 
 const FIXTURES: &[&str] = &["const_return", "arith_branch"];
 const TARGETS: &[(Target, &str)] = &[

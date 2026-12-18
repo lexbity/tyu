@@ -18,20 +18,20 @@ fn atom(bytes: &[u8]) -> ir::Atom {
     ir::Atom::new(bytes).unwrap()
 }
 
-fn langc_exe() -> PathBuf {
+fn compiler_exe() -> PathBuf {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    // The langc binary lives at workspace target/debug/langc.
+    // The tyu-compiler binary lives at workspace target/debug/tyu-compiler.
     manifest_dir
         .parent()
         .unwrap()
         .parent()
         .unwrap()
-        .join("target/debug/langc")
+        .join("target/debug/tyu-compiler")
 }
 
 fn temp_platform(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "tyu-langc-neg-{name}-{}-{}",
+        "tyu-tyu-compiler-neg-{name}-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -48,9 +48,9 @@ fn write_desc(dir: &std::path::Path, cd: &CompiledDescriptor) {
     fs::write(dir.join("platform.desc"), &buf[..n]).unwrap();
 }
 
-fn run_langc(dir: &std::path::Path) -> String {
+fn run_compiler(dir: &std::path::Path) -> String {
     let out = std::env::temp_dir().join(format!(
-        "tyu-langc-neg-out-{}-{}",
+        "tyu-tyu-compiler-neg-out-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -58,14 +58,14 @@ fn run_langc(dir: &std::path::Path) -> String {
             .as_nanos()
     ));
     fs::create_dir_all(&out).unwrap();
-    let output = Command::new(langc_exe())
+    let output = Command::new(compiler_exe())
         .arg("--emit=obj")
         .arg("--target=x86_64-unknown-none")
         .arg(format!("--platform={}", dir.display()))
         .arg(format!("--out-dir={}", out.display()))
         .arg("nonexistent.mod")
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     let _ = fs::remove_dir_all(&out);
     stderr
@@ -132,7 +132,7 @@ fn e3648_unbindable_bus_aperture() {
     )
     .unwrap();
     let out = std::env::temp_dir().join(format!(
-        "tyu-langc-e3648-out-{}-{}",
+        "tyu-tyu-compiler-e3648-out-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -140,7 +140,7 @@ fn e3648_unbindable_bus_aperture() {
             .as_nanos()
     ));
     fs::create_dir_all(&out).unwrap();
-    let output = Command::new(langc_exe())
+    let output = Command::new(compiler_exe())
         .current_dir(&dir)
         .arg("--emit=obj")
         .arg("--target=x86_64-unknown-none")
@@ -148,7 +148,7 @@ fn e3648_unbindable_bus_aperture() {
         .arg(format!("--out-dir={}", out.display()))
         .arg("Main.mod")
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     let _ = fs::remove_dir_all(&out);
     assert!(
@@ -177,7 +177,7 @@ fn size_zero_aperture_desc_is_e3647() {
     };
     write_desc(&dir, &cd);
 
-    let stderr = run_langc(&dir);
+    let stderr = run_compiler(&dir);
     assert!(
         stderr.contains("E3647") && stderr.contains("aperture size must be > 0"),
         "size-zero descriptor must be E3647, got: {stderr}"
@@ -212,7 +212,7 @@ fn overlapping_apertures_desc_is_e3647() {
     };
     write_desc(&dir, &cd);
 
-    let stderr = run_langc(&dir);
+    let stderr = run_compiler(&dir);
     assert!(
         stderr.contains("E3647") && stderr.contains("bus apertures overlap"),
         "overlapping descriptor must be E3647, got: {stderr}"

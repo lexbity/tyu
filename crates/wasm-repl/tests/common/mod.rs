@@ -67,7 +67,7 @@ fn build_table(root: &std::path::Path) -> std::sync::Arc<MemTable> {
     std::sync::Arc::new(MemTable { files })
 }
 
-/// The §Q12 search directory set for the hosted sysroot, mirroring `langc`:
+/// The §Q12 search directory set for the hosted sysroot, mirroring `tyu-compiler`:
 /// the generic root first, then the target-triple directory.
 #[allow(dead_code)]
 pub fn sysroot_search() -> Vec<std::sync::Arc<MemTable>> {

@@ -463,7 +463,7 @@ pub struct TargetSpec {
     pub qemu: Option<&'static QemuSpec>,
 
     /// The MMIO apertures this target exposes by default (no descriptor
-    /// supplied). The langc driver overrides these with the compiled
+    /// supplied). The tyu-compiler driver overrides these with the compiled
     /// platform descriptor's apertures when `--platform` is given (P3).
     pub mmio_apertures: &'static [MmioApertureSpec],
 

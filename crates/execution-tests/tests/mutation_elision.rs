@@ -29,10 +29,10 @@ use std::time::Duration;
 fn build_tools() {
     let s = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
-        .expect("cargo build langc");
-    assert!(s.success(), "cargo build langc failed");
+        .expect("cargo build tyu-compiler");
+    assert!(s.success(), "cargo build tyu-compiler failed");
 }
 
 fn target() -> codegen_core::Target {
@@ -83,7 +83,7 @@ end;
 fn pass1(dir: &Path, mod_name: &str) -> PathBuf {
     let p1 = dir.join("p1");
     std::fs::create_dir_all(&p1).unwrap();
-    let status = Command::new(common::langc_exe())
+    let status = Command::new(common::compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--target={TRIPLE}"))
         .arg(format!("--out-dir={}", p1.display()))
@@ -189,7 +189,7 @@ fn document(dir: &Path, artifact: &Path, good_hash: bool) -> PathBuf {
 fn compile(dir: &Path, mode: CompileMode) -> (PathBuf, String, bool) {
     let out_dir = dir.join(mode.tag());
     std::fs::create_dir_all(&out_dir).unwrap();
-    let mut cmd = Command::new(common::langc_exe());
+    let mut cmd = Command::new(common::compiler_exe());
     cmd.arg("--emit=obj")
         .arg("-g")
         .arg(format!("--target={TRIPLE}"))
@@ -211,7 +211,7 @@ fn compile(dir: &Path, mode: CompileMode) -> (PathBuf, String, bool) {
         }
     }
     cmd.arg(dir.join("Main.mod").to_str().unwrap());
-    let out = cmd.output().expect("langc invocation");
+    let out = cmd.output().expect("tyu-compiler invocation");
     (
         out_dir,
         String::from_utf8_lossy(&out.stderr).into_owned(),
@@ -293,7 +293,7 @@ fn assert_traps_subtype(image: &Path) -> u16 {
 /// out-of-range runtime value traps.
 #[test]
 fn retained_check_is_load_bearing_and_traps() {
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     build_tools();
@@ -317,7 +317,7 @@ fn retained_check_is_load_bearing_and_traps() {
 /// fired at the last line.
 #[test]
 fn mutated_elision_claim_is_refused_and_the_retained_check_traps() {
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     build_tools();
@@ -356,7 +356,7 @@ fn mutated_elision_claim_is_refused_and_the_retained_check_traps() {
 /// broken runtime: elision is correct; the binding gate makes it safe.
 #[test]
 fn correctly_bound_elision_runs_clean() {
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     build_tools();

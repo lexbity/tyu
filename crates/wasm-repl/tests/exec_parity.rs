@@ -9,7 +9,7 @@
 //! contract instead (I-3).
 //!
 //! Also pinned here: the D-1/R-2 byte-identity of `build_ir`+`render_ir`
-//! against `langc --emit=ir` for the same fixtures (DEC-13/G53-b wiring —
+//! against `tyu-compiler --emit=ir` for the same fixtures (DEC-13/G53-b wiring —
 //! the pane's fidelity claim, mechanized).
 
 use std::path::{Path, PathBuf};
@@ -37,11 +37,11 @@ fn sysroot_dir() -> PathBuf {
     common::sysroot_dir()
 }
 
-fn langc_exe() -> PathBuf {
+fn compiler_exe() -> PathBuf {
     common::workspace_root()
         .join("target")
         .join("debug")
-        .join("langc")
+        .join("tyu-compiler")
 }
 
 fn tyu_exe() -> PathBuf {
@@ -60,7 +60,7 @@ fn tool_available(name: &str) -> bool {
 }
 
 fn require_tools() -> bool {
-    // `langc`/`tyu` are built by the test itself (`build_bins`); the *link*
+    // `tyu-compiler`/`tyu` are built by the test itself (`build_bins`); the *link*
     // tools must already be present or the native leg cannot assemble.
     let missing: Vec<String> = ["fasm", "ld"]
         .iter()
@@ -117,7 +117,7 @@ fn fixture_path(stem: &str) -> PathBuf {
 // ---------------------------------------------------------------------------
 
 fn build_bins() {
-    for pkg in ["langc", "tyu"] {
+    for pkg in ["tyu-compiler", "tyu"] {
         let s = Command::new(env!("CARGO"))
             .current_dir(workspace_root())
             .args(["build", "-q", "-p", pkg])
@@ -265,7 +265,7 @@ fn trap_fixtures_pin_trap_code_10() {
 }
 
 #[test]
-fn ir_render_matches_langc_emit_ir_byte_for_byte() {
+fn ir_render_matches_compiler_emit_ir_byte_for_byte() {
     if !require_tools() {
         return;
     }
@@ -274,19 +274,19 @@ fn ir_render_matches_langc_emit_ir_byte_for_byte() {
         let fixture = fixture_path(stem);
         let src = std::fs::read(&fixture).expect("fixture present");
 
-        // langc --emit=ir — the native text, the expected bytes (I-2/R-2).
-        let langc_ir = Command::new(langc_exe())
+        // tyu-compiler --emit=ir — the native text, the expected bytes (I-2/R-2).
+        let compiler_ir = Command::new(compiler_exe())
             .args([
                 "--emit=ir",
                 &format!("--sysroot={}", sysroot_dir().display()),
             ])
             .arg(&fixture)
             .output()
-            .expect("langc --emit=ir");
+            .expect("tyu-compiler --emit=ir");
         assert!(
-            langc_ir.status.success(),
-            "{stem}: langc --emit=ir failed:\n{}",
-            String::from_utf8_lossy(&langc_ir.stderr)
+            compiler_ir.status.success(),
+            "{stem}: tyu-compiler --emit=ir failed:\n{}",
+            String::from_utf8_lossy(&compiler_ir.stderr)
         );
 
         // The REPL render path (build_ir → render_ir) — the pane's bytes.
@@ -297,8 +297,8 @@ fn ir_render_matches_langc_emit_ir_byte_for_byte() {
         wasm_repl::render_ir(&mut VecSink(&mut rendered), &compiled.module);
 
         assert_eq!(
-            rendered, langc_ir.stdout,
-            "{stem}: `--emit=ir` text drifted between langc and the REPL renderer \
+            rendered, compiler_ir.stdout,
+            "{stem}: `--emit=ir` text drifted between tyu-compiler and the REPL renderer \
              (build_ir/render_ir must be byte-identical; D-1/R-2/DEC-13)"
         );
     }
@@ -319,7 +319,7 @@ impl frontend::parse::Output for VecSink<'_> {
 /// x86_64-unknown-none descriptor (OQ-3 — the pack the existing MMIO tests
 /// already drive). The aperture/device pinning lives in `tests/mmio.rs`
 /// (device-log == IR projection); here G53 asserts (a) the REPL render is
-/// byte-equal to `langc --emit=ir` for the same descriptor, and (b) the
+/// byte-equal to `tyu-compiler --emit=ir` for the same descriptor, and (b) the
 /// engine runs each fixture self-check-clean (the fixture writes 'F' on any
 /// wrong MMIO value) against the emulated-aperture RAM device.
 const MMIO_PARITY: &[(&str, &str)] = &[
@@ -338,7 +338,7 @@ fn x86_desc() -> codegen_core::compiled_desc::CompiledDescriptor {
 }
 
 #[test]
-fn mmio_fixtures_render_byte_equal_to_langc_and_self_check() {
+fn mmio_fixtures_render_byte_equal_to_compiler_and_self_check() {
     if !require_tools() {
         return;
     }
@@ -352,8 +352,8 @@ fn mmio_fixtures_render_byte_equal_to_langc_and_self_check() {
         let src = std::fs::read(&fixture).expect("fixture present");
 
         // Native text with the descriptor — the expected bytes (I-2/R-2 +
-        // P4 descriptor wiring; `langc` needs the bare-metal sysroot include).
-        let langc_ir = Command::new(langc_exe())
+        // P4 descriptor wiring; `tyu-compiler` needs the bare-metal sysroot include).
+        let compiler_ir = Command::new(compiler_exe())
             .args([
                 "--emit=ir",
                 &format!("--sysroot={}", sysroot_dir().display()),
@@ -368,11 +368,11 @@ fn mmio_fixtures_render_byte_equal_to_langc_and_self_check() {
             ])
             .arg(&fixture)
             .output()
-            .expect("langc --emit=ir (mmio)");
+            .expect("tyu-compiler --emit=ir (mmio)");
         assert!(
-            langc_ir.status.success(),
-            "{stem}: langc --emit=ir failed:\n{}",
-            String::from_utf8_lossy(&langc_ir.stderr)
+            compiler_ir.status.success(),
+            "{stem}: tyu-compiler --emit=ir failed:\n{}",
+            String::from_utf8_lossy(&compiler_ir.stderr)
         );
 
         // The REPL render path with the same descriptor — byte-identical.
@@ -381,8 +381,8 @@ fn mmio_fixtures_render_byte_equal_to_langc_and_self_check() {
         let mut rendered = Vec::new();
         wasm_repl::render_ir(&mut VecSink(&mut rendered), &compiled.module);
         assert_eq!(
-            rendered, langc_ir.stdout,
-            "{stem}: MMIO `--emit=ir` text drifted between langc and the REPL \
+            rendered, compiler_ir.stdout,
+            "{stem}: MMIO `--emit=ir` text drifted between tyu-compiler and the REPL \
              (build_ir/render_ir must be byte-identical; D-1/R-2/DEC-13)"
         );
 

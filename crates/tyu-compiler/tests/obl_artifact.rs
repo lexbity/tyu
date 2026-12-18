@@ -21,8 +21,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use verifier::codec::read_obl;
 use verifier::model::{Formula, Kind, Oel, Provenance};
 
-fn langc_exe() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_langc"))
+fn compiler_exe() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_tyu-compiler"))
 }
 
 fn workspace_root() -> PathBuf {
@@ -36,7 +36,7 @@ fn workspace_root() -> PathBuf {
 
 fn fresh_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "tyu-langc-obl-{tag}-{}-{}",
+        "tyu-tyu-compiler-obl-{tag}-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -53,24 +53,24 @@ fn emit_obligations(tag: &str, source: &str) -> (String, Vec<u8>) {
     emit_obligations_with(tag, source, &[])
 }
 
-/// Like [`emit_obligations`], with extra langc args (`--platform=…` for MMIO).
+/// Like [`emit_obligations`], with extra tyu-compiler args (`--platform=…` for MMIO).
 fn emit_obligations_with(tag: &str, source: &str, extra: &[&str]) -> (String, Vec<u8>) {
     let dir = fresh_dir(tag);
     let mod_path = dir.join("in.mod");
     fs::write(&mod_path, source).unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obligations")
         .arg(format!("--out-dir={}", out_dir.display()));
     for a in extra {
         cmd.arg(a);
     }
     cmd.arg(mod_path.to_str().unwrap());
-    let output = cmd.output().expect("langc invocation");
+    let output = cmd.output().expect("tyu-compiler invocation");
     assert!(
         output.status.success(),
-        "langc --emit=obligations failed:\n{}",
+        "tyu-compiler --emit=obligations failed:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
     // Module name = the declared module, not the file stem.
@@ -87,7 +87,7 @@ fn emit_obligations_with(tag: &str, source: &str, extra: &[&str]) -> (String, Ve
     };
     let name = format!("{module}.obl.json");
     let bytes = fs::read(out_dir.join(&name)).unwrap_or_else(|e| {
-        panic!("langc did not produce {name}: {e}");
+        panic!("tyu-compiler did not produce {name}: {e}");
     });
     let _ = fs::remove_dir_all(&dir);
     (name, bytes)
@@ -285,7 +285,7 @@ fn two_runs_are_byte_identical() {
     fs::create_dir_all(&a).unwrap();
     fs::create_dir_all(&b).unwrap();
     for out in [&a, &b] {
-        let st = Command::new(langc_exe())
+        let st = Command::new(compiler_exe())
             .arg("--emit=obligations")
             .arg(format!("--out-dir={}", out.display()))
             .arg(mod_path.to_str().unwrap())
@@ -306,7 +306,7 @@ fn write_obl_with_obj_matches_obligations_mode() {
     fs::write(&mod_path, BANK_MOD).unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let st = Command::new(langc_exe())
+    let st = Command::new(compiler_exe())
         .arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -332,7 +332,7 @@ fn default_obj_writes_no_artifact() {
     fs::write(&mod_path, BANK_MOD).unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let st = Command::new(langc_exe())
+    let st = Command::new(compiler_exe())
         .arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -360,7 +360,7 @@ fn typecheck_failure_writes_no_artifact() {
     .unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let output = Command::new(langc_exe())
+    let output = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--out-dir={}", out_dir.display()))
         .arg(mod_path.to_str().unwrap())

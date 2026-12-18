@@ -1,7 +1,7 @@
 //! Obligation-artifact v2 round-trip and schema-conformance tests
 //! (PLAN-VERIFY-3 P1.2).
 //!
-//! - every positive corpus fixture, every supported triple: `langc
+//! - every positive corpus fixture, every supported triple: `tyu-compiler
 //!   --emit=obligations` → read → re-encode → byte-exact (Q11 determinism
 //!   survives the v1→v2 growth);
 //! - the v2 identity fields (`stmt`, `target`, `platform`, `model_semantics`)
@@ -17,8 +17,8 @@ use std::process::Command;
 
 use verifier::codec::{encode_obl, read_obl, CodecError};
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 /// The positive corpus fixtures: everything `--emit=obligations` must build
@@ -58,7 +58,7 @@ fn fresh_dir(tag: &str) -> PathBuf {
 }
 
 fn compile_obl(dir: &Path, source_path: &Path, target: &str) -> Vec<u8> {
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--target={target}"))
         .arg(format!("--out-dir={}", dir.display()))
@@ -67,7 +67,7 @@ fn compile_obl(dir: &Path, source_path: &Path, target: &str) -> Vec<u8> {
         .unwrap();
     assert!(
         out.status.success(),
-        "langc --emit=obligations failed for {} ({}): {}",
+        "tyu-compiler --emit=obligations failed for {} ({}): {}",
         source_path.display(),
         target,
         String::from_utf8_lossy(&out.stderr)

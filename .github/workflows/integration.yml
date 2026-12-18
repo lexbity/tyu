@@ -40,7 +40,7 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Tooling tests — langc phases, negative corpus, equivalence, loader
+  # Tooling tests — tyu-compiler phases, negative corpus, equivalence, loader
   # ---------------------------------------------------------------------------
   tooling:
     runs-on: ubuntu-26.04
@@ -64,7 +64,7 @@ jobs:
         # archive, RISC-V build-std cache warm) — ci/bootstrap-loaders.sh.
         run: bash ci/bootstrap-loaders.sh
       - name: Build (release)
-        run: cargo build --release -p langc -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
+        run: cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
       - name: Tooling tests (all)
         run: cargo test --release -p tooling-tests
         env:
@@ -95,7 +95,7 @@ jobs:
         # archive, RISC-V build-std cache warm) — ci/bootstrap-loaders.sh.
         run: bash ci/bootstrap-loaders.sh
       - name: Build (release)
-        run: cargo build --release -p langc -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
+        run: cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
       - name: Loader tests (all)
         run: cargo test --release -p tooling-tests
         env:
@@ -129,7 +129,7 @@ jobs:
         # archive, RISC-V build-std cache warm) — ci/bootstrap-loaders.sh.
         run: bash ci/bootstrap-loaders.sh
       - name: Build (release)
-        run: cargo build --release -p langc -p tyu
+        run: cargo build --release -p tyu-compiler -p tyu
       - name: Diagnostic & effect corpus
         run: cargo test --release -p tooling-tests
         env:
@@ -153,7 +153,7 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update -qq
-          # binutils-arm-none-eabi: langc --emit=obj for armv7m (the P13
+          # binutils-arm-none-eabi: tyu-compiler --emit=obj for armv7m (the P13
           # refined_proof_e2e fixture) shells out to arm-none-eabi-as (E1016
           # without it — a missing assembler, not a codegen/binding failure).
           sudo apt-get install -y -qq fasm qemu-system-x86 binutils binutils-arm-none-eabi
@@ -168,7 +168,7 @@ jobs:
         run: PATH="$HOME/.elan/bin:$PATH" bash ci/differential.sh
       - name: P15 service-relativism gate (FORCED — a Lean-less skip is a failure here)
         run: |
-          cargo build -q -p langc -p tyu
+          cargo build -q -p tyu-compiler -p tyu
           # elan on PATH: the test is FORCED (TYU_SERVICE_E2E=1), so the
           # lean/lake shims must resolve here exactly as they do inside
           # port.sh (the default toolchain was set by the port gate above).
@@ -228,7 +228,7 @@ jobs:
         # archive, RISC-V build-std cache warm) — ci/bootstrap-loaders.sh.
         run: bash ci/bootstrap-loaders.sh
       - name: Build (release)
-        run: cargo build --release -p langc -p tyu
+        run: cargo build --release -p tyu-compiler -p tyu
       - name: ARM concurrency test
         run: cargo test --release -p execution-tests --test arm -- trap_emits_framed_d_record
       - name: RISC-V concurrency test
@@ -263,7 +263,7 @@ jobs:
         # archive, RISC-V build-std cache warm) — ci/bootstrap-loaders.sh.
         run: bash ci/bootstrap-loaders.sh
       - name: Build (release)
-        run: cargo build --release -p langc -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
+        run: cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
       - name: E2E tests (all)
         run: cargo test --release -p tyu
         env:
@@ -295,7 +295,7 @@ jobs:
         # archive, RISC-V build-std cache warm) — ci/bootstrap-loaders.sh.
         run: bash ci/bootstrap-loaders.sh
       - name: Build (debug — the acceptance e2e gates resolve the in-tree bins)
-        run: cargo build -p langc -p tyu
+        run: cargo build -p tyu-compiler -p tyu
       - name: Acceptance matrix (P16.3, §11.1–§11.10)
         run: bash ci/acceptance.sh
         env:

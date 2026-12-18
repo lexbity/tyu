@@ -32,7 +32,7 @@ fn write_two_module_project(dir: &std::path::Path) {
 }
 
 fn ensure_tools() -> bool {
-    if !require_tools(&["langc", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
         return false;
     }
     let status = Command::new(env!("CARGO"))
@@ -41,7 +41,7 @@ fn ensure_tools() -> bool {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",

@@ -75,7 +75,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(format!("--sysroot={}", repo_sysroot().to_string_lossy()))
         .args(["--emit=asm"])
@@ -122,7 +122,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(&sysroot_arg)
         .args(["--emit=asm"])
@@ -164,7 +164,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -198,7 +198,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(&sysroot_arg)
         .args(["--emit=asm"])
@@ -260,7 +260,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(&sysroot_arg)
         .args(["--emit=asm"])
@@ -306,7 +306,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -343,7 +343,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -391,7 +391,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(&sysroot_arg)
         .args(["--emit=asm"])
@@ -436,7 +436,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(&sysroot_arg)
         .args(["--emit=asm"])
@@ -498,7 +498,7 @@ fn milestone8_sysroot_flag_allows_imports() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(format!("--sysroot={}", sysroot.to_string_lossy()))
         .args(["--emit=ir"])
@@ -550,7 +550,7 @@ fn milestone8_sysroot_iface_mismatch_fails() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(format!("--sysroot={}", sysroot.to_string_lossy()))
         .args(["--emit=ast"])
@@ -580,7 +580,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(format!("--sysroot={}", repo_sysroot().to_string_lossy()))
         .args(["--emit=ir"])
@@ -611,7 +611,7 @@ end;\n",
     )
     .unwrap();
 
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=obj", "--target=x86_64-unknown-linux-gnu"])
         .arg(platform_arg())
@@ -661,7 +661,7 @@ end;\n",
     )
     .unwrap();
 
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=obj", "--target=x86_64-unknown-linux-gnu"])
         .arg(platform_arg())
@@ -708,7 +708,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=asm"])
         .arg(platform_arg())
@@ -756,7 +756,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(&sysroot_arg)
         .args(["--emit=asm"])
@@ -826,7 +826,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(&sysroot_arg)
         .args(["--emit=asm"])
@@ -871,7 +871,7 @@ end;\n",
     )
     .unwrap();
 
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=obj", "--target=x86_64-unknown-linux-gnu"])
         .arg(platform_arg())
@@ -922,7 +922,7 @@ end;\n",
     )
     .unwrap();
 
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=obj", "--target=x86_64-unknown-linux-gnu"])
         .arg(platform_arg())
@@ -970,7 +970,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -998,7 +998,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -1022,7 +1022,7 @@ fn milestone9_golden_ir_dump_if_while_locals() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -1055,7 +1055,7 @@ fn milestone4_checks_flag_controls_insertion() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "--checks=contracts"])
         .arg(platform_arg())
@@ -1071,7 +1071,7 @@ fn milestone4_checks_flag_controls_insertion() {
     assert!(stdout.contains("trap_if_false CONTRACT_FAIL"));
     assert!(!stdout.contains("SUBTYPE_FAIL"));
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "--checks=off"])
         .arg(platform_arg())
@@ -1099,7 +1099,7 @@ fn milestone5_rejects_mutable_borrow_of_local() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -1122,7 +1122,7 @@ fn milestone5_scoped_borrow_must_be_consumed() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -1145,7 +1145,7 @@ fn milestone5_rejects_suspend_with_scoped_live() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -1168,7 +1168,7 @@ fn milestone5_rejects_suspend_inside_mut_scoped_block() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -1191,7 +1191,7 @@ fn milestone5_rejects_suspend_inside_lock() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -1214,7 +1214,7 @@ fn milestone5_allows_drop_before_yield() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir"])
         .arg(platform_arg())
@@ -1229,15 +1229,15 @@ fn milestone5_allows_drop_before_yield() {
 }
 
 #[test]
-fn langc_x86_64_unknown_none_target_recognized() {
+fn compiler_x86_64_unknown_none_target_recognized() {
     build_tools();
-    let dir = fresh_dir("langc_x86_64_none_target");
+    let dir = fresh_dir("compiler_x86_64_none_target");
     std::fs::write(
         dir.join("Main.mod"),
         b"module Main;\n: main ( -- i64 ) 0 ;\nend;\n",
     )
     .unwrap();
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "--target=x86_64-unknown-none"])
         .arg(platform_arg())

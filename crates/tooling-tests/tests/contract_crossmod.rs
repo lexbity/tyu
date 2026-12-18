@@ -28,8 +28,8 @@ use std::process::Command;
 
 use verifier::codec::read_obl;
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -119,7 +119,7 @@ fn compile_obl_in(
 ) -> Result<verifier::model::OblSet, String> {
     let mod_path = dir.join(format!("{module}.mod"));
     std::fs::write(&mod_path, source).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--out-dir={}", dir.display()))
         .arg(mod_path.to_str().unwrap())
@@ -225,7 +225,7 @@ fn stale_callee_artifact_fails_loudly_with_e6413() {
     // artifact → E6413, never a silent open (R6 fail-loud).
     let mod_path = dir.join("App.mod");
     std::fs::write(&mod_path, APP_MOD).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--out-dir={}", dir.display()))
         .arg(mod_path.to_str().unwrap())

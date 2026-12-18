@@ -31,7 +31,7 @@ struct DriverEnv {
 /// Lift the backend's resolved target into the verifier's boundary identity
 /// (PLAN-VERIFY-3 §Q3, P2): the reference semantics is a function of
 /// `(verifier::target::TargetSpec, MemModel)`; the verifier must not depend
-/// on `codegen-core` (layering), so langc does the single lift here.
+/// on `codegen-core` (layering), so tyu-compiler does the single lift here.
 fn verifier_target_spec(target: Target) -> verifier::target::TargetSpec {
     let spec = target.spec();
     verifier::target::TargetSpec::new(
@@ -347,7 +347,7 @@ pub fn emit_obj_driver(
     // PLAN-VERIFY-3 §Q3/§Q15: every obligation artifact is relativized to
     // `(triple, model_semantics)`. P12.1: the model identity arrives from the
     // resolved platform pack (`tyu build` forwards its `[model]` section);
-    // a direct langc run without a bundle stays `unmodeled` (§Q15).
+    // a direct tyu-compiler run without a bundle stays `unmodeled` (§Q15).
     if let Some(ctx) = extract_ctx.as_mut() {
         ctx.set_identity(target.triple(), target.triple(), model_semantics);
         // P15.1 (§Q14): the concurrency-service modeling declaration (the
@@ -853,7 +853,7 @@ pub fn emit_obj_driver(
             .filter(|r| !r.status.is_open() && r.source == VerdictSource::InTree)
             .count() as u32;
         let echo = match verifier::verdict::encode_echo(
-            "langc",
+            "tyu-compiler",
             "0.1.0",
             &ctx.set().target,
             &ctx.set().model_semantics,

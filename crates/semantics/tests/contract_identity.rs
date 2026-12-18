@@ -19,7 +19,7 @@ mod common;
 use common::builtin_env;
 use frontend::parse::Parser;
 
-/// Drive `for_each_ir_word` over the module exactly as langc's drivers do.
+/// Drive `for_each_ir_word` over the module exactly as tyu-compiler's drivers do.
 /// Returns `Ok(())` or the typecheck error code.
 fn compile(source: Vec<u8>) -> Result<(), u32> {
     let src = source;

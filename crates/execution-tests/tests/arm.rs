@@ -5,10 +5,10 @@ mod common;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn build_langc() {
+fn build_compiler() {
     let s = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
@@ -21,15 +21,15 @@ fn build_langc() {
 #[test]
 fn arithmetic_and_stack_pass() {
     if !common::require_tools(&[
-        "langc",
+        "tyu-compiler",
         "arm-none-eabi-as",
         "arm-none-eabi-ld",
         "qemu-system-arm",
     ]) {
         return;
     }
-    build_langc();
-    // This test invokes the `tyu` binary directly. Building `langc` alone
+    build_compiler();
+    // This test invokes the `tyu` binary directly. Building `tyu-compiler` alone
     // leaves `target/debug/tyu` stale or absent, so always build the driver
     // whose platform discovery and QEMU orchestration this test exercises.
     build_tyu();
@@ -58,14 +58,14 @@ fn arithmetic_and_stack_pass() {
 #[test]
 fn trap_emits_framed_d_record() {
     if !common::require_tools(&[
-        "langc",
+        "tyu-compiler",
         "arm-none-eabi-as",
         "arm-none-eabi-ld",
         "qemu-system-arm",
     ]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("arm_trap_d");
     let target = codegen_core::Target::ArmV7MUnknownNone;
@@ -89,7 +89,7 @@ end;
     )
     .unwrap();
 
-    let fixture_o = langc_compile_g(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile_g(target, &dir.join("Main.mod"), &dir, false);
     let runtime_objs = common::assemble_runtime(target, &dir);
     let mut objs = vec![fixture_o];
     objs.extend(runtime_objs);
@@ -146,14 +146,14 @@ end;
 #[test]
 fn trap_overflow_emits_trap_code_10() {
     if !common::require_tools(&[
-        "langc",
+        "tyu-compiler",
         "arm-none-eabi-as",
         "arm-none-eabi-ld",
         "qemu-system-arm",
     ]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("arm_trap_overflow");
     let target = codegen_core::Target::ArmV7MUnknownNone;
@@ -177,7 +177,7 @@ end;
     )
     .unwrap();
 
-    let fixture_o = langc_compile(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile(target, &dir.join("Main.mod"), &dir, false);
     let runtime_objs = common::assemble_runtime(target, &dir);
     let mut objs = vec![fixture_o];
     objs.extend(runtime_objs);
@@ -305,10 +305,10 @@ fn runtime_exports_required_symbols() {
 /// to see the full assembly listing.
 #[test]
 fn arm_memory_load_store_asm() {
-    if !common::require_tools(&["langc"]) {
+    if !common::require_tools(&["tyu-compiler"]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = common::temp_dir("arm_memory_asm");
     let target = codegen_core::Target::ArmV7MUnknownNone;
@@ -328,7 +328,7 @@ end;
     )
     .unwrap();
 
-    let status = std::process::Command::new(common::langc_exe())
+    let status = std::process::Command::new(common::compiler_exe())
         .current_dir(&dir)
         .arg("--emit=obj")
         .arg(format!(
@@ -348,10 +348,10 @@ end;
         ))
         .arg("Main.mod")
         .status()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
     assert!(
         status.success(),
-        "langc failed to compile ARM MMIO load/store fixture"
+        "tyu-compiler failed to compile ARM MMIO load/store fixture"
     );
 
     // The assembly may or may not assemble depending on whether
@@ -395,10 +395,10 @@ end;
 /// with mask and shift.
 #[test]
 fn arm_mmio_field_round_trip_asm() {
-    if !common::require_tools(&["langc"]) {
+    if !common::require_tools(&["tyu-compiler"]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = common::temp_dir("arm_mmio_field");
     let target = codegen_core::Target::ArmV7MUnknownNone;
@@ -423,7 +423,7 @@ end;
     )
     .unwrap();
 
-    let _status = std::process::Command::new(common::langc_exe())
+    let _status = std::process::Command::new(common::compiler_exe())
         .current_dir(&dir)
         .arg("--emit=obj")
         .arg(format!(
@@ -443,7 +443,7 @@ end;
         ))
         .arg("Main.mod")
         .status()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
 
     let asm_path = dir.join("Main.asm");
     assert!(
@@ -474,17 +474,17 @@ end;
 
 #[test]
 fn isr_lock_atomicity_codegen() {
-    if !common::require_tools(&["langc", "arm-none-eabi-as", "arm-none-eabi-ld"]) {
+    if !common::require_tools(&["tyu-compiler", "arm-none-eabi-as", "arm-none-eabi-ld"]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("isr_lock_atomicity");
     let src_path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("fixtures")
         .join("isr_lock_atomicity.mod");
 
-    let fixture_o = langc_compile(
+    let fixture_o = compiler_compile(
         codegen_core::Target::ArmV7MUnknownNone,
         &src_path,
         &dir,
@@ -510,16 +510,16 @@ fn isr_lock_atomicity_codegen() {
 
 // ---------------------------------------------------------------------------
 
-fn langc_compile(
+fn compiler_compile(
     target: codegen_core::Target,
     src: &Path,
     out_dir: &Path,
     is_lib: bool,
 ) -> PathBuf {
-    common::langc_compile(target, src, out_dir, is_lib)
+    common::compiler_compile(target, src, out_dir, is_lib)
 }
 
-fn langc_compile_g(
+fn compiler_compile_g(
     target: codegen_core::Target,
     src: &Path,
     out_dir: &Path,
@@ -547,13 +547,13 @@ fn langc_compile_g(
     }
     args.push(src.to_str().unwrap().into());
 
-    let status = Command::new(common::langc_exe())
+    let status = Command::new(common::compiler_exe())
         .args(&args)
         .status()
-        .expect("langc (g) invocation failed");
+        .expect("tyu-compiler (g) invocation failed");
     assert!(
         status.success(),
-        "langc -g --checks=all failed on {}",
+        "tyu-compiler -g --checks=all failed on {}",
         src.display()
     );
 
@@ -562,7 +562,7 @@ fn langc_compile_g(
         .filter_map(|e| e.ok())
         .map(|e| e.path())
         .find(|p| p.extension().and_then(|x| x.to_str()) == Some("o") && !before.contains(p))
-        .expect("langc (g) produced no .o file")
+        .expect("tyu-compiler (g) produced no .o file")
 }
 
 fn temp_dir(label: &str) -> PathBuf {
@@ -602,14 +602,14 @@ export { main };\nend;\n";
 #[test]
 fn dynamic_lmod_runs_under_qemu() {
     if !common::require_tools(&[
-        "langc",
+        "tyu-compiler",
         "arm-none-eabi-as",
         "arm-none-eabi-ld",
         "qemu-system-arm",
     ]) {
         return;
     }
-    build_langc();
+    build_compiler();
     build_tyu();
 
     let dir = temp_dir("arm_dynamic_modpack");

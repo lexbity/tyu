@@ -34,7 +34,7 @@ pub const STMT_SCHEMA: &str = "tyu.stmt/1.0";
 
 /// The statement context (§6.2): every field an obligation's claim is
 /// relativized to. A verdict whose recorded context differs from the
-/// consuming build's is stale — fail-closed to open (E6421 path at langc).
+/// consuming build's is stale — fail-closed to open (E6421 path at tyu-compiler).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct StatementContext {
     /// `SEMANTICS_VERSION` of the producing toolchain.

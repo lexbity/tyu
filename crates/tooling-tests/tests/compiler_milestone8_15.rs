@@ -67,7 +67,7 @@ fn milestone10_golden_asm_add() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=asm", "Main.mod"])
         .output()
@@ -191,7 +191,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--checks=contracts", "--emit=asm", "Main.mod"])
         .output()
@@ -232,7 +232,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--checks=all", "--emit=asm", "Main.mod"])
         .output()
@@ -319,7 +319,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(format!("--sysroot={}", repo_sysroot().to_string_lossy()))
         .args(["--emit=asm", "Main.mod"])
@@ -362,7 +362,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(format!("--sysroot={}", repo_sysroot().to_string_lossy()))
         .args(["--emit=asm", "Main.mod"])
@@ -404,7 +404,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .arg(format!("--sysroot={}", repo_sysroot().to_string_lossy()))
         .args(["--emit=asm", "Main.mod"])
@@ -447,7 +447,7 @@ end;\n",
     )
     .unwrap();
 
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args([
             "--emit=obj",
@@ -498,7 +498,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -538,7 +538,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -570,7 +570,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -599,7 +599,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -625,7 +625,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -651,7 +651,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -679,7 +679,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -708,7 +708,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -736,7 +736,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -766,7 +766,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -798,7 +798,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -834,7 +834,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -863,7 +863,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -892,7 +892,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -922,7 +922,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()

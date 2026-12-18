@@ -304,7 +304,7 @@ msg 2 "  port.sh: P6 developer-proof pipeline e2e (build_verify_integration tier
 (
     cd "$ROOT"
     if [ ! -f target/debug/tyu ]; then
-        cargo build -q -p tyu -p langc
+        cargo build -q -p tyu -p tyu-compiler
     fi
     TYU_PROOF_E2E=1 cargo test -q -p tyu --test build_verify_integration 2>&1 | tail -4
 ) || {
@@ -323,7 +323,7 @@ msg 2 "  port.sh: P15.1 service-relativism gate (service_relativism, FORCED)"
 (
     cd "$ROOT"
     if [ ! -f target/debug/tyu ]; then
-        cargo build -q -p tyu -p langc
+        cargo build -q -p tyu -p tyu-compiler
     fi
     TYU_SERVICE_E2E=1 cargo test -q -p tooling-tests --test service_relativism 2>&1 \
         | tee /tmp/port-p15.log | tail -30
@@ -336,7 +336,7 @@ msg 2 "  port.sh: P15.2 hosted service-conformance leg (executes the svcvec wire
 (
     cd "$ROOT"
     if [ ! -f target/debug/tyu ]; then
-        cargo build -q -p tyu -p langc
+        cargo build -q -p tyu -p tyu-compiler
     fi
     cargo test -q -p execution-tests --test hosted 2>&1 | tail -4
 ) || {
@@ -476,14 +476,14 @@ msg 2 "  port.sh: P9 source-surface gate green (src_stmt rendering + surface:sou
 # refinement (gen.json `"refinement"` row), the renderer's statement hash
 # byte-equals the Rust encoder's `for_obligation_with_refinement` (drift
 # lock), the harvest certifies the SOURCE-surface theorem (`surface:
-# "source"`, `relies: ["T-S"]`), and langc's FR-5 consumption BINDS it only
+# "source"`, `relies: ["T-S"]`), and tyu-compiler's FR-5 consumption BINDS it only
 # with `--refinements` in context (without it the recompute is E6421-stale —
 # fail-closed, checks retained, never a wrong discharge). The REFUSAL (the
 # "mismatch ⇒ render refuses" rule): a modeled bundle's MMIO-word statements
 # WITHOUT the refinement context are omitted (`refined-read-unbound`), never
 # silently re-bound. The repo-level test
 # The repo-level test `crates/tooling-tests/tests/refined_proof_e2e.rs` drives
-# the IDENTICAL flow (drift-lock hash, source-surface harvest, langc FR-5
+# the IDENTICAL flow (drift-lock hash, source-surface harvest, tyu-compiler FR-5
 # consumption incl. the proven policy); rather than duplicating it in shell
 # (the port.sh↔e2e duplication finding), the gate RUNS it — exactly like the
 # P10 proof_fill_e2e arm below — and keeps ONLY the shell-native refusal
@@ -495,7 +495,7 @@ RF_TMP="$(mktemp -d)"
     # 0. THE REPO-LEVEL e2e: `refined_proof_e2e` re-derives the Rust
     #    encoder's refined statement hash, byte-compares it against the Lean
     #    renderer, harvests the source-surface certificate (`surface:
-    #    "source"`, `relies: ["T-S"]`, refined hash), and asserts the langc
+    #    "source"`, `relies: ["T-S"]`, refined hash), and asserts the tyu-compiler
     #    discharge/open fail-closed stances (`--verify-policy=proven`
     #    included).
     ( cd "$ROOT" && TYU_REFINED_E2E=1 cargo test -q -p tooling-tests --test refined_proof_e2e 2>&1 \

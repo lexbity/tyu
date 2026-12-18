@@ -1,7 +1,7 @@
 //! Build pipeline orchestration.
 //!
 //! Compiles each module in dependency order, assembles the runtime, and links
-//! everything into a final image. Uses `langc`, the target assembler, and
+//! everything into a final image. Uses `tyu-compiler`, the target assembler, and
 //! linker via `std::process::Command`.
 
 use std::collections::BTreeMap;
@@ -79,7 +79,7 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
     let mut cache = BuildCache::load(&cache_path);
 
     // Compute ABI hash for this target. MUST mirror `TargetSpec::expected_abi_hash`
-    // and `langc` driver inputs exactly (arch_tag, slot_bytes, word_bits) — using
+    // and `tyu-compiler` driver inputs exactly (arch_tag, slot_bytes, word_bits) — using
     // `word_bits` (not `pointer_bits`) so the producer and the runtime agree even on
     // a target where the two differ (Harvard / non-flat pointer model).
     let spec = target.spec();
@@ -90,12 +90,12 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
         lmod::modinfo::MODINFO_VER,
     );
 
-    // Find langc binary via PATH.
-    let langc = toolchain::resolve_tool("langc")?;
+    // Find tyu-compiler binary via PATH.
+    let compiler = toolchain::resolve_tool("tyu-compiler")?;
 
     // When a platform is selected, compile its descriptor to the runtime-side
     // form (validating it — E3646/E3647 — and writing `platform.desc`), so
-    // langc's `--platform=<dir>` always reads a fresh compiled form (P3).
+    // tyu-compiler's `--platform=<dir>` always reads a fresh compiled form (P3).
     let platform_hash = if let Some(selection) = platform_selection.as_ref() {
         Some(
             desc::ensure_compiled_descriptor(
@@ -150,7 +150,7 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
             .wrapping_mul(0x100000001b3)
             .wrapping_add(h);
     }
-    // P4: the verify mode changes langc's emission (`--checks=undischarged`
+    // P4: the verify mode changes tyu-compiler's emission (`--checks=undischarged`
     // elides discharged sites; `--verify=off` keeps every check — FR-22), so
     // it MUST change the object cache key: an off-build object would
     // otherwise satisfy an on-build lookup and the report's `emitted_checks`
@@ -201,7 +201,7 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
 
     // P12.1 (§6.7/§Q15): the bundle's model-semantics id, resolved from the
     // selected pack's `[model]` section (`"unmodeled"` when no pack is
-    // selected or the pack declares none). It stamps every langc invocation
+    // selected or the pack declares none). It stamps every tyu-compiler invocation
     // below and keys the verdicts cache.
     //
     // P12 finding 4c: the id is only *grounded* when the declared↔artifact
@@ -218,7 +218,7 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
 
     // P15.1 (§Q14): the bundle's concurrency-service modeling declaration —
     // the `[model] concurrency` value (`abstract-atomic` | `unmodeled`).
-    // Stamped on every langc invocation (the artifact's statement-relativism
+    // Stamped on every tyu-compiler invocation (the artifact's statement-relativism
     // concurrency dimension) and folded into the verification-env cache key.
     let concurrency: &str = match platform_selection.as_ref() {
         Some(selection) => selection
@@ -261,7 +261,7 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
     if args.elide_stack_guards {
         runtime_objs = assemble_runtime_for_context_mode(&ctx, feature_set, mode)?;
         let pass1 = extract_obligations_for_elision(
-            &langc,
+            &compiler,
             &modules,
             &args.include_dirs,
             args.sysroot.as_deref(),
@@ -334,7 +334,7 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
     let proof_pipeline: Option<ProofPipeline> = match args.verify_tool {
         Some(tool) => {
             let artifacts = extract_module_artifacts(
-                &langc,
+                &compiler,
                 &modules,
                 &args.include_dirs,
                 args.sysroot.as_deref(),
@@ -353,8 +353,8 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
     // P13.1: the refinement-context document, when the proof pipeline ran
     // and the artifacts' bundle is MODELED (the package wrote the manifest;
     // `refinement_context` decides PRESENCE — an unmodeled bundle does not
-    // carry a context, so langc gets no `--refinements` at all). Resolved
-    // ONCE before the compile loop; langc's pass-2 statement binding consumes
+    // carry a context, so tyu-compiler gets no `--refinements` at all). Resolved
+    // ONCE before the compile loop; tyu-compiler's pass-2 statement binding consumes
     // it (`--refinements`, §Q3 relativism).
     let refinements_ctx: Option<PathBuf> = match &proof_pipeline {
         Some((_, _, _, artifacts)) => {
@@ -386,7 +386,7 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
         // P7.3: pass-2 feeds the harvested v2 verdicts as `--verdicts`, and
         // binds statement hashes against the pass-1 artifact as `--bind-obl`
         // (FR-5: the certified artifact, not the verdict-dependent live
-        // lowering — see proof.rs run_lean_pipeline + langc --bind-obl).
+        // lowering — see proof.rs run_lean_pipeline + tyu-compiler --bind-obl).
         let harvest_verdicts = proof_pipeline
             .as_ref()
             .and_then(|(_, _, files, _)| files.iter().find(|(m, _)| m == &module.name))
@@ -397,12 +397,12 @@ pub fn build_resolved(args: &BuildArgs, ctx: BuildContext) -> Result<BuildOutcom
             .map(|(_, p)| p.clone());
         // P13.1: the bundle's refinement-context document (the package's
         // `refinements.json`, present when the bundle declares
-        // `[refinements]`) — langc's FR-5 recompute binds the same
+        // `[refinements]`) — tyu-compiler's FR-5 recompute binds the same
         // statements the renderer produced.
         let refinements_manifest = refinements_ctx.as_deref();
 
         let compiled = compile_module(
-            &langc,
+            &compiler,
             target,
             module,
             &args.include_dirs,
@@ -1120,9 +1120,9 @@ fn render_image_def_asm(target: Target) -> Result<String, TyuError> {
     Ok(out)
 }
 
-/// Compile a single `.mod` file with langc, without caching.
+/// Compile a single `.mod` file with tyu-compiler, without caching.
 /// Returns the path to the produced `.o`.
-// 8 parameters mirror the langc invocation surface 1:1; bundling them would obscure the call sites.
+// 8 parameters mirror the tyu-compiler invocation surface 1:1; bundling them would obscure the call sites.
 #[allow(clippy::too_many_arguments)]
 pub fn compile_simple(
     target: Target,
@@ -1135,9 +1135,9 @@ pub fn compile_simple(
     platform_dir: Option<&Path>,
 ) -> Result<PathBuf, TyuError> {
     let triple = std::str::from_utf8(target.triple()).map_err(|_| TyuError::NonUtf8Triple)?;
-    let langc = toolchain::resolve_tool("langc")?;
+    let compiler = toolchain::resolve_tool("tyu-compiler")?;
 
-    let mut cmd = Command::new(&langc);
+    let mut cmd = Command::new(&compiler);
     cmd.arg("--emit=obj");
     cmd.arg(format!("--target={}", triple));
     cmd.arg(format!("--out-dir={}", out_dir.display()));
@@ -1160,7 +1160,7 @@ pub fn compile_simple(
     if n > 0 {
         cmd.arg(format!("--features={}", flag_buf[..n].join(",")));
     }
-    // Record .o files present before compilation (langc names the .o
+    // Record .o files present before compilation (tyu-compiler names the .o
     // after the module name, which may differ from the source file stem).
     let before: std::collections::HashSet<PathBuf> = std::fs::read_dir(out_dir)
         .ok()
@@ -1174,10 +1174,10 @@ pub fn compile_simple(
 
     let status = cmd
         .status()
-        .map_err(|e| TyuError::Build(format!("running langc: {}", e)))?;
+        .map_err(|e| TyuError::Build(format!("running tyu-compiler: {}", e)))?;
     if !status.success() {
         return Err(TyuError::Build(format!(
-            "langc failed on '{}'",
+            "tyu-compiler failed on '{}'",
             src.display()
         )));
     }
@@ -1195,7 +1195,7 @@ pub fn compile_simple(
             .find(|p| p.extension().and_then(|x| x.to_str()) == Some("o") && !before.contains(p))
             .ok_or_else(|| {
                 TyuError::Build(format!(
-                    "langc produced no .o file for '{}' in '{}'",
+                    "tyu-compiler produced no .o file for '{}' in '{}'",
                     src.display(),
                     out_dir.display(),
                 ))
@@ -1241,19 +1241,19 @@ fn expected_object_path(src: &Path, out_dir: &Path) -> PathBuf {
     out_dir.join(format!("{module_name}.o"))
 }
 
-/// Compile a single module with `langc`.
+/// Compile a single module with `tyu-compiler`.
 ///
-/// langc writes its object into a per-process scratch directory (named after
+/// tyu-compiler writes its object into a per-process scratch directory (named after
 /// the module *declaration*, e.g. `<Module>.o`), which is then moved into
 /// `out_dir` under a source-keyed `<Module>-<inputs_fp>.o`.  Using a scratch
 /// directory (rather than `out_dir` directly) means two concurrent builds that
 /// share an `out_dir` can never cross-wire the shared `<Module>.o` slot.
 ///
-/// P4 (`--verify=on`, the default): langc additionally receives
+/// P4 (`--verify=on`, the default): tyu-compiler additionally receives
 /// `--checks=undischarged --verdicts=<cache>` where the verdicts cache lives
 /// at `<out_dir>/.tyu-verify/<Module>-<inputs_fp>.verdicts.json` (§7.4). On a
 /// cache miss the file starts empty (the in-tree discharger still resolves the
-/// descriptor-dischargeable sites); langc echoes the resolved verdicts +
+/// descriptor-dischargeable sites); tyu-compiler echoes the resolved verdicts +
 /// emitted accounting into `<scratch>/<Module>.verdicts.inTree.json`, which is
 /// re-homed over the cache slot via rename — so the next identical build
 /// resolves from cache (Q11/FR-17). `--verify=off` passes exactly today's
@@ -1262,7 +1262,7 @@ fn expected_object_path(src: &Path, out_dir: &Path) -> PathBuf {
 // just relocate the same fields without reducing real coupling.
 #[allow(clippy::too_many_arguments)]
 fn compile_module(
-    langc: &Path,
+    compiler: &Path,
     _target: Target,
     module: &ModuleNode,
     include_dirs: &[PathBuf],
@@ -1320,10 +1320,10 @@ fn compile_module(
         }
     }
 
-    let scratch = out_dir.join(format!(".langc-scratch-{}", std::process::id()));
+    let scratch = out_dir.join(format!(".tyu-compiler-scratch-{}", std::process::id()));
     fs::create_dir_all(&scratch).map_err(TyuError::Io)?;
 
-    let mut cmd = Command::new(langc);
+    let mut cmd = Command::new(compiler);
     cmd.arg("--emit=obj");
     cmd.arg(format!("--target={}", triple));
     cmd.arg(format!("--out-dir={}", scratch.display()));
@@ -1333,7 +1333,7 @@ fn compile_module(
     cmd.arg("--write-obl");
     // P4: verdict-driven emission (default). The verdicts file is the
     // `.tyu-verify` cache slot for this module/fingerprint: created empty on a
-    // miss, re-homed from langc's echo on success (§7.4). `--verify=off`
+    // miss, re-homed from tyu-compiler's echo on success (§7.4). `--verify=off`
     // passes no --checks/--verdicts flags (today's argv — FR-22) but still
     // re-homes the echo, so the report's accounting is honest in both modes.
     let verdicts_slot = out_dir
@@ -1353,19 +1353,19 @@ fn compile_module(
         cmd.arg("--checks=undischarged");
         cmd.arg(format!("--verdicts={}", path.display()));
     }
-    // P6.2 pass-through: langc stays tool-agnostic (it consumes verdicts);
+    // P6.2 pass-through: tyu-compiler stays tool-agnostic (it consumes verdicts);
     // the flag records the requested proof tool in the verdicts echo so the
     // report's provenance names it.
     if let Some(tool) = verify_tool {
         cmd.arg(format!("--verify-tool={}", tool.as_str()));
     }
-    // P7.3: `proven` — the langc-side trust gate (§Q12): interval-only
+    // P7.3: `proven` — the tyu-compiler-side trust gate (§Q12): interval-only
     // `checked` and unrecognized trust stay open so only exact-method checked
     // and proof certificates discharge.
     if verify_policy.is_proven() {
         cmd.arg("--verify-policy=proven");
     }
-    // P7.3 (FR-5): under the two-pass proof pipeline, langc recomputes the
+    // P7.3 (FR-5): under the two-pass proof pipeline, tyu-compiler recomputes the
     // statement binding against the pass-1 (`--emit=obligations`) artifact —
     // the one the Gen statements and the proofs were certified against. The
     // live lowering's word IR is verdict-dependent (elided checks), so
@@ -1374,7 +1374,7 @@ fn compile_module(
     if let Some(bind) = bind_obl {
         cmd.arg(format!("--bind-obl={}", bind.display()));
     }
-    // P13.1 (§Q13): the refinement context relativizes langc's FR-5
+    // P13.1 (§Q13): the refinement context relativizes tyu-compiler's FR-5
     // statement-binding recompute — a certificate bound under a refinement
     // (`tyu.refinements/1`) binds only when the consuming build carries it.
     if let Some(refs) = refinements_manifest {
@@ -1408,7 +1408,7 @@ fn compile_module(
     }
     // Slice P6 (Q7): the callee modules' `.obl.json` artifacts live in the
     // out-dir (compiled in dependency order by earlier `compile_module`
-    // calls). langc resolves a contract callee's predicate facts through the
+    // calls). tyu-compiler resolves a contract callee's predicate facts through the
     // same include-dir search `.def` uses — so `out_dir` is an implicit
     // include dir. Additive: the search falls through for every other
     // extension (the out-dir holds no `.def`/`.mod` in a normal build).
@@ -1430,17 +1430,17 @@ fn compile_module(
 
     let status = cmd
         .status()
-        .map_err(|e| TyuError::Build(format!("running langc: {}", e)))?;
+        .map_err(|e| TyuError::Build(format!("running tyu-compiler: {}", e)))?;
     if !status.success() {
         let _ = fs::remove_dir_all(&scratch);
         return Err(TyuError::Build(format!(
-            "langc failed on '{}' (exit code {:?})",
+            "tyu-compiler failed on '{}' (exit code {:?})",
             module.path.display(),
             status.code(),
         )));
     }
 
-    // Langc names the object after the module *declaration*, so distinct
+    // tyu-compiler names the object after the module *declaration*, so distinct
     // source files that declare the same module (e.g. every tutorial's
     // `module Main;`) would share one `<ModuleName>.o` slot — a later cache
     // hit could then return an object clobbered by a different program
@@ -1454,9 +1454,9 @@ fn compile_module(
     // it for the verify-report.
     let obl_path = rehome_obl(&module.name, inputs_fp, &scratch, out_dir)?;
 
-    // P4: re-home langc's verdicts echo `<Module>.verdicts.inTree.json` over
+    // P4: re-home tyu-compiler's verdicts echo `<Module>.verdicts.inTree.json` over
     // the `.tyu-verify` cache slot (atomic rename — §7.4's temp+rehome
-    // discipline). langc writes the echo whenever it extracted obligations
+    // discipline). tyu-compiler writes the echo whenever it extracted obligations
     // (`--write-obl`, always on in tyu), so the cache slot ends up holding the
     // resolved verdicts after every build; a later identical build reads it
     // back as its `--verdicts` input (Q11/FR-17).
@@ -1465,7 +1465,7 @@ fn compile_module(
         if !echo.exists() {
             let _ = fs::remove_dir_all(&scratch);
             return Err(TyuError::Build(format!(
-                "langc produced no '{}.verdicts.inTree.json' in '{}'",
+                "tyu-compiler produced no '{}.verdicts.inTree.json' in '{}'",
                 module.name,
                 scratch.display(),
             )));
@@ -1509,7 +1509,7 @@ pub struct CompiledModule {
     pub obl_path: Option<PathBuf>,
 }
 
-/// The shared `langc --emit=obligations` pass-1 command (P7 / P7.3): the
+/// The shared `tyu-compiler --emit=obligations` pass-1 command (P7 / P7.3): the
 /// common flag surface both extraction passes build — model-semantics
 /// identity, sysroot, platform dir, include dirs, features, lib flag, input.
 /// The two callers diverge only on the out-dir (scratch vs `.tyu-oblig`),
@@ -1517,8 +1517,8 @@ pub struct CompiledModule {
 /// the explicit `--target` the proof-pipeline pass passes. One builder so
 /// the flag surface cannot drift between the two passes.
 #[allow(clippy::too_many_arguments)] // the builder carries the full pass-1 identity surface
-fn langc_obligations_command(
-    langc: &Path,
+fn compiler_obligations_command(
+    compiler: &Path,
     out_dir_arg: &Path,
     include_dirs: &[PathBuf],
     sysroot: Option<&Path>,
@@ -1529,7 +1529,7 @@ fn langc_obligations_command(
     is_lib: bool,
     path: &Path,
 ) -> Command {
-    let mut cmd = Command::new(langc);
+    let mut cmd = Command::new(compiler);
     cmd.arg("--emit=obligations");
     cmd.arg(format!("--out-dir={}", out_dir_arg.display()));
     if let Some(sr) = sysroot {
@@ -1557,7 +1557,7 @@ fn langc_obligations_command(
 }
 
 /// Slice P7 pass 1: extract every module's obligation facts
-/// (`langc --emit=obligations`, no codegen) into a per-process scratch dir,
+/// (`tyu-compiler --emit=obligations`, no codegen) into a per-process scratch dir,
 /// read each artifact back (`read_obl` — fail-closed, E6400/E6401), delete
 /// the scratch, and return `(module name → OblSet or None)`. `None` = the
 /// module produced no artifact (mixed-mode/compiled without extraction) —
@@ -1566,7 +1566,7 @@ fn langc_obligations_command(
 /// callee `.obl.json` facts resolve for cross-module contracts (P6/Q7).
 #[allow(clippy::too_many_arguments)] // the elision pass carries the per-build identity context
 fn extract_obligations_for_elision(
-    langc: &Path,
+    compiler: &Path,
     modules: &[ModuleNode],
     include_dirs: &[PathBuf],
     sysroot: Option<&Path>,
@@ -1585,8 +1585,8 @@ fn extract_obligations_for_elision(
         e
     };
     for module in modules {
-        let mut cmd = langc_obligations_command(
-            langc,
+        let mut cmd = compiler_obligations_command(
+            compiler,
             &scratch,
             include_dirs,
             sysroot,
@@ -1604,7 +1604,7 @@ fn extract_obligations_for_elision(
         cmd.arg("-I").arg(out_dir);
         let status = cmd
             .status()
-            .map_err(|e| fail(TyuError::Build(format!("running langc: {e}"))))?;
+            .map_err(|e| fail(TyuError::Build(format!("running tyu-compiler: {e}"))))?;
         if !status.success() {
             return Err(fail(TyuError::Build(format!(
                 "pass-1 (obligations extraction) failed on '{}' (exit code {:?})",
@@ -1640,15 +1640,15 @@ fn extract_obligations_for_elision(
 }
 
 /// P7.3 pass-1 (FR-3): extract every module's obligation artifact
-/// (`langc --emit=obligations`, no codegen) into `<out_dir>/.tyu-oblig/`
+/// (`tyu-compiler --emit=obligations`, no codegen) into `<out_dir>/.tyu-oblig/`
 /// (`<Module>.obl.json`), read each back (fail-closed E6400/E6401), and
 /// return `(module, artifact_path)`. The artifacts feed the proof pipeline
 /// (gen → digest → harvest) whose verdicts drive pass-2 codegen.
-// 8 positional parameters mirror langc's pass-1 invocation surface; a struct
+// 8 positional parameters mirror tyu-compiler's pass-1 invocation surface; a struct
 // would just relocate the same fields.
 #[allow(clippy::too_many_arguments)]
 fn extract_module_artifacts(
-    langc: &Path,
+    compiler: &Path,
     modules: &[ModuleNode],
     include_dirs: &[PathBuf],
     sysroot: Option<&Path>,
@@ -1663,8 +1663,8 @@ fn extract_module_artifacts(
     fs::create_dir_all(&dir).map_err(TyuError::Io)?;
     let mut out = Vec::with_capacity(modules.len());
     for module in modules {
-        let mut cmd = langc_obligations_command(
-            langc,
+        let mut cmd = compiler_obligations_command(
+            compiler,
             &dir,
             include_dirs,
             sysroot,
@@ -1735,14 +1735,14 @@ fn write_image_verdicts(
     Ok(())
 }
 
-/// Move `langc`'s output object `<scratch>/<ModuleName>.o` to a
+/// Move `tyu-compiler`'s output object `<scratch>/<ModuleName>.o` to a
 /// source-keyed `<out_dir>/<ModuleName>-<inputs_fp:016x>.o`.
 ///
 /// `inputs_fp` is content-addressed (own source + deps + triple), so two
 /// programs with identical content share an object (which is identical too),
 /// while distinct programs never collide.  The exact `<ModuleName>.o` slot is
-/// deterministic per `langc` (`crates/langc/src/driver.rs`), so the old
-/// first-`.o` fallback is dropped: if langc did not write it, that is an
+/// deterministic per `tyu-compiler` (`crates/tyu-compiler/src/driver.rs`), so the old
+/// first-`.o` fallback is dropped: if tyu-compiler did not write it, that is an
 /// error, not a reason to guess.
 fn rehome_object(
     module_name: &str,
@@ -1750,19 +1750,19 @@ fn rehome_object(
     scratch: &Path,
     out_dir: &Path,
 ) -> Result<PathBuf, TyuError> {
-    let langc_obj = scratch.join(format!("{}.o", module_name));
-    if !langc_obj.exists() {
+    let compiler_obj = scratch.join(format!("{}.o", module_name));
+    if !compiler_obj.exists() {
         return Err(TyuError::Build(format!(
-            "langc produced no '{}.o' in '{}'",
+            "tyu-compiler produced no '{}.o' in '{}'",
             module_name,
             scratch.display(),
         )));
     }
     let unique_obj = out_dir.join(format!("{}-{:016x}.o", module_name, inputs_fp));
-    fs::rename(&langc_obj, &unique_obj).map_err(|e| {
+    fs::rename(&compiler_obj, &unique_obj).map_err(|e| {
         TyuError::Build(format!(
             "re-homing '{}' -> '{}': {}",
-            langc_obj.display(),
+            compiler_obj.display(),
             unique_obj.display(),
             e,
         ))
@@ -1777,7 +1777,7 @@ fn rehomed_obl_filename(module: &ModuleNode, inputs_fp: u64) -> String {
     format!("{}-{:016x}.obl.json", module.name, inputs_fp)
 }
 
-/// Move `langc`'s obligation artifact `<scratch>/<Module>.obl.json` to the
+/// Move `tyu-compiler`'s obligation artifact `<scratch>/<Module>.obl.json` to the
 /// source-keyed `<out_dir>/<Module>-<inputs_fp>.obl.json`.
 fn rehome_obl(
     module_name: &str,
@@ -1785,18 +1785,18 @@ fn rehome_obl(
     scratch: &Path,
     out_dir: &Path,
 ) -> Result<PathBuf, TyuError> {
-    let langc_obl = scratch.join(format!("{module_name}.obl.json"));
-    if !langc_obl.exists() {
+    let compiler_obl = scratch.join(format!("{module_name}.obl.json"));
+    if !compiler_obl.exists() {
         return Err(TyuError::Build(format!(
-            "langc produced no '{module_name}.obl.json' in '{}'",
+            "tyu-compiler produced no '{module_name}.obl.json' in '{}'",
             scratch.display(),
         )));
     }
     let unique_obl = out_dir.join(format!("{module_name}-{inputs_fp:016x}.obl.json"));
-    fs::rename(&langc_obl, &unique_obl).map_err(|e| {
+    fs::rename(&compiler_obl, &unique_obl).map_err(|e| {
         TyuError::Build(format!(
             "re-homing '{}' -> '{}': {}",
-            langc_obl.display(),
+            compiler_obl.display(),
             unique_obl.display(),
             e,
         ))
@@ -1807,9 +1807,9 @@ fn rehome_obl(
 /// Ensure the `.tyu-verify` verdicts cache slot exists for `(module, fp)`
 /// (static-verification.md §7.4). On a miss, write an *empty but valid*
 /// verdicts file ([`verifier::verdict::encode_verdicts`] with no records):
-/// langc resolves the in-tree (descriptor-dischargeable) sites itself and
+/// tyu-compiler resolves the in-tree (descriptor-dischargeable) sites itself and
 /// echoes the resolved set back over this slot. A *corrupt* existing entry is
-/// treated as a miss (self-healing: re-derived from langc, never passed to it
+/// treated as a miss (self-healing: re-derived from tyu-compiler, never passed to it
 /// as-is — a hostile/garbled cache can only cause more checking or a clean
 /// rebuild, R10). Written via temp file + rename (the scratch+rehome
 /// discipline), so concurrent builds sharing the out-dir cannot observe a
@@ -1873,7 +1873,7 @@ fn ensure_verdicts_cache_file(slot: &Path) -> Result<PathBuf, TyuError> {
 ///   previous `<Module>-<old_fp>.o` and its cache record are both reclaimed);
 /// - re-homed objects that no cache record references (left by interrupted
 ///   builds);
-/// - scratch directories left by interrupted `langc` invocations.
+/// - scratch directories left by interrupted `tyu-compiler` invocations.
 ///
 /// Only objects that predate this build are reclaimed, so a concurrent build
 /// sharing this out-dir can never have its in-flight artifact deleted
@@ -1995,11 +1995,11 @@ fn prune_out_dir(
     Ok(())
 }
 
-/// Is `path` a per-process langc scratch directory we can reclaim?
+/// Is `path` a per-process tyu-compiler scratch directory we can reclaim?
 fn is_scratch_dir(path: &Path) -> bool {
     path.file_name()
         .and_then(|n| n.to_str())
-        .map(|n| n.starts_with(".langc-scratch-"))
+        .map(|n| n.starts_with(".tyu-compiler-scratch-"))
         .unwrap_or(false)
 }
 

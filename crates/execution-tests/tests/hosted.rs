@@ -11,12 +11,12 @@ use std::time::Duration;
 /// and must declare the resource globals in the module object.
 #[test]
 fn resource_lock_addr_of_emitted() {
-    if !common::require_tools(&["langc", "fasm"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm"]) {
         return;
     }
     let s = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
@@ -26,7 +26,7 @@ fn resource_lock_addr_of_emitted() {
         .join("fixtures")
         .join("resource_lock_hosted.mod");
 
-    common::langc_compile(
+    common::compiler_compile(
         codegen_core::Target::X86_64UnknownLinuxGnu,
         &src_path,
         &dir,
@@ -59,10 +59,10 @@ fn resource_lock_addr_of_emitted() {
 /// directly against the committed expectations, zero divergence (R9).
 #[test]
 fn svcvec_fixtures_run_fifo_on_the_hosted_runtime() {
-    if !common::require_tools(&["langc", "fasm", "ld"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld"]) {
         return;
     }
-    for pkg in ["langc", "tyu"] {
+    for pkg in ["tyu-compiler", "tyu"] {
         let s = Command::new(env!("CARGO"))
             .current_dir(common::workspace_root())
             .args(["build", "-q", "-p", pkg])
@@ -140,10 +140,10 @@ fn svcvec_fixtures_run_fifo_on_the_hosted_runtime() {
 /// developer proves) likewise runs on the hosted runtime.
 #[test]
 fn conc_roundtrip_runs_fifo_on_the_hosted_runtime() {
-    if !common::require_tools(&["langc", "fasm", "ld"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld"]) {
         return;
     }
-    for pkg in ["langc", "tyu"] {
+    for pkg in ["tyu-compiler", "tyu"] {
         let s = Command::new(env!("CARGO"))
             .current_dir(common::workspace_root())
             .args(["build", "-q", "-p", pkg])

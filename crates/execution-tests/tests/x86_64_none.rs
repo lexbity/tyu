@@ -5,10 +5,10 @@ mod common;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn build_langc() {
+fn build_compiler() {
     let s = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
@@ -20,10 +20,10 @@ fn build_langc() {
 
 #[test]
 fn arithmetic_and_stack_pass() {
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let output = Command::new(common::tyu_exe())
         .args([
@@ -48,10 +48,10 @@ fn arithmetic_and_stack_pass() {
 
 #[test]
 fn trap_emits_framed_d_record() {
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("trap_d_record");
     let target = codegen_core::Target::X86_64UnknownNone;
@@ -76,7 +76,7 @@ end;
     std::fs::write(dir.join("Main.mod"), fixture_src).unwrap();
 
     // Compile fixture with -g --checks=all (not --lib, self-contained).
-    let fixture_o = langc_compile_g(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile_g(target, &dir.join("Main.mod"), &dir, false);
     // Assemble runtime units.
     let runtime_objs = common::assemble_runtime(target, &dir);
     // Link.
@@ -164,10 +164,10 @@ end;
 fn trap_slots_contain_sentinels() {
     // Push known values before triggering a trap, then verify they
     // appear in the slot dump in deepest-last order.
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("trap_slots_sentinels");
     let target = codegen_core::Target::X86_64UnknownNone;
@@ -192,7 +192,7 @@ end;
     )
     .unwrap();
 
-    let fixture_o = langc_compile_g(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile_g(target, &dir.join("Main.mod"), &dir, false);
     let runtime_objs = common::assemble_runtime(target, &dir);
     let mut objs = vec![fixture_o];
     objs.extend(runtime_objs);
@@ -259,10 +259,10 @@ fn trap_minimal_slots_no_underflow() {
     // Minimal trap (single value on DS) — verify slot_count ≥ 1 and
     // the slot data parses without underflow (agent never reads below
     // __lang_ds_base).
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("trap_minimal_slots");
     let target = codegen_core::Target::X86_64UnknownNone;
@@ -285,7 +285,7 @@ end;
     )
     .unwrap();
 
-    let fixture_o = langc_compile_g(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile_g(target, &dir.join("Main.mod"), &dir, false);
     let runtime_objs = common::assemble_runtime(target, &dir);
     let mut objs = vec![fixture_o];
     objs.extend(runtime_objs);
@@ -331,10 +331,10 @@ end;
 fn d_record_payload_does_not_phantom_f() {
     // Verify that D record payload bytes containing 0x46 (F), 0x53 (S),
     // 0x48 (H) do not produce phantom markers.
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("trap_d_phantom");
     let target = codegen_core::Target::X86_64UnknownNone;
@@ -357,7 +357,7 @@ end;
     )
     .unwrap();
 
-    let fixture_o = langc_compile_g(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile_g(target, &dir.join("Main.mod"), &dir, false);
     let runtime_objs = common::assemble_runtime(target, &dir);
     let mut objs = vec![fixture_o];
     objs.extend(runtime_objs);
@@ -509,7 +509,7 @@ end;
     std::fs::write(out_dir.join("Main.mod"), fixture_src).unwrap();
 
     // Build fixture.o
-    let fixture_o = common::langc_compile(target, &out_dir.join("Main.mod"), &out_dir, false);
+    let fixture_o = common::compiler_compile(target, &out_dir.join("Main.mod"), &out_dir, false);
 
     // Build fat image: include modload.o
     let fat_dir = out_dir.join("fat");
@@ -592,7 +592,7 @@ end;
     std::fs::write(out_dir.join("Main.mod"), fixture_src).unwrap();
 
     // Build fixture.o
-    let fixture_o = common::langc_compile(target, &out_dir.join("Main.mod"), &out_dir, false);
+    let fixture_o = common::compiler_compile(target, &out_dir.join("Main.mod"), &out_dir, false);
 
     // Build fat image with modload.o
     let fat_dir = out_dir.join("fat");
@@ -634,8 +634,8 @@ end;
 // Compilation helpers
 // ---------------------------------------------------------------------------
 
-/// Compile a .mod file with langc -g --checks=all.
-fn langc_compile_g(
+/// Compile a .mod file with tyu-compiler -g --checks=all.
+fn compiler_compile_g(
     target: codegen_core::Target,
     src: &Path,
     out_dir: &Path,
@@ -664,13 +664,13 @@ fn langc_compile_g(
     }
     args.push(src.to_str().unwrap().into());
 
-    let status = Command::new(common::langc_exe())
+    let status = Command::new(common::compiler_exe())
         .args(&args)
         .status()
-        .expect("langc (g) invocation failed");
+        .expect("tyu-compiler (g) invocation failed");
     assert!(
         status.success(),
-        "langc -g --checks=all failed on {}",
+        "tyu-compiler -g --checks=all failed on {}",
         src.display()
     );
 
@@ -679,7 +679,7 @@ fn langc_compile_g(
         .filter_map(|e| e.ok())
         .map(|e| e.path())
         .find(|p| p.extension().and_then(|x| x.to_str()) == Some("o") && !before.contains(p))
-        .expect("langc (g) produced no .o file")
+        .expect("tyu-compiler (g) produced no .o file")
 }
 
 /// Create a temporary directory for a test.

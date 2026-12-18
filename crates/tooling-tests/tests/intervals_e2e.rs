@@ -262,12 +262,12 @@ end;
     fs::write(&mod_path, src).unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let out = Command::new(common::bin::resolve("langc"))
+    let out = Command::new(common::bin::resolve("tyu-compiler"))
         .arg("--emit=obligations")
         .arg(format!("--out-dir={}", out_dir.display()))
         .arg(mod_path.to_str().unwrap())
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
     assert!(
         out.status.success(),
         "subtype-typed resource store must typecheck: {}",

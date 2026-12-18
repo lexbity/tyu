@@ -22,7 +22,7 @@ module Bank;\nsubtype Percent = i64 range 0..100;\nsubtype Counter = i64 range 0
 fn ensure_tools() {
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -30,7 +30,7 @@ fn ensure_tools() {
 
 #[test]
 fn vm_summary_derives_real_hashes() {
-    if !require_tools(&["langc", "fasm", "ld"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld"]) {
         return;
     }
     ensure_tools();

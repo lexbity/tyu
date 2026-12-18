@@ -28,7 +28,7 @@ fn ensure_tools() {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",
@@ -130,7 +130,7 @@ fn allocate_runtime_page() -> usize {
 #[test]
 fn deploy_device_produces_n_slots() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "lmod-pack",
@@ -200,7 +200,7 @@ fn deploy_device_produces_n_slots() {
 #[test]
 fn deploy_device_isolation_via_loader() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "lmod-pack",
@@ -272,7 +272,7 @@ fn deploy_device_isolation_via_loader() {
 #[test]
 fn deploy_device_missing_keysdir_errors() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "lmod-pack",
@@ -315,7 +315,7 @@ fn deploy_device_missing_keysdir_errors() {
 #[test]
 fn deploy_device_empty_keysdir_errors() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "lmod-pack",

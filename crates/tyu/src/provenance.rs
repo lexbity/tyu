@@ -12,7 +12,7 @@
 //!    surfaces as ld's duplicate-symbol error, which names neither module's
 //!    provenance).
 //! 2. **Undeclared reference** — an undefined `w_*` symbol that the object's
-//!    modinfo declares as neither import nor export. langc emits `extrn`
+//!    modinfo declares as neither import nor export. tyu-compiler emits `extrn`
 //!    only for words named in an `import` declaration, so this fires on
 //!    stale or mixed artifacts (e.g. an object reused from an older build)
 //!    binding symbols nobody asked for.

@@ -426,7 +426,7 @@ fn aperture_unbound_in_scripted_device_is_e9152() {
 #[test]
 fn descriptorless_mmio_is_e3640() {
     // Without a platform descriptor the module compiles NOWHERE — the exact
-    // parity with `langc` without `--platform` (same code, verbatim).
+    // parity with `tyu-compiler` without `--platform` (same code, verbatim).
     let src = std::fs::read(fixtures_dir().join("mmio_smoke_x86.mod")).expect("fixture present");
     let s = search();
     let r = refs(&s);

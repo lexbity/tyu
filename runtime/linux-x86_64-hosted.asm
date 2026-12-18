@@ -357,7 +357,7 @@ w_034a1ff17acf93d3:
 ; ---------------------------------------------------------------------------
 ; testio words — called by compiled tyu_lang code via normal ABI
 ;
-; Symbols use the same mangling convention as langc:
+; Symbols use the same mangling convention as tyu-compiler:
 ;   fnv1a_u64(word name bytes), prefixed with w_
 ; The diagnostic channel is stderr (fd 2), matching platform.io.log; the
 ; harness merges both streams, so either reaches the frame parser.

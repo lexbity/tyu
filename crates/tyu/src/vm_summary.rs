@@ -58,7 +58,7 @@ pub fn harvest_verdicts_path(out_dir: &Path, module: &str) -> PathBuf {
 /// the artifact's, it is *stale* — fail-closed to `None` (every obligation
 /// reads open in the summary; the E6421-class diagnostic is emitted), never
 /// silently reused. The elision path enforces the same rule independently
-/// (langc E6421); this is the package/summary leg.
+/// (tyu-compiler E6421); this is the package/summary leg.
 pub fn verdicts_for_module(
     out_dir: &Path,
     module: &str,
@@ -96,7 +96,7 @@ pub fn verdicts_for_module(
         })?;
         return Ok(reject_stale(v, &harvest));
     }
-    // 2. The in-tree echo slot (the langc verdicts store).
+    // 2. The in-tree echo slot (the tyu-compiler verdicts store).
     if let Some(echo_path) = echo_path_for(obl_path, verify_env) {
         if let Ok(bytes) = fs::read(&echo_path) {
             if let Ok(echo) = verifier::verdict::read_echo(&bytes) {
@@ -121,7 +121,7 @@ fn artifact_identity(obl_path: &Path) -> Result<(String, String), TyuError> {
     Ok((set.target, set.model_semantics))
 }
 
-/// The langc verdicts-echo slot for an obligation artifact (mirrors
+/// The tyu-compiler verdicts-echo slot for an obligation artifact (mirrors
 /// `verify.rs::echo_path_for`; exposed here so the summary source is the
 /// same document the report sources).
 fn echo_path_for(obl_path: &Path, verify_env: &VerifyEnvKey) -> Option<PathBuf> {

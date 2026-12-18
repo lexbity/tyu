@@ -2,7 +2,7 @@
 //!
 //! Every rule is a hard error; the validator collects *all* violations (one
 //! `DescriptorError` per violation) so a board author fixes a full list in one
-//! pass. `langc` (later phases) and `tyu platform lint` share this one
+//! pass. `tyu-compiler` (later phases) and `tyu platform lint` share this one
 //! implementation (FR-2).
 //!
 //! The `metal.trust.words` rule needs the pack on disk; pass `pack_root` from

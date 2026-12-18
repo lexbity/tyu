@@ -195,8 +195,8 @@ g52_selftest() {
 # in-scope fixtures run byte-identically through the interpreter and the
 # hosted x86_64 binary (`testio.*` surface, I-4/FR-8), trap fixtures pin trap
 # code 10 (I-3), and `build_ir`+`render_ir` are byte-identical to
-# `langc --emit=ir` (D-1/R-2/DEC-13). P4 extends the scope to the MMIO
-# fixtures: they render byte-equal to `langc --emit=ir` under the platform
+# `tyu-compiler --emit=ir` (D-1/R-2/DEC-13). P4 extends the scope to the MMIO
+# fixtures: they render byte-equal to `tyu-compiler --emit=ir` under the platform
 # descriptor and run self-check-clean against the scripted device, and the
 # mmio unit suite pins the `WriteKind`/field semantics + the E9152/E3640/
 # E9156 negatives. The property tests pin the model/alias/heap-geometry
@@ -237,7 +237,7 @@ g53_selftest() {
 
 g54_green() {
     msg $YELLOW "G54: codegen-wasm validation and hosted-native parity"
-    if cargo build -p langc -p tyu --release > /tmp/g54-build.log 2>&1; then
+    if cargo build -p tyu-compiler -p tyu --release > /tmp/g54-build.log 2>&1; then
         if cargo test -p execution-tests --features g54 --test wasm --release \
             > /tmp/g54-parity.log 2>&1; then
             msg $GREEN "  G54: core corpus + MMIO fixtures validate and match hosted-native/register-map expectations"
@@ -245,14 +245,14 @@ g54_green() {
             fail "G54 wasm validation/native parity (see /tmp/g54-parity.log)"
         fi
     else
-        fail "G54 langc/tyu release build (see /tmp/g54-build.log)"
+        fail "G54 tyu-compiler/tyu release build (see /tmp/g54-build.log)"
     fi
 }
 
 g54_selftest() {
     msg $YELLOW "G54 selftest: a deliberately miscompiled AddI64 must diverge from native"
     if cargo build -p tyu --release > /tmp/g54-selftest-build.log 2>&1 \
-        && cargo build -p langc --features wasm-selftest --release \
+        && cargo build -p tyu-compiler --features wasm-selftest --release \
             >> /tmp/g54-selftest-build.log 2>&1; then
         if cargo test -p execution-tests --features g54 --test wasm \
             exported_main_result_matches_hosted_native_exit_status --release -- --exact \
@@ -265,12 +265,12 @@ g54_selftest() {
         fail "G54 selftest driver build (see /tmp/g54-selftest-build.log)"
     fi
     # Restore the normal compiler artifact: this gate intentionally replaces
-    # target/release/langc with a mutation, and later local gates must never
+    # target/release/tyu-compiler with a mutation, and later local gates must never
     # accidentally reuse that test binary.
-    if cargo build -p langc --release >> /tmp/g54-selftest-build.log 2>&1; then
-        msg $GREEN "  G54 selftest: normal langc artifact restored"
+    if cargo build -p tyu-compiler --release >> /tmp/g54-selftest-build.log 2>&1; then
+        msg $GREEN "  G54 selftest: normal tyu-compiler artifact restored"
     else
-        fail "G54 selftest could not restore normal langc (see /tmp/g54-selftest-build.log)"
+        fail "G54 selftest could not restore normal tyu-compiler (see /tmp/g54-selftest-build.log)"
     fi
 }
 

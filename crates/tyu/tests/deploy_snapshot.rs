@@ -32,7 +32,7 @@ fn deploy_pipeline_snapshot() {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",
@@ -67,7 +67,7 @@ fn deploy_pipeline_snapshot() {
     );
 
     // Find the module object produced (not runtime.o).  Since the BUG-002
-    // fix, tyu re-homes langc's `Main.o` under a source-keyed
+    // fix, tyu re-homes tyu-compiler's `Main.o` under a source-keyed
     // `Main-<inputs_fp>.o`, so locate it by that prefix.
     let main_o = std::fs::read_dir(&out_dir)
         .expect("read out_dir")

@@ -391,7 +391,7 @@ __stack_overflow:
 ; ---------------------------------------------------------------------------
 ; testio words — called by compiled tyu_lang code via normal ABI
 ;
-; Symbols use the same mangling convention as langc:
+; Symbols use the same mangling convention as tyu-compiler:
 ;   fnv1a_u64(word name bytes), prefixed with w_
 ;
 ; testio.write-byte ( i64 -- )

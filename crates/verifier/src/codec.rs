@@ -16,7 +16,7 @@
 //! is derivable from the formula. The v1→v2 break is owned by §13: a v1
 //! artifact fails E6400.
 //!
-//! `encode_obl`/`write_obl` are the single writer (used by `langc`);
+//! `encode_obl`/`write_obl` are the single writer (used by `tyu-compiler`);
 //! `read_obl` is the schema-validating reader (used by consumers).
 
 use crate::model::{

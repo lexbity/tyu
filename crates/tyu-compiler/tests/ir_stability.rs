@@ -9,13 +9,13 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-fn langc_exe() -> PathBuf {
+fn compiler_exe() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap()
-        .join("target/debug/langc")
+        .join("target/debug/tyu-compiler")
 }
 
 fn temp_dir(label: &str) -> PathBuf {
@@ -34,7 +34,7 @@ fn temp_dir(label: &str) -> PathBuf {
 const FIXTURE: &[u8] = include_bytes!("../../execution-tests/fixtures/mmio_smoke_x86.mod");
 
 fn emit_ir(out_dir: &PathBuf) -> String {
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .current_dir(out_dir)
         .arg("--emit=ir")
         .arg("--target=x86_64-unknown-none")
@@ -63,7 +63,7 @@ fn emit_ir(out_dir: &PathBuf) -> String {
         .unwrap();
     assert!(
         out.status.success(),
-        "langc --emit=ir failed: {}",
+        "tyu-compiler --emit=ir failed: {}",
         String::from_utf8_lossy(&out.stderr)
     );
     String::from_utf8_lossy(&out.stdout).into_owned()

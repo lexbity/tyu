@@ -47,7 +47,7 @@ fn build_encrypt_sign(source: &str, kek: &[u8; 32], sign_key: &[u8; 32], label: 
     let dir = temp_dir(label);
     std::fs::write(dir.join("M.mod"), source).unwrap();
     assert!(
-        Command::new(exe("langc"))
+        Command::new(exe("tyu-compiler"))
             .current_dir(&dir)
             .args([
                 "--emit=obj",
@@ -58,7 +58,7 @@ fn build_encrypt_sign(source: &str, kek: &[u8; 32], sign_key: &[u8; 32], label: 
             .status()
             .unwrap()
             .success(),
-        "langc failed"
+        "tyu-compiler failed"
     );
     let lmod = dir.join("test.lmod");
     assert!(
@@ -146,7 +146,7 @@ fn tampered_payload_byte_fails_in_loader() {
     // Step 1: build and encrypt (no signing yet).
     let dir = temp_dir("cct3");
     std::fs::write(dir.join("M.mod"), source).unwrap();
-    assert!(Command::new(exe("langc"))
+    assert!(Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args([
             "--emit=obj",
@@ -223,7 +223,7 @@ fn tampered_modinfo_aad_fails_in_loader() {
     // Step 1: build and encrypt.
     let dir = temp_dir("cct4");
     std::fs::write(dir.join("M.mod"), source).unwrap();
-    assert!(Command::new(exe("langc"))
+    assert!(Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args([
             "--emit=obj",

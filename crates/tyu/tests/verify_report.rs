@@ -169,7 +169,7 @@ fn platformless_hosted_build_derives_main_context_from_runtime_geometry() {
 #[test]
 fn contract_sites_are_reported_retained_under_module_loading() {
     // FR-21 (report leg): the default tyu build resolves every feature
-    // (all-features-on fallback), so `module-loading` is on. langc then
+    // (all-features-on fallback), so `module-loading` is on. tyu-compiler then
     // force-opens every contract site — a dynamic export is a runtime
     // surface no build-time discharge may remove — and the report names
     // those sites `retained` with the reason, so "why is this open" has a

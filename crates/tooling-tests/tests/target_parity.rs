@@ -3,7 +3,7 @@
 //! backend's `codegen_core::TargetSpec` for every recognized triple.
 //!
 //! The verifier deliberately does NOT depend on `codegen-core` (layering:
-//! `ir → verifier → (semantics, langc) → tyu`; ports consume generated
+//! `ir → verifier → (semantics, tyu-compiler) → tyu`; ports consume generated
 //! artifacts, never Rust crates). The parity assertion therefore lives HERE,
 //! in tooling-tests, which already depeds on both crates — the single place
 //! in the tree that may compare them.

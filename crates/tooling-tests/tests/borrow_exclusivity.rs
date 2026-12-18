@@ -1,18 +1,18 @@
 //! E2E tests for M4 borrow exclusivity (E5021).
 //!
-//! These tests compile tyu source through `langc` and verify that
+//! These tests compile tyu source through `tyu-compiler` and verify that
 //! the borrow checker correctly accepts/rejects two-live-borrow
 //! programs per the ratified rule.
 
 use std::process::Command;
 
-fn langc_exe() -> std::path::PathBuf {
+fn compiler_exe() -> std::path::PathBuf {
     let workspace = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap();
-    workspace.join("target").join("debug").join("langc")
+    workspace.join("target").join("debug").join("tyu-compiler")
 }
 
 fn platform_arg() -> String {
@@ -46,7 +46,7 @@ fn fresh_dir(label: &str) -> std::path::PathBuf {
 fn compile_args(src: &[u8], dir: &std::path::Path, extra_args: &[&str]) -> Result<(), String> {
     let mod_path = dir.join("test.mod");
     std::fs::write(&mod_path, src).map_err(|e| format!("write: {}", e))?;
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.current_dir(dir)
         .arg("--emit=ir")
         .arg(platform_arg())
@@ -70,7 +70,7 @@ fn compile(src: &[u8], dir: &std::path::Path) -> Result<(), String> {
 fn compile_expect_err_args(src: &[u8], dir: &std::path::Path, extra_args: &[&str]) -> String {
     let mod_path = dir.join("test.mod");
     std::fs::write(&mod_path, src).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.current_dir(dir)
         .arg("--emit=ir")
         .arg(platform_arg())

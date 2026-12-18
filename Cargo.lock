@@ -424,24 +424,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "langc"
-version = "0.1.0"
-dependencies = [
- "codegen-arm",
- "codegen-core",
- "codegen-riscv",
- "codegen-wasm",
- "codegen-x86_64",
- "hosted",
- "hosted-rt",
- "lmod",
- "tyu-frontend",
- "tyu-ir",
- "tyu-semantics",
- "tyu-verifier",
-]
-
-[[package]]
 name = "leb128fmt"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1055,6 +1037,24 @@ dependencies = [
  "tyu-ir",
  "tyu-verifier",
  "zeroize",
+]
+
+[[package]]
+name = "tyu-compiler"
+version = "0.1.0"
+dependencies = [
+ "codegen-arm",
+ "codegen-core",
+ "codegen-riscv",
+ "codegen-wasm",
+ "codegen-x86_64",
+ "hosted",
+ "hosted-rt",
+ "lmod",
+ "tyu-frontend",
+ "tyu-ir",
+ "tyu-semantics",
+ "tyu-verifier",
 ]
 
 [[package]]

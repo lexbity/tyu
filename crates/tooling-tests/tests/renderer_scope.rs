@@ -4,7 +4,7 @@
 //! E6418 break; and (b) classify contract obligations honestly (omitted with
 //! the named reason) so the pipeline never hashes a wrong statement.
 //!
-//! Real langc artifacts drive the port `gen` renderer; every rendered
+//! Real tyu-compiler artifacts drive the port `gen` renderer; every rendered
 //! `statement_hash` must equal the Rust encoder's byte-for-byte (the E6418
 //! gate).
 
@@ -14,8 +14,8 @@ use std::process::Command;
 
 mod common;
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -108,7 +108,7 @@ end;
 fn compile_obl(dir: &Path, module: &str, source: &str, extra: &[&str]) -> verifier::model::OblSet {
     let mod_path = dir.join(format!("{module}.mod"));
     fs::write(&mod_path, source).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obligations")
         .arg("--target=x86_64-unknown-none")
         .arg(format!(

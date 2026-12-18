@@ -15,13 +15,13 @@ Main consumers:
 - Tooling integrators who need to extend the loader, runner, or deployment path.
 
 What a new developer should learn first:
-- `tyu` is the orchestrator, `langc` is the compiler, and the `lmod-*` binaries are post-processing helpers.
+- `tyu` is the orchestrator, `tyu-compiler` is the compiler, and the `lmod-*` binaries are post-processing helpers.
 - `frontend` parses source, `semantics` typechecks and lowers to IR, `ir` defines the load-bearing representation, and `codegen-*` backends emit target code.
 - Targets, features, and trust tiers are distinct concepts. A target triple is not the same as a feature profile or a loader trust level.
 - The runtime boundary is encoded in the module ABI hash. Changing layout, runtime ABI, or module metadata invalidates previously built modules.
 
 Big gotchas:
-- `--emit=asm` in `langc` is inspection-only; `--emit=obj` is the production path.
+- `--emit=asm` in `tyu-compiler` is inspection-only; `--emit=obj` is the production path.
 - `tyu` defaults to `x86_64-unknown-linux-gnu` if no target is provided in common paths.
 - Loader trust is expressed through `LoaderPlatform::trust_level()`; `verify_sig` is a required trait method with no default, so every platform must state its verification behavior explicitly.
 - `tyu` build caching is fingerprint-based; changes to the compiler binary mtime and `CODEGEN_REV` intentionally invalidate cached objects.
@@ -36,7 +36,7 @@ Major layers:
 - `ir`: the intermediate representation and contract types shared by compiler and backends.
 - `codegen-core`: target descriptions, feature/target metadata, backend traits, and shared codegen errors.
 - `codegen-x86_64`, `codegen-arm`, `codegen-riscv`: ISA-specific code generators.
-- `langc`: the single-module compiler CLI and driver.
+- `tyu-compiler`: the single-module compiler CLI and driver.
 - `lmod`: `.lmod` container/header/modinfo/signature/encryption data structures and codecs.
 - `lmod-pack`, `lmod-sign`, `lmod-encrypt`: container post-processing helpers.
 - `loader-core`: the target-independent loader algorithm and platform abstraction.
@@ -45,7 +45,7 @@ Major layers:
 - `tyu`: project-level build/run/test/deploy driver.
 
 Main runtime processes:
-- `langc` compiles one module to AST/IR/assembly/object output.
+- `tyu-compiler` compiles one module to AST/IR/assembly/object output.
 - `tyu build` compiles a module graph, assembles runtime units, and links an image.
 - `tyu run` builds and executes an image, then classifies the result from harness output.
 - `tyu test` discovers fixtures, builds the right artifacts, runs them across one or more targets, and checks corpus expectations.
@@ -115,14 +115,14 @@ flowchart LR
 | `crates/codegen-x86_64` | x86_64 backend | Emits x86_64 assembly/object logic. |
 | `crates/codegen-arm` | ARM backend | Emits ARM Thumb code for Cortex-M style targets. |
 | `crates/codegen-riscv` | RISC-V backend | Emits RV32 code for bare-metal targets. |
-| `crates/langc` | Compiler CLI | Single-module compiler driver and `langc` binary. |
+| `crates/tyu-compiler` | Compiler CLI | Single-module compiler driver and `tyu-compiler` binary. |
 | `crates/loader-core` | Loader algorithm | Core `.lmod` loader and platform abstraction. |
 | `crates/lmod` | `.lmod` format | Header, modinfo, relocations, signatures, encryption, and validation. |
 | `crates/lmod-pack` | Packager CLI | Converts object files to `.lmod`. |
 | `crates/lmod-sign` | Signing CLI/library | Appends HMAC-SHA256 trailers. |
 | `crates/lmod-encrypt` | Encryption CLI/library | Encrypts payload sections with ChaCha20-Poly1305. |
 | `crates/hosted` | Host-side runtime glue | Implements `LoaderPlatform` on Linux/x86_64 and provides helper wrappers. |
-| `crates/hosted-rt` | Startup/runtime entry macro support | Used by `langc` and `lang-assemble` no_std binaries. |
+| `crates/hosted-rt` | Startup/runtime entry macro support | Used by `tyu-compiler` and `lang-assemble` no_std binaries. |
 | `crates/harness-core` | Shared harness logic | Parses execution output and re-derives high-water bounds. |
 | `crates/rsp-client` | GDB Remote Serial Protocol client | Used by debug escalation against QEMU gdbstub. |
 | `crates/tyu` | Build/test/deploy orchestrator | The main entry point for project-level workflows. |
@@ -142,12 +142,12 @@ Plain-English: a compilation unit. Source modules are `.mod`; interface-only mod
 Implemented in:
 - `crates/frontend/src/parse/mod.rs`
 - `crates/frontend/src/parse/ast.rs`
-- `crates/langc/src/iface.rs`
+- `crates/tyu-compiler/src/iface.rs`
 - `crates/tyu/src/graph.rs`
 
 Relations:
 - Modules contain imports, declarations, and exports.
-- `langc` can compile a module alone, while `tyu` resolves a module graph rooted at a main module.
+- `tyu-compiler` can compile a module alone, while `tyu` resolves a module graph rooted at a main module.
 
 Example:
 - `frontend::parse::ModuleAst` is the parsed representation.
@@ -215,7 +215,7 @@ Implemented in:
 
 Relations:
 - `TargetSpec` is the single source of truth for slot width, calling convention, assembler, linker, QEMU invocation, and capabilities.
-- `FeatureSet` comes from `tyu.toml` profiles or `langc --features=...`.
+- `FeatureSet` comes from `tyu.toml` profiles or `tyu-compiler --features=...`.
 
 ### StackBound
 Plain-English: the net and peak stack usage of a word or module.
@@ -239,7 +239,7 @@ Implemented in:
 
 Relations:
 - It depends on slot width, word width, runtime ABI version, modinfo version, and the hash recipe version.
-- `langc` and `tyu build` both compute it using the target spec.
+- `tyu-compiler` and `tyu build` both compute it using the target spec.
 
 ### `.lmod` container
 Plain-English: the deployable unit that packages module code, metadata, relocation information, and optional signature/encryption data.
@@ -275,7 +275,7 @@ Relations:
 ### Startup / initialization
 Triggered by:
 - `tyu` process startup.
-- `langc` process startup via `hosted_rt::entry!`.
+- `tyu-compiler` process startup via `hosted_rt::entry!`.
 
 What happens:
 1. `tyu::main()` reads the current directory and tries to find `tyu.toml`.
@@ -315,7 +315,7 @@ What happens:
 1. Resolve the module graph with `tyu::graph::resolve_graph`.
 2. Compute the target ABI hash using `lmod::abi_hash::compute_abi_hash`.
 3. Load the build cache (`target/tyu/build.json`).
-4. Compile each module with `langc`.
+4. Compile each module with `tyu-compiler`.
 5. Assemble required runtime units from `runtime/<triple>` (or the platform pack under `platforms/<name>/`).
 6. Static mode: link the resulting object files into an ELF image. Dynamic mode: pack modules into `.lmod` containers, then optionally encrypt (`lmod-encrypt`) and sign (`lmod-sign`).
 7. Persist the build cache.
@@ -323,20 +323,20 @@ What happens:
 Failure points:
 - Graph resolution failures and cycles.
 - Missing tools on PATH.
-- `langc` compilation failure.
+- `tyu-compiler` compilation failure.
 - Runtime unit missing for the selected target.
 - Linker or assembler failure.
 
 Debugging:
 - Inspect `target/tyu/<triple>/build.json`.
-- Use `langc --emit=ir` or `--emit=asm` to narrow down where the compiler diverges.
+- Use `tyu-compiler --emit=ir` or `--emit=asm` to narrow down where the compiler diverges.
 
-### Main request handling path for `langc`
+### Main request handling path for `tyu-compiler`
 Triggered by:
-- Running the `langc` binary directly.
+- Running the `tyu-compiler` binary directly.
 
 What happens:
-1. Parse CLI flags in `crates/langc/src/args.rs`.
+1. Parse CLI flags in `crates/tyu-compiler/src/args.rs`.
 2. Read source bytes and parse the module AST.
 3. Resolve imports and interfaces in `iface.rs`.
 4. Build the semantic environment and check the module.
@@ -403,7 +403,7 @@ Most user-facing commands print a diagnostic to stderr and exit non-zero rather 
 
 ### Logging and observability
 Logging is mostly stderr text with a few structured diagnostics:
-- `langc` emits parsed error codes via `diag::error_simple`.
+- `tyu-compiler` emits parsed error codes via `diag::error_simple`.
 - `tyu` prints manifest selection, profile resolution, and execution outcome summaries.
 - test corpus and escalation paths emit detailed diagnostic comparisons.
 
@@ -421,7 +421,7 @@ Logging is mostly stderr text with a few structured diagnostics:
 
 | Command | Purpose | Location | Inputs | Output | Notes |
 |---|---|---|---|---|---|
-| `langc` | Compile a single module | `crates/langc/src/main.rs` | Source file, flags from `crates/langc/src/args.rs` | AST/IR/asm/object/stdout diagnostics | `no_std`, `no_main`, hosted entry macro. |
+| `tyu-compiler` | Compile a single module | `crates/tyu-compiler/src/main.rs` | Source file, flags from `crates/tyu-compiler/src/args.rs` | AST/IR/asm/object/stdout diagnostics | `no_std`, `no_main`, hosted entry macro. |
 | `tyu` | Project driver | `crates/tyu/src/main.rs` | Subcommands `build`, `run`, `test`, `deploy`, `platform`, `toolchain check`, `clean` | Build outputs, execution results, toolchain report | The main orchestration interface. |
 | `lmod-pack` | Pack ELF object to `.lmod` | `crates/lmod-pack/src/main.rs` | Input `.o`, output `.lmod` | Packed container | Uses `lmod_pack::pack`. |
 | `lmod-sign` | Append HMAC signature | `crates/lmod-sign/src/main.rs` | Input `.lmod`, output `.lmod`, `--key=<hex>` | Signed container | Requires 32-byte key. |
@@ -449,7 +449,7 @@ Logging is mostly stderr text with a few structured diagnostics:
 | `TypecheckObserver` | `crates/semantics/src/typecheck/irgen/observer.rs` | Inspect typechecker/IR-gen events | Use to observe or test typechecking. |
 | `Runner` | `crates/tyu/src/runner.rs` | Execution backend selector | Add new execution modes here. |
 
-### `langc` compiler flags
+### `tyu-compiler` compiler flags
 - `--emit=ast|ir|tc|asm|obj`
 - `--lib`
 - `-g`
@@ -462,7 +462,7 @@ Logging is mostly stderr text with a few structured diagnostics:
 - `--out-dir=<path>`
 - `--target=<triple>`
 
-`langc` also parses `--unsafe-allow-5031`, which is intentionally not listed in `--help`. As of the last verification it is stored in `Args` but not yet consumed by the driver (diagnostic 5031 is `TcError::ResourceSharedUnlocked`); treat it as reserved.
+`tyu-compiler` also parses `--unsafe-allow-5031`, which is intentionally not listed in `--help`. As of the last verification it is stored in `Args` but not yet consumed by the driver (diagnostic 5031 is `TcError::ResourceSharedUnlocked`); treat it as reserved.
 
 ### `tyu` command-line options
 Common (build/run/test/deploy):
@@ -511,7 +511,7 @@ Environment variables:
 |---|---|---:|---|---|
 | `TYU_BIN_DIR` | No | none | `tyu` tests and integration helpers | Points to a directory containing built host binaries. |
 | `TYU_<ROLE>_<TRIPLE>` | No | none | `tyu::toolchain` | Overrides a specific tool for a target triple. |
-| `PATH` | Yes in practice | system PATH | `tyu`, host tools, tests | Used to resolve assemblers, linkers, QEMU, OpenOCD, and `langc`. |
+| `PATH` | Yes in practice | system PATH | `tyu`, host tools, tests | Used to resolve assemblers, linkers, QEMU, OpenOCD, and `tyu-compiler`. |
 | `CI` | No | unset | tests/guards | Changes missing-tool behavior from skip to hard failure in some suites. |
 | `TYU_TEST_KEY` | No | test-only | `crates/tyu/src/keys.rs` tests | Demonstrates safe env-based key loading. |
 | `TYU_SIGN_KEY` / `TYU_ENC_KEK` | No | none | `tyu deploy`/`tyu build` | Key material for `key_sign = "env:TYU_SIGN_KEY"` and `key_encrypt = "env:TYU_ENC_KEK"` manifest keyrefs. |
@@ -533,7 +533,7 @@ Defaulting rules:
 - Link/load mode defaults to dynamic for QEMU-capable targets, static otherwise.
 - `tyu` build/run output defaults to `target/tyu/<triple>`.
 - If no `profile` is set and a manifest contains `[profile.dev]`, that profile is used; otherwise the feature set defaults to all enabled in `tyu`.
-- `langc` defaults to `FeatureSet::all()` unless overridden by flags or project resolution.
+- `tyu-compiler` defaults to `FeatureSet::all()` unless overridden by flags or project resolution.
 
 Dangerous values:
 - Changing target slot width, target ABI, or `MODINFO_VER` invalidates cached and prebuilt artifacts.
@@ -546,7 +546,7 @@ This repository does not use a general-purpose database. Its persistence model i
 
 Stored artifacts:
 - `.mod` and `.def` source files.
-- `.o` intermediate objects produced by `langc`.
+- `.o` intermediate objects produced by `tyu-compiler`.
 - `.lmod` containers produced by `lmod-pack`, `lmod-sign`, and `lmod-encrypt`.
 - `target/tyu/build.json` build cache.
 - `test-goldens/*.lmod` and `test-goldens/asm/*` golden outputs.
@@ -660,7 +660,7 @@ Goal:
 Files to modify:
 - `crates/codegen-core/src/target.rs`
 - New backend crate under `crates/`
-- `crates/langc/src/driver.rs`
+- `crates/tyu-compiler/src/driver.rs`
 - `crates/tyu/src/build.rs`
 - Runtime assembly under `runtime/<triple>/`
 
@@ -668,7 +668,7 @@ Steps:
 1. Add a new `Target` variant and `TargetSpec`.
 2. Add assembler/linker/QEMU metadata and capabilities.
 3. Implement `CodegenBackend` for the ISA.
-4. Teach `langc` to select the new backend.
+4. Teach `tyu-compiler` to select the new backend.
 5. Add runtime assembly and linker scripts.
 6. Add loader/runner support if it is a new execution model.
 
@@ -729,9 +729,9 @@ Steps:
 
 ## 11. API Usage Examples
 
-### Minimal `langc`
+### Minimal `tyu-compiler`
 ```bash
-langc --emit=ast src/Main.mod
+tyu-compiler --emit=ast src/Main.mod
 ```
 
 ### Authenticated / secure deployment example
@@ -754,7 +754,7 @@ fi
 
 ### Advanced example
 ```bash
-langc --emit=obj --target=armv7m-unknown-none \
+tyu-compiler --emit=obj --target=armv7m-unknown-none \
   --sysroot=sysroot \
   --out-dir=target/tyu/armv7m-unknown-none \
   -I src \
@@ -850,7 +850,7 @@ Validation happens in several places:
 - Type/signature validation in `semantics`.
 - Container structural checks in `lmod::validate::Container::parse`.
 - Platform and trust checks in `loader-core`.
-- CLI argument validation in `tyu` and `langc`.
+- CLI argument validation in `tyu` and `tyu-compiler`.
 
 Error types and patterns:
 - Error enums with stable numeric codes are preferred.
@@ -858,7 +858,7 @@ Error types and patterns:
 - `thiserror` powers `TyuError` formatting.
 
 How errors are returned:
-- `langc` and `tyu` generally return exit code `2` for user-facing failures in compiler-like paths.
+- `tyu-compiler` and `tyu` generally return exit code `2` for user-facing failures in compiler-like paths.
 - `tyu run` uses specific exit codes for hang/no-completion/failure-marker/mismatch.
 - Loader errors map to the `52xx` band.
 
@@ -975,7 +975,7 @@ Required tools:
 
 Install dependencies according to your platform package manager, then run:
 ```bash
-cargo build --release -p langc -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
+cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign
 cargo test --workspace --release
 bash ci-lint.sh
 bash ci/guards.sh
@@ -998,7 +998,7 @@ Build system:
 - Cargo workspace plus shell-based orchestration.
 
 Artifacts:
-- Compiler binaries: `langc`, `tyu`, `lmod-pack`, `lmod-sign`, `lmod-encrypt`.
+- Compiler binaries: `tyu-compiler`, `tyu`, `lmod-pack`, `lmod-sign`, `lmod-encrypt`.
 - Object files in target output directories.
 - ELF images for runtime execution.
 - `.lmod` deployment bundles.
@@ -1029,7 +1029,7 @@ Rollback assumptions:
 Logging:
 - Mostly stderr text and explicit diagnostics.
 - `tyu` prints manifest usage, feature resolution, and outcome summaries.
-- `langc` emits diagnostics through `diag-core`.
+- `tyu-compiler` emits diagnostics through `diag-core`.
 
 Metrics/traces:
 - No explicit metrics system is evident in the codebase.
@@ -1040,7 +1040,7 @@ Health checks:
 - Corpus tests and guard scripts act as operational canaries.
 
 Debugging production issues:
-- For compile issues, use `langc --emit=ir` or `--emit=asm`.
+- For compile issues, use `tyu-compiler --emit=ir` or `--emit=asm`.
 - For load issues, inspect `LoadError` and `Container::parse`.
 - For runtime failures, use `tyu run` plus gdbstub escalation.
 
@@ -1136,7 +1136,7 @@ Pick the narrowest layer that captures the behavior:
 
 ### Debug a failing request
 For compiler failures:
-1. Run `langc --emit=ir`.
+1. Run `tyu-compiler --emit=ir`.
 2. Compare the AST/IR with a passing fixture.
 3. Check `semantics` error codes and spans.
 
@@ -1163,7 +1163,7 @@ tyu test --filter=corpus --manifest=fixtures/manifest.toml
 
 | Term | Definition | Where it appears | Why it matters |
 |---|---|---|---|
-| Module | A compilation unit, usually `.mod` | `frontend`, `langc`, `tyu` | The primary source artifact. |
+| Module | A compilation unit, usually `.mod` | `frontend`, `tyu-compiler`, `tyu` | The primary source artifact. |
 | Word | A named stack transformer | `frontend`, `semantics`, `ir` | Core language abstraction. |
 | Signature | Stack input/output list | `semantics`, `ir` | Drives typechecking and IR generation. |
 | Effect | What a word does to runtime state | `ir::contract`, `semantics` | Controls safety and scheduling. |
@@ -1212,7 +1212,7 @@ Read first:
 4. `docs/TROUBLESHOOTING.md`
 5. `crates/codegen-core/src/target.rs`
 6. `crates/tyu/src/main.rs`
-7. `crates/langc/src/lib.rs`
+7. `crates/tyu-compiler/src/lib.rs`
 8. `crates/lmod/src/header.rs`
 9. `crates/loader-core/src/load.rs`
 
@@ -1241,7 +1241,7 @@ Mistakes to avoid:
 ## 25. Appendix
 
 ### Full command reference
-- `cargo build --release -p langc -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign`
+- `cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-encrypt -p lmod-sign`
 - `cargo test --workspace --release`
 - `bash ci-lint.sh`
 - `bash ci/guards.sh`
@@ -1251,7 +1251,7 @@ Mistakes to avoid:
 - `tyu deploy`
 - `tyu platform list|info|lint|new`
 - `tyu toolchain check <target>`
-- `langc --emit=ast|ir|tc|asm|obj ...`
+- `tyu-compiler --emit=ast|ir|tc|asm|obj ...`
 - `lmod-pack <input.o> <output.lmod>`
 - `lmod-sign <input.lmod> <output.lmod> --key=<hex-key>`
 - `lmod-encrypt <in.lmod> <out.lmod> --mode=fleet|device ...`
@@ -1261,7 +1261,7 @@ Mistakes to avoid:
 - `crates/tyu/src/main.rs`
 - `crates/tyu/src/args.rs`
 - `crates/tyu/src/build.rs`
-- `crates/langc/src/lib.rs`
+- `crates/tyu-compiler/src/lib.rs`
 - `crates/semantics/src/typecheck/mod.rs`
 - `crates/ir/src/lib.rs`
 - `crates/codegen-core/src/target.rs`

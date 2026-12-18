@@ -37,7 +37,12 @@ export { main };\nend;\n";
 #[ignore]
 #[test]
 fn hardware_fleet_encrypted_stm32() {
-    let tools = &["langc", "arm-none-eabi-as", "arm-none-eabi-ld", "openocd"];
+    let tools = &[
+        "tyu-compiler",
+        "arm-none-eabi-as",
+        "arm-none-eabi-ld",
+        "openocd",
+    ];
     if !require_tools(tools) {
         return;
     }
@@ -48,7 +53,7 @@ fn hardware_fleet_encrypted_stm32() {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",
@@ -97,7 +102,12 @@ fn hardware_fleet_encrypted_stm32() {
 #[ignore]
 #[test]
 fn hardware_device_encrypted_stm32() {
-    let tools = &["langc", "arm-none-eabi-as", "arm-none-eabi-ld", "openocd"];
+    let tools = &[
+        "tyu-compiler",
+        "arm-none-eabi-as",
+        "arm-none-eabi-ld",
+        "openocd",
+    ];
     if !require_tools(tools) {
         return;
     }
@@ -108,7 +118,7 @@ fn hardware_device_encrypted_stm32() {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",
@@ -234,14 +244,19 @@ fn env_flag(name: &str) -> bool {
 #[ignore]
 #[test]
 fn hardware_rp2350_manual_hil() {
-    let tools = &["langc", "arm-none-eabi-as", "arm-none-eabi-ld", "picotool"];
+    let tools = &[
+        "tyu-compiler",
+        "arm-none-eabi-as",
+        "arm-none-eabi-ld",
+        "picotool",
+    ];
     if !require_tools(tools) {
         return;
     }
 
     let s = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc", "-p", "tyu"])
+        .args(["build", "-q", "-p", "tyu-compiler", "-p", "tyu"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
@@ -290,14 +305,14 @@ fn hardware_rp2350_manual_hil() {
 #[ignore]
 #[test]
 fn hardware_rp2350_cross_arch_abi_mismatch_demo() {
-    let tools = &["langc", "riscv32-elf-as", "riscv32-elf-ld"];
+    let tools = &["tyu-compiler", "riscv32-elf-as", "riscv32-elf-ld"];
     if !require_tools(tools) {
         return;
     }
 
     let s = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc", "-p", "tyu"])
+        .args(["build", "-q", "-p", "tyu-compiler", "-p", "tyu"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");

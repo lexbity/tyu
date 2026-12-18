@@ -19,8 +19,8 @@ use std::process::Command;
 
 use verifier::codec::read_obl;
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -85,7 +85,7 @@ fn extract(tag: &str, source: &str) -> verifier::model::OblSet {
     std::fs::write(&mod_path, source).unwrap();
     let out_dir = dir.join("out");
     std::fs::create_dir_all(&out_dir).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--out-dir={}", out_dir.display()))
         .arg(mod_path.to_str().unwrap())
@@ -93,7 +93,7 @@ fn extract(tag: &str, source: &str) -> verifier::model::OblSet {
         .unwrap();
     assert!(
         out.status.success(),
-        "langc --emit=obligations failed:\n{}",
+        "tyu-compiler --emit=obligations failed:\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
     let bytes = std::fs::read(out_dir.join("A.obl.json")).unwrap();

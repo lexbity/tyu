@@ -2,7 +2,7 @@
 //! matrix fails closed. The kernel-checked/harvest-side tamper items (mutate
 //! Gen ⇒ E6418, sorry ⇒ E6419, delete theorem ⇒ E6420) are the port gate's
 //! negatives (`ci/port.sh` P7.1, `verification/ports/lean/tests/tamper/`);
-//! this suite pins the *langc consumption* surface:
+//! this suite pins the *tyu-compiler consumption* surface:
 //!
 //! 1. mutate a verdict's `statement_hash` ⇒ stale ⇒ open, check retained,
 //!    counted (E6421) — never a silent reuse;
@@ -21,8 +21,8 @@ use std::process::Command;
 
 mod common;
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -75,7 +75,7 @@ fn certified(dir: &Path) -> Certified {
     fs::write(dir.join("Bank.mod"), MOD).unwrap();
     let p1 = dir.join("p1");
     fs::create_dir_all(&p1).unwrap();
-    let s = Command::new(langc_exe())
+    let s = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", p1.display()))
@@ -127,7 +127,7 @@ fn compile(dir: &Path, doc: &str, bind: Option<&Path>) -> (bool, String, PathBuf
     fs::create_dir_all(&out_dir).unwrap();
     let vf = dir.join("v.json");
     fs::write(&vf, doc).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -138,7 +138,7 @@ fn compile(dir: &Path, doc: &str, bind: Option<&Path>) -> (bool, String, PathBuf
         cmd.arg(format!("--bind-obl={}", b.display()));
     }
     cmd.arg(dir.join("Bank.mod").to_str().unwrap());
-    let out = cmd.output().expect("langc invocation");
+    let out = cmd.output().expect("tyu-compiler invocation");
     (
         out.status.success(),
         String::from_utf8_lossy(&out.stderr).into_owned(),
@@ -272,7 +272,7 @@ fn unrecognized_certifier_downgrades_proof_to_assumed() {
         Some("certificate"),
         "the claimed method is preserved verbatim"
     );
-    // langc consumption: every downgraded record resolves Assumed (never
+    // tyu-compiler consumption: every downgraded record resolves Assumed (never
     // proof), and the build still compiles with checks retained.
     let (ok, err, out_dir) = compile(&dir, &doc, Some(&c.artifact));
     assert!(ok, "downgraded records must still build: {err}");
@@ -316,7 +316,7 @@ fn compile_proven_after(dir: &Path) -> (bool, String, PathBuf) {
     let out_dir = dir.join("out-proven");
     fs::create_dir_all(&out_dir).unwrap();
     let vf = dir.join("v.json");
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -329,7 +329,7 @@ fn compile_proven_after(dir: &Path) -> (bool, String, PathBuf) {
             dir.join("p1").join("Bank.obl.json").display()
         ))
         .arg(dir.join("Bank.mod").to_str().unwrap());
-    let out = cmd.output().expect("langc invocation");
+    let out = cmd.output().expect("tyu-compiler invocation");
     (
         out.status.success(),
         String::from_utf8_lossy(&out.stderr).into_owned(),

@@ -18,7 +18,7 @@
 //!   rule (Q8) — the exact arithmetic the runtime bounds check performs;
 //! - the `emitted_checks` honesty block (FR-15/FR-16): how many runtime checks
 //!   of each class actually made it into the object, summed from the per-module
-//!   echoes langc wrote under codegen (`--verify=off` keeps every check, so
+//!   echoes tyu-compiler wrote under codegen (`--verify=off` keeps every check, so
 //!   the echo's emitted counts equal the totals);
 //! - `open`/`assumed` lists, `stale_verdicts`, trusted assumptions (FR-15);
 //! - E6410 policy enforcement (`--verify-policy=no-open[,-no-assumptions]`,
@@ -267,7 +267,7 @@ pub(crate) fn compose(
             collect_assumed(set, echo, name, &mut report.assumed);
             collect_provably_failing(set, echo, name, &mut report.provably_failing);
         }
-        // The honest emitted-check block: langc counted what it actually
+        // The honest emitted-check block: tyu-compiler counted what it actually
         // emitted per word. Fallback (no echo: legagcy artifact): every
         // subtype/mmio site emitted, contract unaccounted (0) — the echo
         // exists for every P4 build, so this only affects pre-P4 caches.
@@ -430,7 +430,7 @@ fn echo_path_for(obl_path: &Path, verify_env: &crate::proof::VerifyEnvKey) -> Op
 
 /// Read (and fail-closed validate) one module's `.obl.json`; a missing file
 /// is facts-unavailable, a malformed one is a hard build error (E6401-class:
-/// the artifact was produced moments ago by langc, so corruption is a real
+/// the artifact was produced moments ago by tyu-compiler, so corruption is a real
 /// fault, not a mode).
 fn load_obl(path: &Path) -> Result<Option<OblSet>, TyuError> {
     if !path.exists() {
@@ -449,7 +449,7 @@ fn load_obl(path: &Path) -> Result<Option<OblSet>, TyuError> {
 
 /// Read (and fail-closed validate) one module's verdicts echo. A missing file
 /// is the no-echo fallback (legacy/mixed-mode); a malformed one is a hard
-/// build error (E6402-class — produced moments ago by langc).
+/// build error (E6402-class — produced moments ago by tyu-compiler).
 fn load_echo(path: &Path) -> Result<Option<Echo>, TyuError> {
     if !path.exists() {
         return Ok(None);
@@ -874,7 +874,7 @@ fn report_totals(r: &VerifyReport) -> (u32, u32, u32, u32) {
 /// Slice P4 policy enforcement (FR-18): `no-open` fails the build with E6410
 /// listing every open obligation (module/word/site/line); `no-open-no-
 /// assumptions` additionally fails on assumed verdicts; `proven` (P7.3,
-/// §Q12) fails on any open or assumed obligation — the langc trust gate
+/// §Q12) fails on any open or assumed obligation — the tyu-compiler trust gate
 /// already forced interval-only `checked` and unrecognized-trust sites open,
 /// so the report's opens are exactly the not-`proof`-closed remainder — and
 /// (P12.1, §Q15(c)/§11.9) on any module whose bundle is *unmodeled*: a

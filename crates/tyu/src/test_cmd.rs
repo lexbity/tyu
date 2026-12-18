@@ -39,18 +39,18 @@ const ALL_TARGETS: &[Target] = &[
 /// Tool names required per target.
 fn required_tools(target: Target) -> &'static [&'static str] {
     match target {
-        Target::X86_64UnknownLinuxGnu => &["langc"],
-        // wasm32 test runs need langc + Node's wasm engine (the G54 leg).
-        Target::Wasm32UnknownUnknown => &["langc"],
-        Target::X86_64UnknownNone => &["langc", "fasm", "ld", "qemu-system-x86_64"],
+        Target::X86_64UnknownLinuxGnu => &["tyu-compiler"],
+        // wasm32 test runs need tyu-compiler + Node's wasm engine (the G54 leg).
+        Target::Wasm32UnknownUnknown => &["tyu-compiler"],
+        Target::X86_64UnknownNone => &["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"],
         Target::ArmV7MUnknownNone => &[
-            "langc",
+            "tyu-compiler",
             "arm-none-eabi-as",
             "arm-none-eabi-ld",
             "qemu-system-arm",
         ],
         Target::RiscV32UnknownNone => &[
-            "langc",
+            "tyu-compiler",
             "riscv32-elf-as",
             "riscv32-elf-ld",
             "qemu-system-riscv32",
@@ -821,7 +821,7 @@ fn run_single_suite(
         std::process::id()
     ));
 
-    // Bare-target runs borrow the matching platform pack's binding: langc
+    // Bare-target runs borrow the matching platform pack's binding: tyu-compiler
     // rejects MMIO constructs compiled without `--platform=<dir>` (E3640), and
     // the pack supplies the per-target metal/aperture context those fixtures
     // need. Hosted targets keep the unbound sysroot path.
@@ -839,10 +839,10 @@ fn run_single_suite(
         platform_selection,
     };
 
-    // Build langc first.
+    // Build tyu-compiler first.
     let _ = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status();
 
     let fixture_path = fixtures_dir.join(&fixture.file);
@@ -870,9 +870,9 @@ fn run_single_suite(
         .map_err(|e| TyuError::Test(format!("writing test_runner: {}", e)))?;
 
     // Write a .def file for the fixture so the generated runner can import it.
-    // langc does not emit .def files, so we write one from the names the
+    // tyu-compiler does not emit .def files, so we write one from the names the
     // fixture source declares. A real .def in the fixtures dir takes
-    // precedence in langc's include order and stays authoritative.
+    // precedence in tyu-compiler's include order and stays authoritative.
     let (mod_name, run_word) = (&names.module, &names.entry);
     let def_content =
         format!("module {mod_name};\nexport {{ {run_word} }};\n: {run_word} ( -- ) ;\nend;\n");
@@ -1357,7 +1357,7 @@ fn source_tokens(src: &str) -> Vec<&str> {
     toks
 }
 
-/// Compile a .mod file with langc.
+/// Compile a .mod file with tyu-compiler.
 ///
 /// Slice 8: when the fixture declares a `verify_policy` (`no-open` /
 /// `no-open-no-assumptions`), the fixture compiles under the verification
@@ -1392,7 +1392,7 @@ fn compile_mod(
     )
 }
 
-/// The legacy single-module compile (pre-slice-8 behavior): langc
+/// The legacy single-module compile (pre-slice-8 behavior): tyu-compiler
 /// `--emit=obj` with default `--checks=all`.
 fn compile_mod_legacy(
     ctx: &build::BuildContext,
@@ -1410,7 +1410,7 @@ fn compile_mod_legacy(
         .map_err(|e| TyuError::Test(e.to_string()))
 }
 
-/// The verification-pipeline compile for a policy-adopting fixture: langc
+/// The verification-pipeline compile for a policy-adopting fixture: tyu-compiler
 /// `--emit=obj --write-obl --checks=undischarged --verdicts=<empty>` — the
 /// same argv `tyu build` uses in its default mode (P4/Q11), with an
 /// *empty but valid* verdicts file so only the in-tree dischargers decide
@@ -1426,7 +1426,7 @@ fn compile_mod_pipeline(
 ) -> Result<PathBuf, TyuError> {
     let _ = policy; // the argv does not depend on the specific policy here
     let triple = std::str::from_utf8(ctx.target.triple()).map_err(|_| TyuError::NonUtf8Triple)?;
-    let langc = crate::toolchain::resolve_tool("langc")?;
+    let compiler = crate::toolchain::resolve_tool("tyu-compiler")?;
     let before: std::collections::HashSet<PathBuf> = std::fs::read_dir(&ctx.out_dir)
         .ok()
         .into_iter()
@@ -1458,7 +1458,7 @@ fn compile_mod_pipeline(
     .map_err(|e| TyuError::Test(format!("encoding empty verdicts slot: {e:?}")))?;
     std::fs::write(&slot, &empty).map_err(TyuError::Io)?;
 
-    let mut cmd = Command::new(&langc);
+    let mut cmd = Command::new(&compiler);
     cmd.arg("--emit=obj");
     cmd.arg(format!("--target={triple}"));
     cmd.arg(format!("--out-dir={}", ctx.out_dir.display()));
@@ -1484,16 +1484,16 @@ fn compile_mod_pipeline(
     cmd.arg(src);
     let status = cmd
         .status()
-        .map_err(|e| TyuError::Test(format!("running langc: {e}")))?;
+        .map_err(|e| TyuError::Test(format!("running tyu-compiler: {e}")))?;
     if !status.success() {
         return Err(TyuError::Test(format!(
-            "langc failed on '{}' (exit code {:?})",
+            "tyu-compiler failed on '{}' (exit code {:?})",
             src.display(),
             status.code(),
         )));
     }
 
-    // langc names the object after the module *declaration*; pick the newly
+    // tyu-compiler names the object after the module *declaration*; pick the newly
     // produced `.o` (same heuristic as `build::compile_simple`).
     std::fs::read_dir(&ctx.out_dir)
         .ok()
@@ -1503,7 +1503,7 @@ fn compile_mod_pipeline(
         .find(|p| p.extension().and_then(|x| x.to_str()) == Some("o") && !before.contains(p))
         .ok_or_else(|| {
             TyuError::Test(format!(
-                "langc produced no .o for '{}' in '{}'",
+                "tyu-compiler produced no .o for '{}' in '{}'",
                 src.display(),
                 ctx.out_dir.display(),
             ))
@@ -1511,7 +1511,7 @@ fn compile_mod_pipeline(
 }
 
 /// Slice 8: hold a policy-adopting fixture to its declared `verify_policy`
-/// by auditing its resolved obligation verdicts. langc wrote `<Module>.obl.json`
+/// by auditing its resolved obligation verdicts. tyu-compiler wrote `<Module>.obl.json`
 /// (the obligation records) and `<Module>.verdicts.inTree.json` (the resolved
 /// non-open verdicts + honest accounting) beside the object; an obligation
 /// whose `(id, id_hash)` is absent from the echo is **open**. `no-open`

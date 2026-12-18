@@ -235,7 +235,7 @@ module Main;
 export { main };
 end;
 EOF
-    if cargo build -q -p langc -p tyu >/dev/null 2>&1; then
+    if cargo build -q -p tyu-compiler -p tyu >/dev/null 2>&1; then
         if target/debug/tyu build --mode=dynamic --target=x86_64-unknown-none \
             --sysroot="$(pwd)/sysroot" \
             --out-dir="$guard_dir/out" \
@@ -264,7 +264,7 @@ EOF
             failures=$((failures + 1))
         fi
     else
-        msg $RED "  FAIL: cargo build -p langc -p tyu failed for symtab gate"
+        msg $RED "  FAIL: cargo build -p tyu-compiler -p tyu failed for symtab gate"
         failures=$((failures + 1))
     fi
     rm -rf "$guard_dir"
@@ -677,10 +677,10 @@ else
 fi
 
 # --- G19: `.obl.json` extraction is byte-deterministic (P2, FR-17) ---
-# Two runs of `langc --emit=obligations` over the same source must produce
+# Two runs of `tyu-compiler --emit=obligations` over the same source must produce
 # byte-identical artifacts (no clocks, no env, no iteration-order output).
 # Also: the reference fixture's artifact is committed as a golden and must not
-# drift silently (the exact-bytes suite in crates/langc/tests enforces this
+# drift silently (the exact-bytes suite in crates/tyu-compiler/tests enforces this
 # under cargo; this gate re-checks determinism through the built binary).
 if command -v cargo >/dev/null 2>&1; then
     g19_dir=$(mktemp -d "${TMPDIR:-/tmp}/tyu-guards-obl.XXXXXX")
@@ -697,10 +697,10 @@ subtype Counter = i64 range 0..1000000;
 : main ( -- Counter ) 50 as Percent bounded_inc as Counter ;
 end;
 EOF
-    if cargo build -q -p langc >/dev/null 2>&1; then
+    if cargo build -q -p tyu-compiler >/dev/null 2>&1; then
         mkdir -p "$g19_dir/a" "$g19_dir/b"
-        if target/debug/langc --emit=obligations --out-dir="$g19_dir/a" "$g19_dir/Bank.mod" \
-           && target/debug/langc --emit=obligations --out-dir="$g19_dir/b" "$g19_dir/Bank.mod" \
+        if target/debug/tyu-compiler --emit=obligations --out-dir="$g19_dir/a" "$g19_dir/Bank.mod" \
+           && target/debug/tyu-compiler --emit=obligations --out-dir="$g19_dir/b" "$g19_dir/Bank.mod" \
            && cmp -s "$g19_dir/a/Bank.obl.json" "$g19_dir/b/Bank.obl.json"; then
             msg $GREEN "  G19: obl.json extraction is byte-deterministic (FR-17)"
         else
@@ -708,7 +708,7 @@ EOF
             failures=$((failures + 1))
         fi
     else
-        msg $RED "  G19 FAIL: cargo build -p langc failed"
+        msg $RED "  G19 FAIL: cargo build -p tyu-compiler failed"
         failures=$((failures + 1))
     fi
     rm -rf "$g19_dir"
@@ -951,7 +951,7 @@ done
 failures=$((failures + g25_fail))
 
 # --- G26: PLAN-VERIFY-3 P2.1 — verifier layering (no codegen-core) ---
-# The verifier is the semantic kernel: `ir → verifier → (semantics, langc) →
+# The verifier is the semantic kernel: `ir → verifier → (semantics, tyu-compiler) →
 # tyu`. It must NOT import the backend's target identity — it carries its own
 # four-field `TargetSpec` duplicate, and parity with codegen-core is asserted
 # by `tooling-tests/tests/target_parity.rs` (the one place in the tree that
@@ -1098,7 +1098,7 @@ failures=$((failures + g28_fail))
 # examples/benches if any ever appear). Historical note (resolved 2026-09-26):
 # --all-targets synthesizes a bin-as-test target even for bins marked
 # `test = false`, and that phantom collided with the no_std runtime —
-# langc's phantom linked std, whose panic_impl duplicated hosted-rt's
+# tyu-compiler's phantom linked std, whose panic_impl duplicated hosted-rt's
 # #[panic_handler] (E0152), and lang-assemble's (`harness = false`) was built
 # as a plain no_std binary that cannot satisfy the test profile's unwind
 # strategy. Resolution: the no_std runtime lang items are owned by each
@@ -1234,8 +1234,8 @@ grep -q 'E6418' crates/tyu/src/proof.rs || { msg $RED "  G34 FAIL: E6418 Gen-dig
 grep -q 'harvest-not-built' crates/tyu/src/proof.rs || { msg $RED "  G34 FAIL: harvest boundary missing"; g34_fail=1; }
 grep -q 'TYU_SKIP_PORT_BUILD' crates/tyu/src/proof.rs || { msg $RED "  G34 FAIL: skip-mode hook missing"; g34_fail=1; }
 grep -q 'proof_files_hash' crates/tyu/src/proof.rs || { msg $RED "  G34 FAIL: proof-files hash missing"; g34_fail=1; }
-# langc pass-through + report v2 proof section.
-grep -q 'verify_tool' crates/langc/src/args.rs || { msg $RED "  G34 FAIL: langc --verify-tool unparsed"; g34_fail=1; }
+# tyu-compiler pass-through + report v2 proof section.
+grep -q 'verify_tool' crates/tyu-compiler/src/args.rs || { msg $RED "  G34 FAIL: tyu-compiler --verify-tool unparsed"; g34_fail=1; }
 grep -q 'tyu.verify-report/v2' crates/verifier/src/report.rs || { msg $RED "  G34 FAIL: report schema v2 missing"; g34_fail=1; }
 grep -q 'proof' crates/verifier/src/codec.rs || { msg $RED "  G34 FAIL: report proof section unencoded"; g34_fail=1; }
 # Tests: the two P6 integration suites + the build wiring.
@@ -1280,7 +1280,7 @@ failures=$((failures + g35_fail))
 # The kernel-checked path: the Lean harvest library (vendored into generated
 # packages), the v2 verdicts codec (closed registries, E6417, producer
 # downgrade, proof_ref retired), the two-pass build consuming harvested
-# verdicts, the `proven` policy (Q12 trust gate through langc + report
+# verdicts, the `proven` policy (Q12 trust gate through tyu-compiler + report
 # failure), the report trust×method×surface + TCB sections, and the harvest
 # fixture/golden wired into the port gate.
 g36_fail=0
@@ -1320,7 +1320,7 @@ if ! grep -q 'VerifyPolicy::Proven\|"proven"' crates/tyu/src/args.rs; then
     g36_fail=1
 fi
 if ! grep -q 'proven_gate' crates/semantics/src/typecheck/irgen/mod.rs; then
-    msg $RED "  G36 FAIL: langc proven trust gate missing"
+    msg $RED "  G36 FAIL: tyu-compiler proven trust gate missing"
     g36_fail=1
 fi
 if ! grep -q 'trust' crates/verifier/src/report.rs || ! grep -q 'tcb' crates/verifier/src/report.rs; then
@@ -1424,7 +1424,7 @@ for t in crates/tooling-tests/tests/assumption_goldens.rs \
 done
 # P8.2 hardening: the closure runs BETWEEN harvest and pass-2 (the
 # pre-codegen resolution — never an elided check with an open report row),
-# and langc surfaces an open record's witness in the echo.
+# and tyu-compiler surfaces an open record's witness in the echo.
 if ! grep -q "apply_harvest_closure" crates/tyu/src/closure.rs \
    || ! grep -q "apply_harvest_closure" crates/tyu/src/proof.rs; then
     msg $RED "  G37 FAIL: the pre-pass-2 harvest-closure adjustment is not wired (proof.rs)"
@@ -1613,7 +1613,7 @@ failures=$((failures + g41_fail))
 # G42: P10.2/P11 — the dead-CLI-form removal + the P11.1/P11.2 adjudications.
 g42_fail=0
 grep -q 'fn extract_artifacts_for_fill' crates/tyu/src/proof.rs || { msg $RED "  G42 FAIL: proof-fill standalone extraction missing"; g42_fail=1; }
-grep -q '"--emit=obligations"' crates/tyu/src/proof.rs || { msg $RED "  G42 FAIL: the fill extraction must run langc --emit=obligations"; g42_fail=1; }
+grep -q '"--emit=obligations"' crates/tyu/src/proof.rs || { msg $RED "  G42 FAIL: the fill extraction must run tyu-compiler --emit=obligations"; g42_fail=1; }
 grep -q 'ProofArgs::Fill.*target' crates/tyu/src/args.rs || grep -q 'target,' crates/tyu/src/args.rs || { msg $RED "  G42 FAIL: proof fill --target not threaded"; g42_fail=1; }
 grep -q 'RUNTIME_ABI_VERSION: u64 = 1' crates/lmod/src/abi_hash.rs || { msg $RED "  G42 FAIL: RUNTIME_ABI_VERSION drifted from 1"; g42_fail=1; }
 grep -q 'PLAN-VERIFY-3 §13 adjudication' crates/lmod/src/abi_hash.rs || { msg $RED "  G42 FAIL: the ABI-bump adjudication record missing"; g42_fail=1; }
@@ -1693,7 +1693,7 @@ failures=$((failures + g45_fail))
 # G46: PLAN-VERIFY-3 P12.1 — platform.toml schema 3 [model], identity flow,
 # and the lint matrix (§6.7, §Q15, FR-10).
 # Pins the *surface*: the [model] manifest model, the pack-sourced model id
-# accessors, the langc --model-semantics pass-through (with the P1.2
+# accessors, the tyu-compiler --model-semantics pass-through (with the P1.2
 # hardcoding retired), the E5413–E5416 lint codes plus the warnings channel,
 # the report's per-module (target, model) identity, and the build-side E6510
 # (proven × unmodeled). Behaviour is exercised by platform_model_lint /
@@ -1707,17 +1707,17 @@ for code in E_PACK_MODEL_ARTIFACT_MISSING E_PACK_MODEL_UNDECLARED_ARTIFACT E_PAC
     grep -q "$code" crates/tyu/src/platform/lint.rs || { msg $RED "  G46 FAIL: lint.rs lacks $code"; g46_fail=1; }
 done
 grep -q 'pub warnings' crates/tyu/src/platform/lint.rs || { msg $RED "  G46 FAIL: LintOutcome lacks the warnings channel"; g46_fail=1; }
-# langc: the flag parses, the drivers take the id, and the P1.2 unmodeled
+# tyu-compiler: the flag parses, the drivers take the id, and the P1.2 unmodeled
 # hardcoding is gone from the driver.
-grep -q 'model-semantics=' crates/langc/src/args.rs || { msg $RED "  G46 FAIL: langc --model-semantics unparsed"; g46_fail=1; }
-grep -q 'model_semantics: &\[u8\]' crates/langc/src/driver.rs || { msg $RED "  G46 FAIL: driver does not take the model id"; g46_fail=1; }
-if grep -n 'MODEL_UNMODELED' crates/langc/src/driver.rs >/dev/null 2>&1; then
+grep -q 'model-semantics=' crates/tyu-compiler/src/args.rs || { msg $RED "  G46 FAIL: tyu-compiler --model-semantics unparsed"; g46_fail=1; }
+grep -q 'model_semantics: &\[u8\]' crates/tyu-compiler/src/driver.rs || { msg $RED "  G46 FAIL: driver does not take the model id"; g46_fail=1; }
+if grep -n 'MODEL_UNMODELED' crates/tyu-compiler/src/driver.rs >/dev/null 2>&1; then
     msg $RED "  G46 FAIL: driver.rs still hardcodes MODEL_UNMODELED (P1.2 default must be retired)"
     g46_fail=1
 fi
 # tyu: the build forwards the pack-sourced id; the verdicts cache keys on it.
 grep -q 'for_build(model_semantics)' crates/tyu/src/build.rs || { msg $RED "  G46 FAIL: build does not key VerifyEnvKey on the pack model"; g46_fail=1; }
-grep -q -- '--model-semantics={}' crates/tyu/src/build.rs || { msg $RED "  G46 FAIL: build does not forward --model-semantics to langc"; g46_fail=1; }
+grep -q -- '--model-semantics={}' crates/tyu/src/build.rs || { msg $RED "  G46 FAIL: build does not forward --model-semantics to tyu-compiler"; g46_fail=1; }
 # Report: per-module (target, model) identity (§7.3).
 grep -q 'pub target: String' crates/verifier/src/report.rs || { msg $RED "  G46 FAIL: ModuleAccounting lacks target"; g46_fail=1; }
 grep -q 'pub model: String' crates/verifier/src/report.rs || { msg $RED "  G46 FAIL: ModuleAccounting lacks model"; g46_fail=1; }

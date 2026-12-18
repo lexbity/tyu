@@ -27,7 +27,7 @@ the statement hash carrying `refinement: "rp2350.uart-fr"`.
 
 Note on the fragment boundary (recorded, `REVIEW.md` §4): the fixture's
 word IR is fragment-parseable BECAUSE it omits the `addr_of`/`mmio_place`
-address materialization langc's lowering inserts ahead of a real MMIO
+address materialization tyu-compiler's lowering inserts ahead of a real MMIO
 `vol_load` (those ops are NOT in `Tyu.Src.Op` — real-MIO words are refused
 at the source surface `non-fragment-ops`). The example demonstrates the
 source-surface mechanism on the fragment word; the address-materialization

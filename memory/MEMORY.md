@@ -81,7 +81,7 @@ graph TD
 | `tyu` (lib) | 64 | Manifest, poison, highwater, etc. |
 | `tyu` (tests) | 14 | Poison(6) + escalate(2) + hang(3) + stack_witness(3) |
 | `execution-tests` | 14 | x86_64(6) + ARM(4) + RISC-V(4) |
-| `tooling-tests` | 176 | Phase corpus + langc milestones + loader |
+| `tooling-tests` | 176 | Phase corpus + tyu-compiler milestones + loader |
 | **Total** | **~367** | |
 
 ### Honesty invariants (must hold at every commit)

@@ -9,10 +9,10 @@ use std::process::Command;
 
 use tyu::test_helpers::*;
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -32,10 +32,10 @@ requires = []
 
 #[test]
 fn stack_no_witness() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("stack_no_witness");
     // A fixture that compiles but exits without writing H or D.
@@ -65,7 +65,7 @@ end;
     // Build with -g to get .lang.debug with declared high.
     let triple = "x86_64-unknown-none";
     let _target = codegen_core::Target::X86_64UnknownNone;
-    let status = Command::new(langc_exe())
+    let status = Command::new(compiler_exe())
         .args([
             "-g",
             "--emit=obj",
@@ -75,7 +75,7 @@ end;
             &dir.join("test.mod").to_string_lossy(),
         ])
         .status()
-        .expect("langc");
+        .expect("tyu-compiler");
     assert!(status.success());
 
     // Find .o files.
@@ -171,10 +171,10 @@ end;
 
 #[test]
 fn stack_declared_high_readable() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     // Read `main`'s declared high from an existing test image's fixture.
     // We use the deep_stack fixture which pushes several values.
@@ -193,7 +193,7 @@ end;
     let triple = "x86_64-unknown-none";
     let _target = codegen_core::Target::X86_64UnknownNone;
 
-    let status = Command::new(langc_exe())
+    let status = Command::new(compiler_exe())
         .args([
             "--emit=obj",
             &format!("--target={}", triple),
@@ -203,7 +203,7 @@ end;
             &dir.join("test.mod").to_string_lossy(),
         ])
         .status()
-        .expect("langc");
+        .expect("tyu-compiler");
     assert!(status.success());
 
     let o_file: std::path::PathBuf = std::fs::read_dir(&dir)
@@ -232,10 +232,10 @@ end;
 
 #[test]
 fn stack_witness_from_tyu_test() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let output = Command::new(tyu_exe())
         .args([

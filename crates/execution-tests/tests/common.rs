@@ -90,8 +90,11 @@ pub fn board_identity_for(target: Target) -> (u64, Vec<lmod::board_table::BoardA
 
 // Shared QEMU-harness helper surface; consumers span per-arch test binaries.
 #[allow(dead_code)]
-pub fn langc_exe() -> PathBuf {
-    workspace_root().join("target").join("debug").join("langc")
+pub fn compiler_exe() -> PathBuf {
+    workspace_root()
+        .join("target")
+        .join("debug")
+        .join("tyu-compiler")
 }
 
 #[allow(dead_code)]
@@ -132,13 +135,17 @@ pub struct DynamicTarget {
 
 // Shared QEMU-harness helper surface; consumers span per-arch test binaries.
 #[allow(dead_code)]
-pub const X86_DYNAMIC_TOOLS: &[&[&str]] =
-    &[&["langc"], &["fasm"], &["ld"], &["qemu-system-x86_64"]];
+pub const X86_DYNAMIC_TOOLS: &[&[&str]] = &[
+    &["tyu-compiler"],
+    &["fasm"],
+    &["ld"],
+    &["qemu-system-x86_64"],
+];
 
 // Shared QEMU-harness helper surface; consumers span per-arch test binaries.
 #[allow(dead_code)]
 pub const ARM_DYNAMIC_TOOLS: &[&[&str]] = &[
-    &["langc"],
+    &["tyu-compiler"],
     &["arm-none-eabi-as"],
     &["arm-none-eabi-ld"],
     &["qemu-system-arm"],
@@ -146,8 +153,12 @@ pub const ARM_DYNAMIC_TOOLS: &[&[&str]] = &[
 
 // Shared QEMU-harness helper surface; consumers span per-arch test binaries.
 #[allow(dead_code)]
-pub const RISCV_DYNAMIC_TOOLS: &[&[&str]] =
-    &[&["langc"], RISCV_AS, RISCV_LD, &["qemu-system-riscv32"]];
+pub const RISCV_DYNAMIC_TOOLS: &[&[&str]] = &[
+    &["tyu-compiler"],
+    RISCV_AS,
+    RISCV_LD,
+    &["qemu-system-riscv32"],
+];
 
 // Shared QEMU-harness helper surface; consumers span per-arch test binaries.
 #[allow(dead_code)]
@@ -171,7 +182,7 @@ pub const DYNAMIC_TARGETS: &[DynamicTarget] = &[
 
 /// Returns true if a named binary exists — either on `PATH`, in
 /// `target/debug/`, or in `target/release/` (for workspace-built
-/// binaries like `langc`, `tyu`).
+/// binaries like `tyu-compiler`, `tyu`).
 pub fn tool_available(name: &str) -> bool {
     if Command::new("sh")
         .args(["-c", "command -v -- \"$1\"", "probe", name])
@@ -241,10 +252,10 @@ pub fn require_tool_groups(groups: &[&[&str]]) -> bool {
 // Compilation helpers (used by runtime symbol checks)
 // ---------------------------------------------------------------------------
 
-/// Compile a .mod source file with langc for the given target.
+/// Compile a .mod source file with tyu-compiler for the given target.
 // Shared QEMU-harness helper surface; consumers span per-arch test binaries.
 #[allow(dead_code)]
-pub fn langc_compile(target: Target, src: &Path, out_dir: &Path, is_lib: bool) -> PathBuf {
+pub fn compiler_compile(target: Target, src: &Path, out_dir: &Path, is_lib: bool) -> PathBuf {
     let triple = std::str::from_utf8(target.triple()).unwrap();
     let before: std::collections::HashSet<PathBuf> = std::fs::read_dir(out_dir)
         .unwrap()
@@ -266,13 +277,13 @@ pub fn langc_compile(target: Target, src: &Path, out_dir: &Path, is_lib: bool) -
     }
     args.push(src.to_str().unwrap().into());
 
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(&args)
         .output()
-        .expect("langc invocation failed");
+        .expect("tyu-compiler invocation failed");
     assert!(
         out.status.success(),
-        "langc failed to compile {}:\n{}",
+        "tyu-compiler failed to compile {}:\n{}",
         src.display(),
         String::from_utf8_lossy(&out.stderr)
     );
@@ -282,7 +293,7 @@ pub fn langc_compile(target: Target, src: &Path, out_dir: &Path, is_lib: bool) -
         .filter_map(|e| e.ok())
         .map(|e| e.path())
         .find(|p| p.extension().and_then(|x| x.to_str()) == Some("o") && !before.contains(p))
-        .expect("langc produced no .o file")
+        .expect("tyu-compiler produced no .o file")
 }
 
 /// Assemble `runtime.asm`, the static entry hook, and any feature-specific optional runtime units
@@ -354,7 +365,7 @@ pub fn assemble_runtime(target: Target, out_dir: &Path) -> Vec<PathBuf> {
                 // wasm32 target: the backend emits binary WebAssembly directly;
                 // no assemble stage (PLAN-WASM-2 B1, D-W14). The .asm output is
                 // NOT produced by the wasm backend; skip this stage.
-                // The wasm file is written by the langc driver directly.
+                // The wasm file is written by the tyu-compiler driver directly.
             }
         }
         objs.push(out);

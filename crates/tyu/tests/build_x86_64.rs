@@ -24,7 +24,7 @@ fn build_image(src: &str, dir_label: &str) -> std::path::PathBuf {
 
     let s = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
@@ -61,7 +61,7 @@ fn build_out_dir(src: &str, dir_label: &str) -> std::path::PathBuf {
 
 #[test]
 fn build_minimal_x86_64_none_lmod() {
-    if !require_tools(&["langc", "fasm", "ld"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld"]) {
         return;
     }
 
@@ -75,7 +75,7 @@ fn build_minimal_x86_64_none_lmod() {
 
 #[test]
 fn build_generates_runtime_symtab_sidecar() {
-    if !require_tools(&["langc", "fasm", "ld"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld"]) {
         return;
     }
 
@@ -101,7 +101,7 @@ fn build_generates_runtime_symtab_sidecar() {
 
 #[test]
 fn build_cache_skips_rebuild() {
-    if !require_tools(&["langc", "fasm", "ld"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld"]) {
         return;
     }
 
@@ -113,7 +113,7 @@ fn build_cache_skips_rebuild() {
 
     let s = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");

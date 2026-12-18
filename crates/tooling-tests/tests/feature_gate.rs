@@ -60,7 +60,7 @@ fn gate_rejects_task_spawn_when_concurrency_off() {
     let dir = common::fresh_dir("gate_reject");
     std::fs::write(dir.join("G.mod"), TASK_SPAWN_FIXTURE).unwrap();
 
-    let output = Command::new(common::exe("langc"))
+    let output = Command::new(common::exe("tyu-compiler"))
         .current_dir(&dir)
         .arg("--no-default-features")
         .arg("--emit=obj")
@@ -71,12 +71,12 @@ fn gate_rejects_task_spawn_when_concurrency_off() {
         .arg("--out-dir=.")
         .arg("G.mod")
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
 
     // Exit code must be non-zero.
     assert!(
         !output.status.success(),
-        "langc must fail when concurrency is disabled and task spawn is used"
+        "tyu-compiler must fail when concurrency is disabled and task spawn is used"
     );
 
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -117,7 +117,7 @@ fn gate_allows_task_spawn_when_concurrency_on() {
     let dir = common::fresh_dir("gate_allow");
     std::fs::write(dir.join("G.mod"), TASK_SPAWN_FIXTURE).unwrap();
 
-    let output = Command::new(common::exe("langc"))
+    let output = Command::new(common::exe("tyu-compiler"))
         .current_dir(&dir)
         .arg("--emit=obj")
         .arg(TARGET_ARG)
@@ -127,11 +127,11 @@ fn gate_allows_task_spawn_when_concurrency_on() {
         .arg("--out-dir=.")
         .arg("G.mod")
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
 
     assert!(
         output.status.success(),
-        "langc must succeed when concurrency is enabled, stderr:\n{}",
+        "tyu-compiler must succeed when concurrency is enabled, stderr:\n{}",
         String::from_utf8_lossy(&output.stderr),
     );
 
@@ -156,7 +156,7 @@ fn gate_rejects_two_task_spawns_with_two_diagnostics() {
     let dir = common::fresh_dir("gate_two_spawns");
     std::fs::write(dir.join("G.mod"), TWO_TASK_SPAWN_FIXTURE).unwrap();
 
-    let output = Command::new(common::exe("langc"))
+    let output = Command::new(common::exe("tyu-compiler"))
         .current_dir(&dir)
         .arg("--no-default-features")
         .arg("--emit=obj")
@@ -167,11 +167,11 @@ fn gate_rejects_two_task_spawns_with_two_diagnostics() {
         .arg("--out-dir=.")
         .arg("G.mod")
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
 
     assert!(
         !output.status.success(),
-        "langc must fail when concurrency is disabled and two task spawns are used"
+        "tyu-compiler must fail when concurrency is disabled and two task spawns are used"
     );
 
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -213,7 +213,7 @@ fn gate_rejects_span_must_be_catchable() {
     let dir = common::fresh_dir("gate_span_catch");
     std::fs::write(dir.join("G.mod"), TASK_SPAWN_FIXTURE).unwrap();
 
-    let output = Command::new(common::exe("langc"))
+    let output = Command::new(common::exe("tyu-compiler"))
         .current_dir(&dir)
         .arg("--no-default-features")
         .arg("--emit=obj")
@@ -224,7 +224,7 @@ fn gate_rejects_span_must_be_catchable() {
         .arg("--out-dir=.")
         .arg("G.mod")
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
 
     let stderr = String::from_utf8_lossy(&output.stderr);
 

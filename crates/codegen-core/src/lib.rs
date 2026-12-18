@@ -44,7 +44,7 @@ pub use target::{
 ///
 /// The build cache incorporates this value so that a bumped `CODEGEN_REV`
 /// automatically invalidates all cached artifacts, even when source files
-/// and the `langc` binary are unchanged.
+/// and the `tyu-compiler` binary are unchanged.
 ///
 /// **Bumped to 5 in PLAN-WASM-2 B2**: checked wasm32 linear-memory accesses
 /// now route student out-of-bounds loads/stores through span-carrying traps.

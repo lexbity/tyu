@@ -47,7 +47,7 @@ fn build_encrypt_sign(source: &str, kek: &[u8; 32], label: &str) -> PathBuf {
     let dir = temp_dir(label);
     std::fs::write(dir.join("M.mod"), source).unwrap();
     assert!(
-        Command::new(exe("langc"))
+        Command::new(exe("tyu-compiler"))
             .current_dir(&dir)
             .args([
                 "--emit=obj",
@@ -58,7 +58,7 @@ fn build_encrypt_sign(source: &str, kek: &[u8; 32], label: &str) -> PathBuf {
             .status()
             .unwrap()
             .success(),
-        "langc failed"
+        "tyu-compiler failed"
     );
     let lmod = dir.join("test.lmod");
     assert!(
@@ -108,7 +108,7 @@ fn build_encrypt_only(source: &str, kek: &[u8; 32], label: &str) -> PathBuf {
     let dir = temp_dir(label);
     std::fs::write(dir.join("M.mod"), source).unwrap();
     assert!(
-        Command::new(exe("langc"))
+        Command::new(exe("tyu-compiler"))
             .current_dir(&dir)
             .args([
                 "--emit=obj",
@@ -119,7 +119,7 @@ fn build_encrypt_only(source: &str, kek: &[u8; 32], label: &str) -> PathBuf {
             .status()
             .unwrap()
             .success(),
-        "langc failed"
+        "tyu-compiler failed"
     );
     let lmod = dir.join("test.lmod");
     assert!(

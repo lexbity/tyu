@@ -271,7 +271,7 @@ impl ReplSession {
     /// Attach (or clear) the compiled platform descriptor (P4): without it
     /// MMIO modules are compile-rejected E3640; with it, the aperture table
     /// resolves MMIO accesses and the descriptor is passed to the compiler
-    /// exactly as `langc --platform=...` does natively.
+    /// exactly as `tyu-compiler --platform=...` does natively.
     pub fn set_descriptor(&mut self, descriptor: Option<Box<CompiledDescriptor>>) {
         self.descriptor = descriptor;
     }

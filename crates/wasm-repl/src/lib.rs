@@ -80,7 +80,7 @@ pub use journal::{Effect, Journal};
 pub use mmio::{apply_write_kind, extract_field, insert_field, ApertureEntry};
 pub use periph::{Access, PeriphError, Peripheral, RamDevice, ScriptStep, ScriptedPeripheral};
 /// The canonical `--emit=ir` renderer (DEC-13): the IR pane and the G53-b
-/// parity tests render through this — the SAME bytes `langc --emit=ir` prints.
+/// parity tests render through this — the SAME bytes `tyu-compiler --emit=ir` prints.
 pub use semantics::typecheck::render_ir;
 pub use session::{ReplSession, SessionOpts, StackCell, Status, SubmitResult};
 pub use sysroot::{decode_blob, encode_blob, sha256, SysrootTable};

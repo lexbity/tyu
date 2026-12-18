@@ -1,7 +1,7 @@
 //! Module dependency graph resolution.
 //!
 //! Parses `.mod` files to extract `import` declarations, resolves module
-//! file paths using the same search order as `langc`, and produces a
+//! file paths using the same search order as `tyu-compiler`, and produces a
 //! topologically-sorted build order.
 
 use crate::error::TyuError;
@@ -45,7 +45,7 @@ pub fn resolve_graph(
         .map(|p| p.to_path_buf())
         .unwrap_or_else(|| PathBuf::from("."));
 
-    // Build search directories in langc order.
+    // Build search directories in tyu-compiler order.
     let mut search_dirs: Vec<PathBuf> = Vec::new();
     search_dirs.push(base_dir.clone());
     search_dirs.extend(include_dirs.iter().cloned());

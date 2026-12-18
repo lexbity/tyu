@@ -1,6 +1,6 @@
 // The CodegenBackend trait and its associated error type are defined in the
 // codegen-core crate, which is the shared interface library for all target
-// backend crates. Re-exported here for use within langc.
+// backend crates. Re-exported here for use within tyu-compiler.
 pub use codegen_core::{CodegenBackend, CodegenError};
 
 use codegen_arm::ArmThumbBackend;

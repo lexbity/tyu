@@ -57,15 +57,15 @@ module Main;
 end;
 ";
 
-fn langc_exe() -> PathBuf {
+fn compiler_exe() -> PathBuf {
     // CARGO_BIN_EXE_ is set for integration tests of the same package, so the
     // binary is guaranteed to be built and the path is target-dir-correct.
-    PathBuf::from(env!("CARGO_BIN_EXE_langc"))
+    PathBuf::from(env!("CARGO_BIN_EXE_tyu-compiler"))
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "tyu-langc-diag-order-{tag}-{}-{}",
+        "tyu-tyu-compiler-diag-order-{tag}-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -83,13 +83,13 @@ fn emit_obj(tag: &str, source: &str) -> (i32, String) {
     fs::write(&mod_path, source).unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let output = Command::new(langc_exe())
+    let output = Command::new(compiler_exe())
         .arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
         .arg(mod_path.to_str().unwrap())
         .output()
-        .expect("langc invocation");
+        .expect("tyu-compiler invocation");
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     let _ = fs::remove_dir_all(&dir);
     (output.status.code().unwrap_or(-1), stderr)

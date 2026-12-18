@@ -166,11 +166,11 @@ fn require_tools() {
 }
 
 fn require_drivers() {
-    for binary in ["langc", "tyu"] {
+    for binary in ["tyu-compiler", "tyu"] {
         let path = root().join("target/release").join(binary);
         assert!(
             path.is_file(),
-            "G54 requires {}; run `cargo build -p langc -p tyu --release` first",
+            "G54 requires {}; run `cargo build -p tyu-compiler -p tyu --release` first",
             path.display()
         );
     }
@@ -197,7 +197,7 @@ fn wrap_source(source: &str, run_word: &str) -> String {
 
 fn compile_wasm(source_path: &Path, module_name: &str, out_dir: &Path) -> PathBuf {
     fs::create_dir_all(out_dir).expect("create wasm output directory");
-    let output = Command::new(root().join("target/release/langc"))
+    let output = Command::new(root().join("target/release/tyu-compiler"))
         .current_dir(root())
         .args([
             source_path.to_str().expect("UTF-8 source path"),
@@ -210,20 +210,24 @@ fn compile_wasm(source_path: &Path, module_name: &str, out_dir: &Path) -> PathBu
             &format!("--out-dir={}", out_dir.display()),
         ])
         .output()
-        .expect("run langc for wasm");
+        .expect("run tyu-compiler for wasm");
     assert!(
         output.status.success(),
         "wasm compilation failed for {module_name}:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
     let wasm = out_dir.join(format!("{module_name}.wasm"));
-    assert!(wasm.is_file(), "langc did not create {}", wasm.display());
+    assert!(
+        wasm.is_file(),
+        "tyu-compiler did not create {}",
+        wasm.display()
+    );
     wasm
 }
 
 fn compile_wasm_platform(source_path: &Path, module_name: &str, out_dir: &Path) -> PathBuf {
     fs::create_dir_all(out_dir).expect("create platform wasm output directory");
-    let output = Command::new(root().join("target/release/langc"))
+    let output = Command::new(root().join("target/release/tyu-compiler"))
         .current_dir(root())
         .args([
             source_path.to_str().expect("UTF-8 source path"),
@@ -240,14 +244,18 @@ fn compile_wasm_platform(source_path: &Path, module_name: &str, out_dir: &Path) 
             &format!("--out-dir={}", out_dir.display()),
         ])
         .output()
-        .expect("run langc for platform wasm");
+        .expect("run tyu-compiler for platform wasm");
     assert!(
         output.status.success(),
         "platform wasm compilation failed for {module_name}:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
     let wasm = out_dir.join(format!("{module_name}.wasm"));
-    assert!(wasm.is_file(), "langc did not create {}", wasm.display());
+    assert!(
+        wasm.is_file(),
+        "tyu-compiler did not create {}",
+        wasm.display()
+    );
     wasm
 }
 

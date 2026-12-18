@@ -32,14 +32,14 @@ use std::time::Duration;
 fn build_tools() {
     let s = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
-        .expect("cargo build langc");
-    assert!(s.success(), "cargo build langc failed");
+        .expect("cargo build tyu-compiler");
+    assert!(s.success(), "cargo build tyu-compiler failed");
 }
 
-fn langc_exe() -> PathBuf {
-    common::langc_exe()
+fn compiler_exe() -> PathBuf {
+    common::compiler_exe()
 }
 
 /// The anchor fixture: a metal `main` with two constant-cast subtype sites
@@ -76,7 +76,7 @@ fn target() -> codegen_core::Target {
 fn pass1(dir: &Path) -> PathBuf {
     let p1 = dir.join("p1");
     std::fs::create_dir_all(&p1).unwrap();
-    let status = Command::new(langc_exe())
+    let status = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--target={TRIPLE}"))
         .arg(format!("--out-dir={}", p1.display()))
@@ -242,7 +242,7 @@ fn tampered_hash(dir: &Path, artifact: &Path) -> PathBuf {
 fn compile(dir: &Path, mode: CompileMode) -> (PathBuf, String, bool) {
     let out_dir = dir.join(mode.tag());
     std::fs::create_dir_all(&out_dir).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obj")
         .arg("-g")
         .arg(format!("--target={TRIPLE}"))
@@ -264,7 +264,7 @@ fn compile(dir: &Path, mode: CompileMode) -> (PathBuf, String, bool) {
         }
     }
     cmd.arg(dir.join("Main.mod").to_str().unwrap());
-    let out = cmd.output().expect("langc invocation");
+    let out = cmd.output().expect("tyu-compiler invocation");
     let err = String::from_utf8_lossy(&out.stderr).into_owned();
     (out_dir, err, out.status.success())
 }
@@ -322,7 +322,7 @@ fn run(image: &Path) -> (tyu::runner::RunOutcome, harness_core::OutputSummary) {
 
 #[test]
 fn proven_eligible_discharge_elides_and_respects_the_stack_bound() {
-    if !common::require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
     build_tools();
@@ -421,7 +421,7 @@ fn proven_eligible_discharge_elides_and_respects_the_stack_bound() {
 /// still carries its traps (never a silent elision from a stale binding).
 #[test]
 fn tampered_binding_fails_closed_to_more_checking() {
-    if !common::require_tools(&["langc", "fasm", "ld"]) {
+    if !common::require_tools(&["tyu-compiler", "fasm", "ld"]) {
         return;
     }
     build_tools();

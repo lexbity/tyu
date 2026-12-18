@@ -89,7 +89,7 @@ only `Math.def` in the directory — and the caller still typechecks
 completely:
 
 ```console
-$ langc --emit=ir labs/ch10/green-02/App.mod -I labs/ch10/green-02
+$ tyu-compiler --emit=ir labs/ch10/green-02/App.mod -I labs/ch10/green-02
 format_ver 6
 module App
 …
@@ -218,7 +218,7 @@ end;
 ```
 
 ```console
-$ langc --emit=ir labs/ch10/green-02/App.mod -I labs/ch10/green-02 \
+$ tyu-compiler --emit=ir labs/ch10/green-02/App.mod -I labs/ch10/green-02 \
         --sysroot=sysroot
 format_ver 6
 module App

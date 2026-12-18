@@ -43,7 +43,7 @@ fn ensure_tools() {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",
@@ -64,7 +64,7 @@ fn deploy_with_extra(
     summary: Option<&str>,
     extra_flags: &[&str],
 ) -> bool {
-    if !require_tools(&["langc", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
         // Tools absent in this environment — skip (same convention as the
         // other deploy suites).
         return true;
@@ -233,7 +233,7 @@ fn proven_deploy_walks_the_import_graph() {
 /// Like `deploy_with` but for the two-module layout (Cal.mod + Main.mod in one
 /// dir); returns false on failure.
 fn deploy_with_pair(dir: &std::path::Path, summary: Option<&str>) -> bool {
-    if !require_tools(&["langc", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
         return true;
     }
     ensure_tools();

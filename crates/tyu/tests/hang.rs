@@ -9,10 +9,10 @@ use std::process::Command;
 
 use tyu::test_helpers::*;
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -34,7 +34,7 @@ fn build_fixture(
         .filter(|p| p.extension().and_then(|x| x.to_str()) == Some("o"))
         .collect();
 
-    let status = Command::new(langc_exe())
+    let status = Command::new(compiler_exe())
         .args([
             "-g",
             "--emit=obj",
@@ -44,15 +44,15 @@ fn build_fixture(
             &dir.join("Main.mod").to_string_lossy(),
         ])
         .status()
-        .expect("langc invocation");
-    assert!(status.success(), "langc -g failed");
+        .expect("tyu-compiler invocation");
+    assert!(status.success(), "tyu-compiler -g failed");
 
     std::fs::read_dir(dir)
         .unwrap()
         .filter_map(|e| e.ok())
         .map(|e| e.path())
         .find(|p| p.extension().and_then(|x| x.to_str()) == Some("o") && !before.contains(p))
-        .expect("langc produced no .o file")
+        .expect("tyu-compiler produced no .o file")
 }
 
 fn ephemeral_port() -> Option<u16> {
@@ -128,10 +128,10 @@ fn link_and_run(
 
 #[test]
 fn hang_poll_loop() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("hang_poll_loop");
     let target = codegen_core::Target::X86_64UnknownNone;
@@ -170,10 +170,10 @@ end;
 
 #[test]
 fn hang_runaway_recursion() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("hang_runaway");
     let target = codegen_core::Target::X86_64UnknownNone;
@@ -216,10 +216,10 @@ end;
 
 #[test]
 fn hang_clean_fixture_does_not_classify() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("hang_clean");
     std::fs::write(

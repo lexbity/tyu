@@ -11,7 +11,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-BINARIES=(-p langc -p tyu -p lmod-pack -p lmod-sign -p lmod-encrypt)
+BINARIES=(-p tyu-compiler -p tyu -p lmod-pack -p lmod-sign -p lmod-encrypt)
 
 bash "$ROOT/ci/retry.sh" -- rustup toolchain install stable --profile minimal >/dev/null
 

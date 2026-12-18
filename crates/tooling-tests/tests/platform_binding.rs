@@ -1,6 +1,6 @@
 //! P6 loader platform binding corpus (design doc §5.8, decisions D-4/D-5/D-9).
 //!
-//! End-to-end hosted-loader tests over *real* modules built by `langc` against
+//! End-to-end hosted-loader tests over *real* modules built by `tyu-compiler` against
 //! the armv7m runtime descriptor (`board.scratch`), packed by `lmod-pack`:
 //!
 //! - a platformed MMIO module loads when the host carries the matching board
@@ -60,7 +60,7 @@ fn build_mmio_module(dir: &Path) -> PathBuf {
     std::fs::write(&src, MMIO_MAIN).unwrap();
     let out_dir = dir.join("obj");
     std::fs::create_dir_all(&out_dir).unwrap();
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .args([
             "--emit=obj",
             "--target=armv7m-unknown-none",
@@ -70,10 +70,10 @@ fn build_mmio_module(dir: &Path) -> PathBuf {
             src.to_string_lossy().as_ref(),
         ])
         .status()
-        .expect("langc");
-    assert!(status.success(), "langc failed for MMIO arm module");
+        .expect("tyu-compiler");
+    assert!(status.success(), "tyu-compiler failed for MMIO arm module");
     let obj = out_dir.join("Main.o");
-    assert!(obj.exists(), "langc must produce Main.o");
+    assert!(obj.exists(), "tyu-compiler must produce Main.o");
     let lmod = dir.join("Main.lmod");
     let status = Command::new(exe("lmod-pack"))
         .args([
@@ -235,7 +235,7 @@ fn rp2350_module_rejected_by_arm_runtime_board() {
     .unwrap();
     let out_dir = dir.join("obj");
     std::fs::create_dir_all(&out_dir).unwrap();
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .args([
             "--emit=obj",
             "--target=armv7m-unknown-none",
@@ -248,8 +248,8 @@ fn rp2350_module_rejected_by_arm_runtime_board() {
             src.to_string_lossy().as_ref(),
         ])
         .status()
-        .expect("langc");
-    assert!(status.success(), "langc failed for rp2350 module");
+        .expect("tyu-compiler");
+    assert!(status.success(), "tyu-compiler failed for rp2350 module");
     let lmod = dir.join("rp2350.lmod");
     let status = Command::new(exe("lmod-pack"))
         .args([

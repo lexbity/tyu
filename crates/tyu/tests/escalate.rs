@@ -11,10 +11,10 @@ use tyu::build;
 use tyu::runner::QemuDebugStart;
 use tyu::test_helpers::*;
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -28,12 +28,12 @@ fn ensure_langc() {
 fn escalate_trap_no_d_record() {
     assert_escalates(
         codegen_core::Target::X86_64UnknownNone,
-        &["langc", "fasm", "ld", "qemu-system-x86_64", "nm"],
+        &["tyu-compiler", "fasm", "ld", "qemu-system-x86_64", "nm"],
     );
     assert_escalates(
         codegen_core::Target::ArmV7MUnknownNone,
         &[
-            "langc",
+            "tyu-compiler",
             "arm-none-eabi-as",
             "arm-none-eabi-ld",
             "qemu-system-arm",
@@ -43,7 +43,7 @@ fn escalate_trap_no_d_record() {
     assert_escalates(
         codegen_core::Target::RiscV32UnknownNone,
         &[
-            "langc",
+            "tyu-compiler",
             "riscv32-elf-as",
             "riscv32-elf-ld",
             "qemu-system-riscv32",
@@ -61,10 +61,10 @@ fn escalate_not_invoked_on_clean_pass() {
     // When `tyu test` runs a clean fixture, the escalation should NOT be
     // invoked.  We verify this by checking that the test process succeeds
     // (clean pass) without any escalation attempt showing in the output.
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("escalate_clean");
     std::fs::write(
@@ -115,7 +115,7 @@ fn assert_escalates(target: codegen_core::Target, tools: &[&str]) {
     if !require_tools(tools) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir(&format!("escalate_{:?}", target));
     std::fs::write(
@@ -136,7 +136,7 @@ end;
     )
     .unwrap();
 
-    let fixture_o = langc_compile(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile(target, &dir.join("Main.mod"), &dir, false);
     let runtime_objs =
         build::assemble_runtime(target, &dir, FeatureSet::empty(), None).expect("assemble runtime");
     let mut objs = vec![fixture_o];
@@ -175,7 +175,7 @@ end;
     );
 }
 
-fn langc_compile(
+fn compiler_compile(
     target: codegen_core::Target,
     src: &std::path::Path,
     out_dir: &std::path::Path,
@@ -197,16 +197,16 @@ fn langc_compile(
     ];
     args.push(src.to_str().unwrap().into());
 
-    let status = Command::new(langc_exe())
+    let status = Command::new(compiler_exe())
         .args(&args)
         .status()
-        .expect("langc invocation failed");
-    assert!(status.success(), "langc failed on {}", src.display());
+        .expect("tyu-compiler invocation failed");
+    assert!(status.success(), "tyu-compiler failed on {}", src.display());
 
     std::fs::read_dir(out_dir)
         .unwrap()
         .filter_map(|e| e.ok())
         .map(|e| e.path())
         .find(|p| p.extension().and_then(|x| x.to_str()) == Some("o") && !before.contains(p))
-        .expect("langc produced no .o file")
+        .expect("tyu-compiler produced no .o file")
 }

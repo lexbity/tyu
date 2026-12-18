@@ -4,7 +4,7 @@
 //! committed golden file when given the same `.o` input.
 //!
 //! The golden file lives at `test-goldens/packed.lmod` and was generated from
-//! `test-goldens/golden.mod` compiled with `langc --emit=obj`.
+//! `test-goldens/golden.mod` compiled with `tyu-compiler --emit=obj`.
 //!
 //! This guards Phase 5 (library extraction) against accidental output changes.
 
@@ -29,7 +29,7 @@ fn golden_pack_matches_committed() {
     // Ensure lmod-pack is built.
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc", "-p", "lmod-pack"])
+        .args(["build", "-q", "-p", "tyu-compiler", "-p", "lmod-pack"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -49,7 +49,7 @@ fn golden_pack_matches_committed() {
     )
     .unwrap();
 
-    let output = Command::new(tyu::test_helpers::bin("langc"))
+    let output = Command::new(tyu::test_helpers::bin("tyu-compiler"))
         .args([
             "--emit=obj",
             "--target=x86_64-unknown-none",
@@ -57,14 +57,14 @@ fn golden_pack_matches_committed() {
             tmp.join("golden.mod").to_string_lossy().as_ref(),
         ])
         .output()
-        .expect("langc");
+        .expect("tyu-compiler");
     assert!(
         output.status.success(),
-        "langc failed:\n{}",
+        "tyu-compiler failed:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
 
-    // Find the .o produced by langc.
+    // Find the .o produced by tyu-compiler.
     let o_files: Vec<PathBuf> = std::fs::read_dir(&tmp)
         .unwrap()
         .filter_map(|e| e.ok())
@@ -100,8 +100,8 @@ fn golden_pack_matches_committed() {
         fresh_bytes, golden_bytes,
         "packed.lmod byte mismatch — the packer output has changed from the committed golden.\n\
          If the change is intentional, regenerate the golden:\n  \
-         cargo build -p langc -p lmod-pack && \\\n  \
-         ./target/debug/lmod-pack <(./target/debug/langc ...) test-goldens/packed.lmod\n\
+         cargo build -p compiler -p lmod-pack && \\\n  \
+         ./target/debug/lmod-pack <(./target/debug/compiler ...) test-goldens/packed.lmod\n\
          Then commit the updated golden."
     );
 }

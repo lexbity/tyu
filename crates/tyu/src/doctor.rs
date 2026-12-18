@@ -396,7 +396,7 @@ fn channel_type(channel: &str) -> String {
 fn check_d02() -> CheckResult {
     check_d02_from(
         resolve_tool_candidates(&["tyu"]),
-        resolve_tool_candidates(&["langc"]),
+        resolve_tool_candidates(&["tyu-compiler"]),
     )
 }
 
@@ -405,37 +405,38 @@ fn check_d02() -> CheckResult {
 /// runtime workspace chain) — doctor only classifies the results (FR-12).
 fn check_d02_from(
     tyu: Result<PathBuf, crate::error::TyuError>,
-    langc: Result<PathBuf, crate::error::TyuError>,
+    compiler: Result<PathBuf, crate::error::TyuError>,
 ) -> CheckResult {
-    match (tyu, langc) {
+    match (tyu, compiler) {
         (Ok(_), Ok(_)) => {
             let mut r = pass(CheckId::D02);
-            r.detail = Some("tyu and langc both resolvable".to_string());
+            r.detail = Some("tyu and tyu-compiler both resolvable".to_string());
             r
         }
         (Ok(_), Err(_)) => {
             let mut r = pass(CheckId::D02);
             r.status = Status::Warn;
-            r.detail = Some("tyu resolvable but langc is not".to_string());
+            r.detail = Some("tyu resolvable but tyu-compiler is not".to_string());
             r
         }
         (Err(_), Ok(_)) => {
             let mut r = pass(CheckId::D02);
             r.status = Status::Warn;
-            r.detail = Some("langc resolvable but tyu is not".to_string());
+            r.detail = Some("tyu-compiler resolvable but tyu is not".to_string());
             r
         }
         (Err(_), Err(_)) => {
             let mut r = pass(CheckId::D02);
             r.status = Status::Fail;
             r.detail = Some(
-                "neither tyu nor langc resolvable (PATH or workspace target dirs)".to_string(),
+                "neither tyu nor tyu-compiler resolvable (PATH or workspace target dirs)"
+                    .to_string(),
             );
             // Printed, never executed (FR-16): the honest remedy is building
             // the workspace so the binaries exist in target/{debug,release}.
             r.fix = Some(FixSuggestion {
                 auto: false,
-                command: "cargo build --release -p langc -p tyu".to_string(),
+                command: "cargo build --release -p tyu-compiler -p tyu".to_string(),
             });
             r
         }
@@ -1571,7 +1572,7 @@ mod tests {
         assert_eq!(
             check_d02_from(
                 Ok(PathBuf::from("/sim/tyu")),
-                Ok(PathBuf::from("/sim/langc"))
+                Ok(PathBuf::from("/sim/tyu-compiler"))
             )
             .status,
             Status::Pass
@@ -1582,9 +1583,9 @@ mod tests {
             "only tyu"
         );
         assert_eq!(
-            check_d02_from(err(), Ok(PathBuf::from("/sim/langc"))).status,
+            check_d02_from(err(), Ok(PathBuf::from("/sim/tyu-compiler"))).status,
             Status::Warn,
-            "only langc"
+            "only tyu-compiler"
         );
         let none = check_d02_from(err(), err());
         assert_eq!(none.status, Status::Fail);

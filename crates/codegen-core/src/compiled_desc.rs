@@ -2,7 +2,7 @@
 //! hash).
 //!
 //! Produced by `tyu` from a validated descriptor (design doc §5.3/§5.8) and
-//! consumed by `langc` (P3: descriptor-sourced aperture sizes; P4: symbolic
+//! consumed by `tyu-compiler` (P3: descriptor-sourced aperture sizes; P4: symbolic
 //! `board.<instance>` resolution) and later the loader (P6: platform
 //! binding). It lives in `codegen-core` so the producer and every consumer
 //! share one encoder/decoder — the format is never reimplemented in a

@@ -1,10 +1,10 @@
 #![no_std]
 #![deny(unsafe_op_in_unsafe_fn)]
-//! Hosted runtime support used by `langc`, `lang-assemble`, and the test
+//! Hosted runtime support used by `tyu-compiler`, `lang-assemble`, and the test
 //! harnesses.
 //!
 //! This crate layers the hosted global allocator and `entry!` macro on top
-//! of `hosted`, so the `#![no_std]` host binaries (`langc`, `lang-assemble`)
+//! of `hosted`, so the `#![no_std]` host binaries (`tyu-compiler`, `lang-assemble`)
 //! get a working runtime. The no_std runtime *lang items* — `#[panic_handler]`
 //! and `rust_eh_personality` — are owned by each binary root behind
 //! `cfg(not(test))`, delegating to [`panic`]: a `panic_impl` lang item in a

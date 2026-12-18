@@ -62,7 +62,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=asm", "Main.mod"])
         .output()
@@ -100,7 +100,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=asm", "Main.mod"])
         .output()
@@ -139,7 +139,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -165,7 +165,7 @@ end;\n",
     )
     .unwrap();
 
-    let out_no = Command::new(exe("langc"))
+    let out_no = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -174,7 +174,7 @@ end;\n",
     let stderr = String::from_utf8_lossy(&out_no.stderr);
     assert!(stderr.contains("error[E3305]"));
 
-    let out_yes = Command::new(exe("langc"))
+    let out_yes = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "--allow-raw-casts", "Main.mod"])
         .output()
@@ -202,7 +202,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=asm", "Main.mod"])
         .output()
@@ -242,7 +242,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--checks=all", "--emit=asm", "Main.mod"])
         .output()
@@ -282,7 +282,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["-g", "--checks=all", "--emit=asm", "Main.mod"])
         .output()
@@ -313,7 +313,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -340,7 +340,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -369,7 +369,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -398,7 +398,7 @@ end;\n",
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .env("LANG_SYSROOT", repo_sysroot())
         .args(["--emit=ir", "Main.mod"])
@@ -487,14 +487,14 @@ fn debug_trap_loc_emits_64bit_word_hash() {
     )
     .unwrap();
 
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(&dir)
         .args(["-g", "--checks=all", "--emit=asm", "Main.mod"])
         .output()
         .unwrap();
     assert!(
         out.status.success(),
-        "langc -g --emit=asm failed:\n{}",
+        "tyu-compiler -g --emit=asm failed:\n{}",
         String::from_utf8_lossy(&out.stderr),
     );
 

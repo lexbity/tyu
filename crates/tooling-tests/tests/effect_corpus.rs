@@ -23,8 +23,8 @@ fn workspace_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(label: &str) -> PathBuf {
@@ -44,12 +44,12 @@ fn rand() -> u64 {
     COUNTER.fetch_add(1, Ordering::Relaxed)
 }
 
-fn build_langc() {
+fn build_compiler() {
     BUILD_ONCE.call_once(|| {
         let mut cmd = Command::new(env!("CARGO"));
         cmd.current_dir(workspace_root());
-        cmd.args(["build", "-p", "langc"]);
-        // Match the test binary's profile so common::bin::resolve can find langc
+        cmd.args(["build", "-p", "tyu-compiler"]);
+        // Match the test binary's profile so common::bin::resolve can find tyu-compiler
         // in the primary location.  No shared build helper exists in common/ (the
         // shared module only resolves existing binaries, it never builds).
         if !cfg!(debug_assertions) {
@@ -120,7 +120,7 @@ fn run_fixture(path: &PathBuf) -> String {
     let dir = fresh_dir("fixture_run");
     let mod_path = dir.join("test.mod");
     std::fs::write(&mod_path, std::fs::read_to_string(path).unwrap()).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=ir", mod_path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -149,7 +149,7 @@ fn run_fixture(path: &PathBuf) -> String {
 
 #[test]
 fn corpus() {
-    build_langc();
+    build_compiler();
     let ledger = load_xfail_ledger();
     let corpus_dir = workspace_root()
         .join("crates")
@@ -232,7 +232,7 @@ fn corpus() {
 
 #[test]
 fn e_iface_effect_mismatch() {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("iface_effect");
 
     std::fs::write(
@@ -251,7 +251,7 @@ fn e_iface_effect_mismatch() {
     )
     .unwrap();
 
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .current_dir(&dir)
         .args(["--emit=ir", "Main.mod"])
         .output()
@@ -274,7 +274,7 @@ fn e_iface_effect_mismatch() {
 
 #[test]
 fn determinism() {
-    build_langc();
+    build_compiler();
     let corpus_dir = workspace_root()
         .join("crates")
         .join("tooling-tests")
@@ -300,7 +300,7 @@ fn determinism() {
             let dir = fresh_dir(&format!("det_{}", fixture_name));
             let mod_path = dir.join("test.mod");
             std::fs::write(&mod_path, &src).unwrap();
-            let out = Command::new(langc_exe())
+            let out = Command::new(compiler_exe())
                 .args(["--emit=ir", mod_path.to_str().unwrap()])
                 .output()
                 .unwrap();
@@ -417,7 +417,7 @@ fn e5004_cap_missing() {
 
 #[test]
 fn lock_body_green() {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("lock_green");
     let path = dir.join("test.mod");
     std::fs::write(
@@ -430,7 +430,7 @@ fn lock_body_green() {
           end;\n",
     )
     .unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=ir", path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -480,7 +480,7 @@ fn e5012_iso_use_after_move() {
 
 #[test]
 fn e5020_borrow_escape() {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("e5020");
     let path = dir.join("test.mod");
     std::fs::write(
@@ -492,7 +492,7 @@ fn e5020_borrow_escape() {
           end;\n",
     )
     .unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=ir", path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -546,7 +546,7 @@ fn owned_use_after_move() {
 
 #[test]
 fn owned_round_trip() {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("owned_rt");
     let path = dir.join("test.mod");
     std::fs::write(
@@ -560,7 +560,7 @@ fn owned_round_trip() {
           end;\n",
     )
     .unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=ir", path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -610,7 +610,7 @@ fn e5031_resource_shared_unlocked() {
 
 #[test]
 fn e5040_diverge_in_bounded() {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("e5040");
     let path = dir.join("test.mod");
     std::fs::write(
@@ -622,7 +622,7 @@ fn e5040_diverge_in_bounded() {
           end;\n",
     )
     .unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=ir", path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -640,7 +640,7 @@ fn e5040_diverge_in_bounded() {
 
 #[test]
 fn e5100_stack_unbounded() {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("e5100");
     let path = dir.join("test.mod");
     std::fs::write(
@@ -652,7 +652,7 @@ fn e5100_stack_unbounded() {
           end;\n",
     )
     .unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=ir", path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -686,7 +686,7 @@ fn e5101_stack_exceeds_budget() {
 
 #[test]
 fn e5103_stack_quot_erased() {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("e5103");
     let path = dir.join("test.mod");
     std::fs::write(
@@ -698,7 +698,7 @@ fn e5103_stack_quot_erased() {
           end;\n",
     )
     .unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=ir", path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -717,11 +717,11 @@ fn e5103_stack_quot_erased() {
 /// Assert that compiling `src` fails with exactly `expected_code`.
 /// The stack-checker is the `--emit=tc` path which uses the Context fold (Phase 5+).
 fn assert_tc_fails_with(src: &str, expected_code: u32) {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("tc");
     let path = dir.join("test.mod");
     std::fs::write(&path, src).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=tc", path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -740,11 +740,11 @@ fn assert_tc_fails_with(src: &str, expected_code: u32) {
 
 /// Assert that compiling `src` with `--emit=ir` fails with exactly `expected_code`.
 fn assert_ir_fails_with(src: &str, expected_code: u32) {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("ir");
     let path = dir.join("test.mod");
     std::fs::write(&path, src).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=ir", path.to_str().unwrap()])
         .output()
         .unwrap();

@@ -17,8 +17,11 @@ fn workspace_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn langc_exe() -> PathBuf {
-    workspace_root().join("target").join("debug").join("langc")
+fn compiler_exe() -> PathBuf {
+    workspace_root()
+        .join("target")
+        .join("debug")
+        .join("tyu-compiler")
 }
 
 fn fresh_dir(label: &str) -> PathBuf {
@@ -34,7 +37,7 @@ fn fresh_dir(label: &str) -> PathBuf {
 fn compile_obj(src: &str, label: &str) {
     let dir = fresh_dir(label);
     std::fs::write(dir.join("test.mod"), src).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .current_dir(&dir)
         .args([
             "--emit=obj",
@@ -46,7 +49,7 @@ fn compile_obj(src: &str, label: &str) {
         .unwrap();
     assert!(
         out.status.success(),
-        "langc --emit=obj failed:\n{}",
+        "tyu-compiler --emit=obj failed:\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
     assert!(

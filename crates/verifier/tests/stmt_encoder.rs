@@ -7,9 +7,9 @@
 //! - `totality_over_corpus`: encode every obligation of a representative
 //!   corpus (all kinds, every formula head) with no panic — the encoder is a
 //!   total function `(Obligation, context) → canonical bytes` (FR-2). The
-//!   real corpus totality (every `tooling-tests` fixture through langc) is
+//!   real corpus totality (every `tooling-tests` fixture through tyu-compiler) is
 //!   exercised by `tooling-tests/tests/statement_goldens.rs` (P1.3), which
-//!   depends on `langc` and can therefore run the full fixtures;
+//!   depends on `tyu-compiler` and can therefore run the full fixtures;
 //! - `context_sensitivity`: changing any single context field changes the
 //!   hash (§Q3 relativation: a statement proven on one target says nothing
 //!   about another);

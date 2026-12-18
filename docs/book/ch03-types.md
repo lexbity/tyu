@@ -109,7 +109,7 @@ then read through it with a typed load word (`@i32` — load one `i32`). The
 typecheck trace of a word that sums the fields shows the shape:
 
 ```console
-$ langc --emit=tc devdocs/book_v3/labs/ch03/green-02-struct-resource.mod \
+$ tyu-compiler --emit=tc devdocs/book_v3/labs/ch03/green-02-struct-resource.mod \
         --target=x86_64-unknown-linux-gnu --sysroot=sysroot
 word sum-fields ( Point -- i64 )
   => | stack:
@@ -213,7 +213,7 @@ invent one (Lab 3.6).
 
 The fourth conversion is the one the language keeps behind a locked door:
 raw pointer casts (`as ptr`). They are compile-time errors, E3305 — and on
-the current tree they stay errors even under `langc --allow-raw-casts`,
+the current tree they stay errors even under `tyu-compiler --allow-raw-casts`,
 which is the documented escape hatch. The door is marked; today it is also
 sealed. Everything the rest of this book needs is reachable through typed
 borrows, and chapter 7 is where those live.
@@ -455,7 +455,7 @@ deliberately.
 ```tyu
 # labs/ch03/red-03-raw-cast.mod — Lab 3.7 (red)
 # Raw pointer casts are compile-time errors — with or without
-# langc --allow-raw-casts on the current tree. Expected: E3305.
+# tyu-compiler --allow-raw-casts on the current tree. Expected: E3305.
 module RawCast;
 
 : bad ( i64 -- )

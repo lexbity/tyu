@@ -5,10 +5,10 @@ mod common;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn build_langc() {
+fn build_compiler() {
     let s = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
@@ -21,14 +21,14 @@ fn build_langc() {
 #[test]
 fn arithmetic_and_stack_pass() {
     if !common::require_tool_groups(&[
-        &["langc"],
+        &["tyu-compiler"],
         common::RISCV_AS,
         common::RISCV_LD,
         &["qemu-system-riscv32"],
     ]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let output = Command::new(common::tyu_exe())
         .args([
@@ -54,14 +54,14 @@ fn arithmetic_and_stack_pass() {
 #[test]
 fn trap_emits_framed_d_record() {
     if !common::require_tool_groups(&[
-        &["langc"],
+        &["tyu-compiler"],
         common::RISCV_AS,
         common::RISCV_LD,
         &["qemu-system-riscv32"],
     ]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("riscv_trap_d");
     let target = codegen_core::Target::RiscV32UnknownNone;
@@ -84,7 +84,7 @@ end;
     )
     .unwrap();
 
-    let fixture_o = langc_compile_g(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile_g(target, &dir.join("Main.mod"), &dir, false);
     let runtime_objs = common::assemble_runtime(target, &dir);
     let mut objs = vec![fixture_o];
     objs.extend(runtime_objs);
@@ -129,14 +129,14 @@ end;
 #[test]
 fn trap_overflow_emits_trap_code_10() {
     if !common::require_tool_groups(&[
-        &["langc"],
+        &["tyu-compiler"],
         common::RISCV_AS,
         common::RISCV_LD,
         &["qemu-system-riscv32"],
     ]) {
         return;
     }
-    build_langc();
+    build_compiler();
 
     let dir = temp_dir("riscv_trap_overflow");
     let target = codegen_core::Target::RiscV32UnknownNone;
@@ -159,7 +159,7 @@ end;
     )
     .unwrap();
 
-    let fixture_o = langc_compile(target, &dir.join("Main.mod"), &dir, false);
+    let fixture_o = compiler_compile(target, &dir.join("Main.mod"), &dir, false);
     let runtime_objs = common::assemble_runtime(target, &dir);
     let mut objs = vec![fixture_o];
     objs.extend(runtime_objs);
@@ -261,16 +261,16 @@ fn runtime_exports_required_symbols() {
 // Compilation helpers
 // ---------------------------------------------------------------------------
 
-fn langc_compile(
+fn compiler_compile(
     target: codegen_core::Target,
     src: &Path,
     out_dir: &Path,
     is_lib: bool,
 ) -> PathBuf {
-    common::langc_compile(target, src, out_dir, is_lib)
+    common::compiler_compile(target, src, out_dir, is_lib)
 }
 
-fn langc_compile_g(
+fn compiler_compile_g(
     target: codegen_core::Target,
     src: &Path,
     out_dir: &Path,
@@ -298,13 +298,13 @@ fn langc_compile_g(
     }
     args.push(src.to_str().unwrap().into());
 
-    let out = Command::new(common::langc_exe())
+    let out = Command::new(common::compiler_exe())
         .args(&args)
         .output()
-        .expect("langc (g) invocation failed");
+        .expect("tyu-compiler (g) invocation failed");
     assert!(
         out.status.success(),
-        "langc -g --checks=all failed on {}:\n{}",
+        "tyu-compiler -g --checks=all failed on {}:\n{}",
         src.display(),
         String::from_utf8_lossy(&out.stderr)
     );
@@ -314,7 +314,7 @@ fn langc_compile_g(
         .filter_map(|e| e.ok())
         .map(|e| e.path())
         .find(|p| p.extension().and_then(|x| x.to_str()) == Some("o") && !before.contains(p))
-        .expect("langc (g) produced no .o file")
+        .expect("tyu-compiler (g) produced no .o file")
 }
 
 fn temp_dir(label: &str) -> PathBuf {
@@ -354,14 +354,14 @@ export { main };\nend;\n";
 #[test]
 fn dynamic_lmod_runs_under_qemu() {
     if !common::require_tool_groups(&[
-        &["langc"],
+        &["tyu-compiler"],
         common::RISCV_AS,
         common::RISCV_LD,
         &["qemu-system-riscv32"],
     ]) {
         return;
     }
-    build_langc();
+    build_compiler();
     build_tyu();
 
     let dir = temp_dir("riscv_dynamic_modpack");

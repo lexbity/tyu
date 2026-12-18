@@ -1,6 +1,6 @@
 //! Verdict-driven emission tests (static-verification.md slice P4, FR-5/FR-16):
 //!
-//! - under `--checks=undischarged` langc emits a runtime check exactly and
+//! - under `--checks=undischarged` tyu-compiler emits a runtime check exactly and
 //!   only at obligation sites whose verdict is neither `discharged` nor
 //!   `assumed`. A discharged subtype-range site's check provably disappears
 //!   from the object (the .asm text is the bijection witness — the plan's
@@ -26,13 +26,13 @@ use verifier::verdict::{
     encode_verdicts, read_echo, EmittedChecksData, Method, Trust, VerdictRecord, VerdictStatus,
 };
 
-fn langc_exe() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_langc"))
+fn compiler_exe() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_tyu-compiler"))
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "tyu-langc-discharge-{tag}-{}-{}",
+        "tyu-tyu-compiler-discharge-{tag}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -60,7 +60,7 @@ end;
 
 /// Compile `BANK_MOD` and return the emitted `.asm` text plus the out dir.
 /// `checks_undischarged` selects the P4 verdict-driven mode (requires
-/// `verdicts`), otherwise langc defaults to `--checks=all`.
+/// `verdicts`), otherwise tyu-compiler defaults to `--checks=all`.
 fn compile_bank(
     tag: &str,
     checks_undischarged: bool,
@@ -71,7 +71,7 @@ fn compile_bank(
     fs::write(&mod_path, BANK_MOD).unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let mut cmd = Command::new(langc_exe());
+    let mut cmd = Command::new(compiler_exe());
     cmd.arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))
@@ -82,10 +82,10 @@ fn compile_bank(
         cmd.arg(format!("--verdicts={}", vf.display()));
     }
     cmd.arg(mod_path.to_str().unwrap());
-    let out = cmd.output().expect("langc invocation");
+    let out = cmd.output().expect("tyu-compiler invocation");
     assert!(
         out.status.success(),
-        "langc failed:\n{}",
+        "tyu-compiler failed:\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
     let asm = fs::read_to_string(out_dir.join("Bank.asm")).expect("Bank.asm written");
@@ -106,7 +106,7 @@ fn site_of(word: &str, occurrence: u32) -> (String, String) {
     fs::write(&mod_path, BANK_MOD).unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let st = Command::new(langc_exe())
+    let st = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--out-dir={}", out_dir.display()))
         .arg(mod_path.to_str().unwrap())
@@ -217,7 +217,7 @@ fn undischarged_without_verdicts_is_e6402() {
     fs::write(&mod_path, BANK_MOD).unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).unwrap();
-    let st = Command::new(langc_exe())
+    let st = Command::new(compiler_exe())
         .arg("--emit=obj")
         .arg("--target=x86_64-unknown-linux-gnu")
         .arg(format!("--out-dir={}", out_dir.display()))

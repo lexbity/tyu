@@ -1,7 +1,7 @@
 //! The obligation model (static-verification.md §6.1, slice P2).
 //!
 //! An *obligation* is the proof object for one language-invariant runtime
-//! check site: `(id, kind, site, formula, assumptions, meta)`. langc extracts
+//! check site: `(id, kind, site, formula, assumptions, meta)`. tyu-compiler extracts
 //! one record per site of classes C1–C7 regardless of discharge status; the
 //! artifact interface — not any particular prover — is the product (Q1).
 //!
@@ -19,7 +19,7 @@
 //! its serialization machinery (`String::from_utf8_lossy`,
 //! `alloc::fmt::format`), which the hosted `#![no_std]` binaries'
 //! `-nodefaultlibs` link cannot resolve; feature-unifying `serde` with the
-//! std-flavored `serde` that `tyu` uses would put `std` in the `langc` binary
+//! std-flavored `serde` that `tyu` uses would put `std` in the `tyu-compiler` binary
 //! graph (duplicate `panic_impl`). The codecs therefore live in [`crate::codec`]
 //! as hand-rolled, deterministic JSON — no serialization dependency at all.
 

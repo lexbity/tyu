@@ -22,10 +22,10 @@ const SIGNED_TARGETS: &[common::DynamicTarget] = common::DYNAMIC_TARGETS;
 fn build_tools() {
     let status = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc", "-p", "tyu"])
+        .args(["build", "-q", "-p", "tyu-compiler", "-p", "tyu"])
         .status()
-        .expect("cargo build langc tyu");
-    assert!(status.success(), "cargo build langc tyu failed");
+        .expect("cargo build tyu-compiler tyu");
+    assert!(status.success(), "cargo build tyu-compiler tyu failed");
 }
 
 fn build_signed_dynamic_image(

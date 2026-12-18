@@ -39,7 +39,7 @@ pub fn claim_text(trap_code: u16) -> &'static str {
         5101 => "E_STACK_EXCEEDS_BUDGET",
         5103 => "E_STACK_QUOT_ERASED",
         // Verification artifact band 64xx (static-verification.md FR-19) —
-        // compile-time codes registered here per the plan; surfaced by langc
+        // compile-time codes registered here per the plan; surfaced by tyu-compiler
         // and tyu, never emitted in a runtime diagnostic record.
         6400 => "E_OBL_SCHEMA_VERSION",
         6401 => "E_OBL_MALFORMED",

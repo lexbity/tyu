@@ -1,6 +1,6 @@
 //! Multi-module harvest merge + assumption closure (PLAN-VERIFY-3 P8.2):
 //! the merged verdict-set walk executed by
-//! `tyu::closure::check_image_closure` over real langc artifacts.
+//! `tyu::closure::check_image_closure` over real tyu-compiler artifacts.
 //!
 //! Covers the P8.2 gate surface: topological-order independence of the
 //! merged closure, deterministic unresolved reporting, the
@@ -29,16 +29,16 @@ fn fresh_dir(tag: &str) -> PathBuf {
     dir
 }
 
-fn langc_exe() -> PathBuf {
+fn compiler_exe() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap()
-        .join("target/debug/langc")
+        .join("target/debug/tyu-compiler")
 }
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let s = Command::new(env!("CARGO"))
         .current_dir(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -47,16 +47,16 @@ fn ensure_langc() {
                 .parent()
                 .unwrap(),
         )
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
-    assert!(langc_exe().exists(), "langc built");
+    assert!(compiler_exe().exists(), "tyu-compiler built");
 }
 
 fn compile_obl(dir: &std::path::Path, module: &str, source: &str) -> verifier::model::OblSet {
     fs::write(dir.join(format!("{module}.mod")), source).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--target={TRIPLE}"))
         .arg(format!("--out-dir={}", dir.display()))
@@ -102,7 +102,7 @@ fn merged_scenario(
 
 #[test]
 fn merged_closure_is_order_independent() {
-    ensure_langc();
+    ensure_compiler();
     let dir = fresh_dir("order");
     let (bank, app, caller_pre, callee_pre) = merged_scenario(&dir);
     let forward = tyu::closure::check_image_closure(&[
@@ -145,7 +145,7 @@ fn merged_closure_is_order_independent() {
 
 #[test]
 fn merged_closure_unresolved_are_sorted_deterministically() {
-    ensure_langc();
+    ensure_compiler();
     let dir = fresh_dir("unresolved");
     let (bank, app, caller_pre, _callee_pre) = merged_scenario(&dir);
     // Bank's own contract-pre stays open — App's certificate is unresolved.
@@ -178,7 +178,7 @@ fn merged_closure_unresolved_are_sorted_deterministically() {
 
 #[test]
 fn merged_cycle_is_e6419_class() {
-    ensure_langc();
+    ensure_compiler();
     // A synthetic malformed artifact (two obligations that edge to each
     // other) — the checker must fail closed with a loop path, surfaced as
     // the E6419-class malformed cycle (verify.rs compose).
@@ -227,7 +227,7 @@ fn merged_cycle_is_e6419_class() {
 
 #[test]
 fn harvest_closure_adjusts_real_two_module_verdicts() {
-    ensure_langc();
+    ensure_compiler();
     let dir = fresh_dir("harvest-adjust");
     let (bank, app, caller_pre, _callee_pre) = merged_scenario(&dir);
     // Harvest-style documents: App's caller certificate present; Bank's own
@@ -245,7 +245,7 @@ fn harvest_closure_adjusts_real_two_module_verdicts() {
     ];
     let adjusted = tyu::closure::apply_harvest_closure(&sets, &docs).expect("no cycle");
     // App's document: the dependent flipped open with the closure witness —
-    // this is exactly the document pass-2 langc consumes, so the check is
+    // this is exactly the document pass-2 tyu-compiler consumes, so the check is
     // RETAINED (never an elided check with an open report row).
     let app_doc = verifier::verdict::read_verdicts(adjusted[1].1.as_bytes()).unwrap();
     let dep = app_doc
@@ -264,7 +264,7 @@ fn harvest_closure_adjusts_real_two_module_verdicts() {
 
 #[test]
 fn diamond_dependencies_are_memoized() {
-    ensure_langc();
+    ensure_compiler();
     // A → {B, C}, B → D, C → D; D open ⇒ A/B/C all unresolved (each walks
     // D exactly once through the memo — a diamond is never re-walked).
     let m = mk_synthetic_set(

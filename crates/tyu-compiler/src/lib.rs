@@ -55,14 +55,14 @@ pub unsafe fn run(argc: isize, argv: *const *const hosted::c::c_char) -> i32 {
     };
 
     // P12.1 (§6.7/§Q3): the bundle's model-semantics identity. tyu forwards
-    // the resolved pack's `[model] model_semantics`; a direct langc run
+    // the resolved pack's `[model] model_semantics`; a direct tyu-compiler run
     // without a bundle keeps the §Q15 honest default (`unmodeled`).
     let model_semantics: &[u8] = cfg
         .model_semantics
         .unwrap_or(verifier::model::MODEL_UNMODELED.as_bytes());
 
     // P15.1 (§Q14): the bundle's concurrency-service modeling declaration.
-    // tyu forwards the resolved pack's `[model] concurrency`; a direct langc
+    // tyu forwards the resolved pack's `[model] concurrency`; a direct tyu-compiler
     // run without a bundle keeps the honest default (`unmodeled`).
     let concurrency: &[u8] = cfg
         .concurrency

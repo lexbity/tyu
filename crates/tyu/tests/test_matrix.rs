@@ -8,10 +8,10 @@ use std::process::Command;
 
 use tyu::test_helpers::*;
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -31,10 +31,10 @@ fn fixture_manifest() -> std::path::PathBuf {
 
 #[test]
 fn test_x86_64_none_arithmetic() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let output = Command::new(tyu_exe())
         .args([
@@ -75,10 +75,10 @@ fn test_x86_64_none_arithmetic() {
 
 #[test]
 fn test_x86_64_none_deep_stack_high_water() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let output = Command::new(tyu_exe())
         .args([
@@ -106,10 +106,10 @@ fn test_x86_64_none_deep_stack_high_water() {
 
 #[test]
 fn test_native_target_reports_unsupported() {
-    if !require_tools(&["langc"]) {
+    if !require_tools(&["tyu-compiler"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let output = Command::new(tyu_exe())
         .args([
@@ -132,10 +132,10 @@ fn test_native_target_reports_unsupported() {
 
 #[test]
 fn test_failing_fixture_detected() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let dir = temp_dir("fail_fixture");
     std::fs::write(

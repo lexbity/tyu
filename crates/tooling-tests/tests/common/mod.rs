@@ -100,7 +100,7 @@ pub fn exe(name: &str) -> PathBuf {
     workspace_root().join("target").join("debug").join(name)
 }
 
-/// Product binaries some helpers spawn (`langc`, `lmod-pack`, …), built once
+/// Product binaries some helpers spawn (`tyu-compiler`, `lmod-pack`, …), built once
 /// on first use. `cargo test --workspace` does not guarantee another suite
 /// built them first, so spawning without this gate makes pass/fail depend on
 /// suite execution order (the `lmod-pack` NotFound race).
@@ -114,7 +114,7 @@ pub fn ensure_bins() {
                 "build",
                 "-q",
                 "-p",
-                "langc",
+                "tyu-compiler",
                 "-p",
                 "lmod-pack",
                 "-p",
@@ -157,14 +157,14 @@ pub fn fresh_dir(label: &str) -> PathBuf {
 /// Compile a .mod with --emit=asm (static build) and return the exit code.
 pub fn static_exit_code(source: &str, dir: &PathBuf) -> i32 {
     std::fs::write(dir.join("S.mod"), source).unwrap();
-    let out = Command::new(exe("langc"))
+    let out = Command::new(exe("tyu-compiler"))
         .current_dir(dir)
         .args(["--emit=asm", "S.mod"])
         .output()
         .unwrap();
     assert!(
         out.status.success(),
-        "langc --emit=asm failed:\n{}",
+        "tyu-compiler --emit=asm failed:\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
     std::fs::write(dir.join("S.asm"), &out.stdout).unwrap();
@@ -186,7 +186,7 @@ pub fn static_exit_code(source: &str, dir: &PathBuf) -> i32 {
 pub fn compile_and_pack(source: &str, out_dir: &PathBuf) -> PathBuf {
     ensure_bins();
     std::fs::write(out_dir.join("M.mod"), source).unwrap();
-    let status = Command::new(exe("langc"))
+    let status = Command::new(exe("tyu-compiler"))
         .current_dir(out_dir)
         .args([
             "--emit=obj",
@@ -196,7 +196,7 @@ pub fn compile_and_pack(source: &str, out_dir: &PathBuf) -> PathBuf {
         ])
         .status()
         .unwrap();
-    assert!(status.success(), "langc --emit=obj failed");
+    assert!(status.success(), "tyu-compiler --emit=obj failed");
     let o_path = out_dir.join("Main.o");
     assert!(o_path.exists(), "Main.o not produced");
     let lmod_path = out_dir.join("Main.lmod");
@@ -515,8 +515,8 @@ mod tests {
 
     #[test]
     fn harness_loads_plaintext_and_runs() {
-        if !exe("langc").is_file() {
-            eprintln!("SKIP: langc not built (run `cargo build -p langc`)");
+        if !exe("tyu-compiler").is_file() {
+            eprintln!("SKIP: tyu-compiler not built (run `cargo build -p tyu-compiler`)");
             return;
         }
 
@@ -532,8 +532,8 @@ mod tests {
 
     #[test]
     fn harness_load_returns_ok_on_valid_module() {
-        if !exe("langc").is_file() {
-            eprintln!("SKIP: langc not built (run `cargo build -p langc`)");
+        if !exe("tyu-compiler").is_file() {
+            eprintln!("SKIP: tyu-compiler not built (run `cargo build -p tyu-compiler`)");
             return;
         }
 

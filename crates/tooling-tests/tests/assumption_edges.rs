@@ -15,8 +15,8 @@ use std::process::Command;
 use verifier::codec::read_obl;
 use verifier::model::{AssumptionEdge, Kind};
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn fresh_dir(tag: &str) -> PathBuf {
@@ -79,7 +79,7 @@ end;
 fn compile_obl(dir: &Path, module: &str, source: &str) -> Result<verifier::model::OblSet, String> {
     let mod_path = dir.join(format!("{module}.mod"));
     std::fs::write(&mod_path, source).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--out-dir={}", dir.display()))
         .arg(mod_path.to_str().unwrap())

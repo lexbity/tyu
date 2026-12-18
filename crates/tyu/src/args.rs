@@ -320,7 +320,7 @@ pub struct BuildArgs {
     pub verify_manifest: Option<PathBuf>,
     /// Slice P7 (Q5/FR-11): `--elide-stack-guards` — two-pass elision of the
     /// x86_64 data-stack overflow guards. tyu sets `--elide-ds-guards` on
-    /// langc only when its extraction pass + image composition prove the
+    /// tyu-compiler only when its extraction pass + image composition prove the
     /// image-level `stack-budget(main)` obligation discharged.
     pub elide_stack_guards: bool,
     /// P6.2 (FR-3): `--verify-tool=lean` — run the developer-proof pipeline
@@ -423,9 +423,9 @@ pub enum ReportFormat {
 }
 
 /// Slice P4 (static-verification.md §10/§7.4): whether `tyu build` runs the
-/// verification pipeline — `--checks=undischarged --verdicts=…` to langc with
+/// verification pipeline — `--checks=undischarged --verdicts=…` to tyu-compiler with
 /// per-module verdict caching — or reproduces the pre-P4 build exactly
-/// (`--verify=off`, FR-22: today's argv to langc).
+/// (`--verify=off`, FR-22: today's argv to tyu-compiler).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VerifyMode {
     /// Default: verdict-driven emission under `--checks=undischarged`.
@@ -448,7 +448,7 @@ pub enum VerifyPolicy {
     /// {proof, checked}, `checked` restricted to the exact-method registry
     /// {descriptor, stack-exact} (an interval drop in tree is NOT admitted:
     /// the site stays open until P14's rederive or a developer certificate),
-    /// no assumed, no open. Enforced both at langc consumption (the trust
+    /// no assumed, no open. Enforced both at tyu-compiler consumption (the trust
     /// gate) and at report composition (E6410-like failure). Single-module
     /// scope in P7 (cross-module assumption refs open until P8).
     Proven,
@@ -474,7 +474,7 @@ impl VerifyPolicy {
         }
     }
 
-    /// Whether the policy is `proven` (the langc trust gate is enabled).
+    /// Whether the policy is `proven` (the tyu-compiler trust gate is enabled).
     pub const fn is_proven(self) -> bool {
         matches!(self, VerifyPolicy::Proven)
     }

@@ -5,7 +5,7 @@
 //! obligation from it: a constant output (`5` with `ensures [ dup 0 >= ]`)
 //! discharges; an input-derived output (`1 +`) stays open. This is the
 //! C6-side of FR-5/FR-13: the emission decision sits with the record site.
-//! Driven exactly as langc's drivers do, with an empty-but-valid verdicts
+//! Driven exactly as tyu-compiler's drivers do, with an empty-but-valid verdicts
 //! file.
 
 mod common;
@@ -21,7 +21,7 @@ fn compile_with_extraction(
     let module = Parser::new(&src).parse_module_ast().expect("valid module");
     let (env, len) = builtin_env();
     let mut env: Vec<common::WordEntry> = env[..len].to_vec();
-    // langc's `load_local_sigs` pre-seeds every local word (with an
+    // tyu-compiler's `load_local_sigs` pre-seeds every local word (with an
     // empty sig) before the summary fixpoint; mirror it here.
     env.push(common::entry(b"five", &[], &[b"i64"]));
     env.push(common::entry(b"inputy", &[b"i64"], &[b"i64"]));

@@ -131,7 +131,7 @@ impl Compiled {
 /// roots the imports resolve through (first hit wins, ordered). `descriptor`
 /// is the compiled platform descriptor (P4): when present, MMIO modules
 /// compile and the aperture table is resolved from it; when absent, an MMIO
-/// module is rejected with the same code as `langc` without `--platform`
+/// module is rejected with the same code as `tyu-compiler` without `--platform`
 /// (E3640).
 pub fn compile(
     source: &[u8],
@@ -145,11 +145,11 @@ pub fn compile(
         .map_err(|e| Diag::from_bytes(e.code(), e.span(), e.message()))?;
 
     // P4: an MMIO module requires a platform descriptor — E3640 parity with
-    // `langc` without `--platform` (same code, verbatim). With a descriptor,
-    // MMIO constructs compile (this mirrors native: `langc --platform=...`).
+    // `tyu-compiler` without `--platform` (same code, verbatim). With a descriptor,
+    // MMIO constructs compile (this mirrors native: `tyu-compiler --platform=...`).
     if module_uses_mmio(&module) && descriptor.is_none() {
         return Err(Diag::from_bytes(
-            3640, // E3640 parity with `langc` without `--platform`
+            3640, // E3640 parity with `tyu-compiler` without `--platform`
             Span::UNKNOWN,
             b"module uses MMIO but the REPL was compiled without a platform descriptor",
         ));
@@ -329,7 +329,7 @@ fn tc_diag(e: semantics::typecheck::TcError) -> Diag {
 }
 
 fn module_uses_mmio(module: &ModuleAst) -> bool {
-    // The descriptor-less MMIO gate, mirroring `langc`'s fail-fast
+    // The descriptor-less MMIO gate, mirroring `tyu-compiler`'s fail-fast
     // (`module_has_mmio_construct`): any register-map declaration or symbolic
     // instance requires a descriptor the REPL does not carry.
     !module.instances.is_empty()
@@ -359,7 +359,7 @@ fn subtype_infos(src: &[u8], module: &ModuleAst) -> Result<Vec<SubtypeInfo>, Dia
     Ok(out)
 }
 
-/// The typecheck environment (mirrors langc's `init_env`): builtins + import
+/// The typecheck environment (mirrors tyu-compiler's `init_env`): builtins + import
 /// sigs (resolved via the `SourceTable` seam) + local sigs.
 fn build_env(
     src: &[u8],
@@ -430,7 +430,7 @@ fn build_env(
         if d.kind != DeclKind::Word {
             continue;
         }
-        // langc parity: a sig-less local word is skipped here and rejected
+        // tyu-compiler parity: a sig-less local word is skipped here and rejected
         // by the typechecker (build_ir NoSig) — never a pre-check error.
         let Some(sig_span) = d.sig else {
             continue;
@@ -488,7 +488,7 @@ fn code_err(code: u32, msg: &str) -> Diag {
     Diag::from_bytes(code, Span::UNKNOWN, msg.as_bytes())
 }
 
-/// The exported word names of a module (langc `export_iter` mirror).
+/// The exported word names of a module (tyu-compiler `export_iter` mirror).
 fn export_names<'a>(ast: &'a ModuleAst, src: &'a [u8]) -> Vec<&'a [u8]> {
     if ast.has_export_stmt {
         ast.exports.iter().map(|s| slice_span(src, *s)).collect()
@@ -501,7 +501,7 @@ fn export_names<'a>(ast: &'a ModuleAst, src: &'a [u8]) -> Vec<&'a [u8]> {
     }
 }
 
-/// langc `find_decl` mirror.
+/// tyu-compiler `find_decl` mirror.
 fn find_decl<'a>(
     ast: &'a ModuleAst,
     src: &'a [u8],

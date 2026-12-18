@@ -255,7 +255,7 @@ pub fn check_image_closure(
 
 // ---------------------------------------------------------------------------
 // Pre-pass-2 harvest adjustment (P8.2): the closure runs BETWEEN the harvest
-// and pass-2 codegen, and the force-opened verdict set is fed to langc — so
+// and pass-2 codegen, and the force-opened verdict set is fed to tyu-compiler — so
 // codegen sees the dependents open and RETAINS their checks (the plan's
 // shape; never an elided check with an open report row).
 // ---------------------------------------------------------------------------
@@ -263,7 +263,7 @@ pub fn check_image_closure(
 /// Apply the image-level closure to the harvested verdict documents:
 /// dependents whose closure fails (a callee module that was not itself
 /// proven) are flipped to `open` with witness `assumption-unresolved` in
-/// the module's document, so pass-2 langc consumes them open and retains
+/// the module's document, so pass-2 tyu-compiler consumes them open and retains
 /// the checks. A cycle is E6419-malformed (the build fails).
 ///
 /// Returns the (possibly adjusted) `(module, v2 document)` pairs; modules

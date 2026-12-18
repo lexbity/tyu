@@ -21,7 +21,7 @@ fn ensure_tools() {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",
@@ -41,7 +41,7 @@ fn ensure_tools() {
 #[test]
 fn deploy_fleet_produces_encrypted_signed_artifact() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "lmod-pack",
@@ -107,7 +107,7 @@ fn deploy_fleet_produces_encrypted_signed_artifact() {
 #[test]
 fn deploy_fleet_runs_under_qemu() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "qemu-system-x86_64",
@@ -179,7 +179,7 @@ fn deploy_fleet_runs_under_qemu() {
 #[test]
 fn deploy_fleet_missing_key_errors() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "lmod-pack",
@@ -228,7 +228,7 @@ fn deploy_fleet_missing_key_errors() {
 #[test]
 fn deploy_none_is_plaintext() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "lmod-pack",
@@ -278,7 +278,7 @@ fn deploy_none_is_plaintext() {
 #[test]
 fn deploy_fleet_key_from_env() {
     if !require_tools(&[
-        "langc",
+        "tyu-compiler",
         "fasm",
         "ld",
         "lmod-pack",

@@ -17,10 +17,10 @@ const ORACLE_MOD: &str = "module Main;\n: main ( -- i64 ) 0 ;\nexport { main };\
 fn build_tools() {
     let status = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc", "-p", "tyu"])
+        .args(["build", "-q", "-p", "tyu-compiler", "-p", "tyu"])
         .status()
-        .expect("cargo build langc tyu");
-    assert!(status.success(), "cargo build langc tyu failed");
+        .expect("cargo build tyu-compiler tyu");
+    assert!(status.success(), "cargo build tyu-compiler tyu failed");
 }
 
 fn build_with_tyu(
@@ -56,7 +56,7 @@ fn build_with_tyu(
 fn host_loader_value(source: &str, dir: &Path) -> i64 {
     let source_path = dir.join("HostMain.mod");
     std::fs::write(&source_path, source).unwrap();
-    let obj = common::langc_compile(
+    let obj = common::compiler_compile(
         codegen_core::Target::X86_64UnknownLinuxGnu,
         &source_path,
         dir,

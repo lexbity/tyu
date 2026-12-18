@@ -450,7 +450,7 @@ and this one cannot.
 1. **Fold by hand.** For the phrase `1 dup dup drop drop drop`, compute
    `(net, high)` step by step using the composition law — including the
    intermediate peaks. Then confirm the final shape with a five-line
-   program and `langc --emit=tc`.
+   program and `tyu-compiler --emit=tc`.
 2. **The asymmetry experiment.** In Lab 6.1's `symmetric-branch`, change
    the true branch to push six values but keep its five drops. Predict the
    new high (the false branch did not change!), run, and explain why the

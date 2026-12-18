@@ -22,16 +22,16 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
-fn build_langc() {
+fn build_compiler() {
     let s = Command::new(env!("CARGO"))
         .current_dir(common::workspace_root())
-        .args(["build", "-q", "-p", "langc", "-p", "tyu"])
+        .args(["build", "-q", "-p", "tyu-compiler", "-p", "tyu"])
         .status()
         .expect("cargo build");
     assert!(s.success(), "cargo build failed");
 }
 
-fn langc_dir(extra: &[&str], source: &str) -> PathBuf {
+fn compiler_dir(extra: &[&str], source: &str) -> PathBuf {
     let dir = common::temp_dir(if extra.is_empty() {
         "s7_guarded"
     } else {
@@ -48,11 +48,11 @@ fn langc_dir(extra: &[&str], source: &str) -> PathBuf {
     for a in extra {
         args.push(a.to_string());
     }
-    let status = Command::new(common::langc_exe())
+    let status = Command::new(common::compiler_exe())
         .args(&args)
         .status()
-        .expect("langc invocation");
-    assert!(status.success(), "langc failed");
+        .expect("tyu-compiler invocation");
+    assert!(status.success(), "tyu-compiler failed");
     dir
 }
 
@@ -66,9 +66,9 @@ end;
 
 #[test]
 fn elided_codegen_omits_guards_keeps_high_water_and_is_smaller() {
-    build_langc();
-    let guarded = langc_dir(&[], FINITE_MOD);
-    let elided = langc_dir(&["--elide-ds-guards"], FINITE_MOD);
+    build_compiler();
+    let guarded = compiler_dir(&[], FINITE_MOD);
+    let elided = compiler_dir(&["--elide-ds-guards"], FINITE_MOD);
 
     let g_asm = std::fs::read_to_string(guarded.join("M.asm")).unwrap();
     let e_asm = std::fs::read_to_string(elided.join("M.asm")).unwrap();
@@ -140,7 +140,7 @@ fn text_section_size(dir: &Path) -> u64 {
 // ---------------------------------------------------------------------------
 
 fn tyu_metal_build(tag: &str, source: &str, elide: bool) -> std::path::PathBuf {
-    build_langc();
+    build_compiler();
     let dir = common::temp_dir(tag);
     let mod_path = dir.join("M.mod");
     std::fs::write(&mod_path, source).unwrap();
@@ -184,7 +184,7 @@ end;
 #[test]
 fn elided_image_runs_correctly_under_qemu() {
     if !common::require_tools(&[
-        "langc",
+        "tyu-compiler",
         "tyu",
         "fasm",
         "ld",
@@ -255,7 +255,7 @@ fn elided_image_runs_correctly_under_qemu() {
 
 #[test]
 fn recursive_main_refuses_elision() {
-    if !common::require_tools(&["langc", "tyu", "fasm", "ld"]) {
+    if !common::require_tools(&["tyu-compiler", "tyu", "fasm", "ld"]) {
         return;
     }
     let rec: &str = "\

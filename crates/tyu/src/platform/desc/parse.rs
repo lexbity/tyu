@@ -50,7 +50,7 @@ pub fn parse_descriptor(text: &str) -> Result<Option<Descriptor>, DescriptorErro
     // P12.1 (§6.7): schema 3 is additive — the descriptor *content* model is
     // unchanged (the `[model]` identity is not board geometry and does not
     // enter the Descriptor/platform_hash; it flows manifest → build →
-    // `langc --model-semantics`, exactly like the target triple). The
+    // `tyu-compiler --model-semantics`, exactly like the target triple). The
     // recorded `Descriptor.schema` stays the content schema so a pack's
     // board identity never rotates on the additive manifest bump (§13:
     // "load unchanged").
@@ -331,7 +331,7 @@ struct RawManifest {
     /// validated here so a typo'd key fails loud (E3646/E3647) at
     /// descriptor-compile time, exactly like the other new sections. The
     /// parsed values are *not* carried into the `Descriptor`: the model id is
-    /// build identity, not board geometry, and travels to langc via the
+    /// build identity, not board geometry, and travels to tyu-compiler via the
     /// manifest → `tyu build` → `--model-semantics` path.
     #[serde(default)]
     model: Option<RawModel>,

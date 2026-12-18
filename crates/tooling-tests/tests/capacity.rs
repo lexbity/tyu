@@ -9,8 +9,11 @@ fn workspace_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn langc_exe() -> PathBuf {
-    workspace_root().join("target").join("debug").join("langc")
+fn compiler_exe() -> PathBuf {
+    workspace_root()
+        .join("target")
+        .join("debug")
+        .join("tyu-compiler")
 }
 
 fn fresh_dir(label: &str) -> PathBuf {
@@ -23,12 +26,12 @@ fn fresh_dir(label: &str) -> PathBuf {
     dir
 }
 
-fn build_langc() {
+fn build_compiler() {
     // Capture stdio so the nested cargo never flips the shared test terminal
     // to O_NONBLOCK; that flag leaks back to the outer `cargo test` harness,
     // whose writes then panic with EAGAIN.
     let out = Command::new("cargo")
-        .args(["build", "-p", "langc"])
+        .args(["build", "-p", "tyu-compiler"])
         .output()
         .expect("cargo build failed");
     assert!(
@@ -40,11 +43,11 @@ fn build_langc() {
 
 /// Compile a module source, return (exit_code, stderr).
 fn compile(src: &str) -> (i32, String) {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("cap");
     let path = dir.join("test.mod");
     std::fs::write(&path, src).unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=asm", path.to_str().unwrap()])
         .output()
         .unwrap();
@@ -116,8 +119,8 @@ fn words_16_succeeds() {
 
 #[test]
 fn no_input_fails() {
-    build_langc();
-    let out = Command::new(langc_exe())
+    build_compiler();
+    let out = Command::new(compiler_exe())
         .args(["--emit=asm"])
         .output()
         .unwrap();
@@ -135,11 +138,11 @@ fn no_input_fails() {
 
 #[test]
 fn obj_no_target_fails() {
-    build_langc();
+    build_compiler();
     let dir = fresh_dir("cap_obj");
     let path = dir.join("test.mod");
     std::fs::write(&path, b"module m; : main ( -- i64 ) 0 ; end;\n").unwrap();
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .args(["--emit=obj", path.to_str().unwrap()])
         .output()
         .unwrap();

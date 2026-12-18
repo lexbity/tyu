@@ -23,8 +23,8 @@ use verifier::codec::read_obl;
 use verifier::model::OblSet;
 use verifier::stmt::{sha256_hex16, StatementContext};
 
-fn langc_exe() -> PathBuf {
-    common::bin::resolve("langc")
+fn compiler_exe() -> PathBuf {
+    common::bin::resolve("tyu-compiler")
 }
 
 fn workspace_root() -> PathBuf {
@@ -58,7 +58,7 @@ use common::{POSITIVE_FIXTURES, RICH_FIXTURES, TRIPLES};
 
 /// Compile a fixture to its artifact and read it.
 fn compile_artifact(dir: &Path, fixture: &Path, target: &str) -> OblSet {
-    let out = Command::new(langc_exe())
+    let out = Command::new(compiler_exe())
         .arg("--emit=obligations")
         .arg(format!("--target={target}"))
         .arg(format!("--out-dir={}", dir.display()))
@@ -67,7 +67,7 @@ fn compile_artifact(dir: &Path, fixture: &Path, target: &str) -> OblSet {
         .unwrap();
     assert!(
         out.status.success(),
-        "langc --emit=obligations failed for {} ({}): {}",
+        "tyu-compiler --emit=obligations failed for {} ({}): {}",
         fixture.display(),
         target,
         String::from_utf8_lossy(&out.stderr)

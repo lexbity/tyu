@@ -8,7 +8,7 @@
 //!
 //! This is a **deliberate duplicate** of the four target-spec fields the
 //! backend owns — verification needs them but must not depend on the backend
-//! crates (layering rule: `ir → verifier → (semantics, langc) → tyu`; ports
+//! crates (layering rule: `ir → verifier → (semantics, tyu-compiler) → tyu`; ports
 //! consume generated artifacts, never Rust crates). Parity with the backend's
 //! values is asserted by `crates/tooling-tests/tests/target_parity.rs` (the
 //! one place in the tree that may compare the two — it already depends on
@@ -32,7 +32,7 @@ pub struct TargetSpec {
 }
 
 impl TargetSpec {
-    /// A target-identity record. Used by the toolchain (langc) to lift the
+    /// A target-identity record. Used by the toolchain (tyu-compiler) to lift the
     /// backend's resolved target into the verifier's boundary without a
     /// crate dependency.
     pub const fn new(

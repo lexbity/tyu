@@ -326,7 +326,7 @@ fn lean_package_path(project_root: &Path) -> PathBuf {
 /// `<root>/.tyu-verify/lean/refinements.json`, written by package
 /// generation for every modeled bundle (the `[refinements]` manifest, or an
 /// empty-device document for an explicitly unrefined modeled bundle).
-/// Passed to langc's pass-2 consumption as `--refinements` so the FR-5
+/// Passed to tyu-compiler's pass-2 consumption as `--refinements` so the FR-5
 /// statement-binding recompute binds the same statements the renderer
 /// produced.
 pub fn package_refinements_path(project_root: &Path) -> PathBuf {
@@ -529,7 +529,7 @@ fn ensure_gitignore(root: &Path) -> Result<(), TyuError> {
 
 /// `tyu proof fill` (PLAN-VERIFY-3 P10.2): candidate-proof generation.
 ///
-/// Extracts the project's obligation artifacts (`langc --emit=obligations`),
+/// Extracts the project's obligation artifacts (`tyu-compiler --emit=obligations`),
 /// renders the Gen statements (the port's `gen` renderer), and runs the
 /// port's `fill` exe to write **unreviewed candidate theorem files** under
 /// `proofs/candidates/<id>.lean`, each headed by the machine-readable marker
@@ -678,7 +678,7 @@ fn find_extracted_artifacts(
 }
 
 /// Extract the obligation artifacts for an entry `.mod` into a temp dir
-/// (`langc --emit=obligations` over the resolved module graph — the same
+/// (`tyu-compiler --emit=obligations` over the resolved module graph — the same
 /// pass-1 invocation the build uses). Returns the artifact paths (one per
 /// module, sorted). This is the standalone fill source: `tyu proof fill
 /// entry.mod` works without a prior build.
@@ -689,7 +689,7 @@ fn extract_artifacts_for_fill(
     sysroot: Option<&Path>,
     target: codegen_core::Target,
 ) -> Result<Vec<PathBuf>, TyuError> {
-    let langc = crate::toolchain::resolve_tool("langc")?;
+    let compiler = crate::toolchain::resolve_tool("tyu-compiler")?;
     let triple = std::str::from_utf8(target.triple())
         .map_err(|_| TyuError::Build("non-UTF-8 target triple".into()))?;
     let modules = crate::graph::resolve_graph(input, include_dirs, sysroot)?;
@@ -702,7 +702,7 @@ fn extract_artifacts_for_fill(
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).map_err(TyuError::Io)?;
     for module in &modules {
-        let mut cmd = Command::new(&langc);
+        let mut cmd = Command::new(&compiler);
         cmd.arg("--emit=obligations");
         cmd.arg(format!("--out-dir={}", dir.display()));
         cmd.arg(format!("--target={}", triple));
@@ -716,14 +716,14 @@ fn extract_artifacts_for_fill(
         cmd.arg(&module.path);
         let out = cmd.output().map_err(|e| {
             TyuError::Build(format!(
-                "E6416: running langc (`--emit=obligations`) for '{}': {e}",
+                "E6416: running tyu-compiler (`--emit=obligations`) for '{}': {e}",
                 module.path.display()
             ))
         })?;
         if !out.status.success() {
             let _ = fs::remove_dir_all(&dir);
             return Err(TyuError::Build(format!(
-                "E6416: langc failed extracting obligations for '{}':\n{}",
+                "E6416: tyu-compiler failed extracting obligations for '{}':\n{}",
                 module.path.display(),
                 String::from_utf8_lossy(&out.stderr)
             )));
@@ -745,7 +745,7 @@ fn extract_artifacts_for_fill(
     if artifacts.is_empty() {
         let _ = fs::remove_dir_all(&dir);
         return Err(TyuError::Build(
-            "E6416: langc emitted no obligation artifacts for the input".into(),
+            "E6416: tyu-compiler emitted no obligation artifacts for the input".into(),
         ));
     }
     let _ = root;
@@ -999,7 +999,7 @@ pub fn run_lean_pipeline(
     // `contract-pre` certificate is valid only relative to the callee module
     // that was itself proven; a dependent whose closure fails is flipped to
     // `open` with witness `assumption-unresolved` in its document, so
-    // pass-2 langc consumes it open and RETAINS the check — never an elided
+    // pass-2 tyu-compiler consumes it open and RETAINS the check — never an elided
     // check with an open report row. A cycle is E6419-malformed (fail-closed).
     let mut closure_sets: Vec<(String, Option<verifier::model::OblSet>)> = Vec::new();
     for ob in &artifacts {
@@ -2004,7 +2004,7 @@ fn verify_gen_digests(
             let word_ir_hash = sha256_hex16(word_ir.as_bytes());
             // §Q3 relativity: the statement is bound to the artifact's own
             // (target, model_semantics) identity — the consuming build's
-            // mismatch is the E6421 path at langc, a different surface.
+            // mismatch is the E6421 path at tyu-compiler, a different surface.
             // P13.1: the refinement relativity is carried identically here
             // and in the renderer — a statement proven under a refinement is
             // bound to `(triple, model_semantics, refinement)`.

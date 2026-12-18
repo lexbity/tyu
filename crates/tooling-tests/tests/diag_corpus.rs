@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn tool_available(name: &str) -> bool {
-    // Workspace binaries (langc, lmod-*) resolve through the shared chain
+    // Workspace binaries (tyu-compiler, lmod-*) resolve through the shared chain
     // (TYU_BIN_DIR / target dirs) — a bare `which` cannot see them under CI,
     // where they live only in the built release dir. `which` stays the
     // fallback for non-workspace tools (fasm, qemu-system-*).
@@ -61,12 +61,12 @@ fn temp_dir(label: &str) -> PathBuf {
     dir
 }
 
-fn langc_exe() -> PathBuf {
+fn compiler_exe() -> PathBuf {
     // The shared e2e resolver: $TYU_BIN_DIR (CI: the release dir) first, then
     // target/{debug,release}. A hardcoded target/debug path here silently
     // diverged from every other e2e test and failed remotely where only the
     // release artifact exists.
-    common::bin::resolve("langc")
+    common::bin::resolve("tyu-compiler")
 }
 
 fn sysroot_dir() -> PathBuf {
@@ -85,7 +85,7 @@ fn build_fixture_elf(dir: &Path, fixture_src: &str, target: codegen_core::Target
     std::fs::write(dir.join("Main.mod"), fixture_src).unwrap();
 
     // Compile fixture with -g --checks=all.
-    let status = Command::new(langc_exe())
+    let status = Command::new(compiler_exe())
         .args([
             "-g",
             "--checks=all",
@@ -96,8 +96,8 @@ fn build_fixture_elf(dir: &Path, fixture_src: &str, target: codegen_core::Target
             &dir.join("Main.mod").to_string_lossy(),
         ])
         .status()
-        .expect("langc fixture");
-    assert!(status.success(), "langc -g fixture failed");
+        .expect("tyu-compiler fixture");
+    assert!(status.success(), "tyu-compiler -g fixture failed");
 
     // Find .o files.
     let mut objs: Vec<PathBuf> = std::fs::read_dir(dir)
@@ -217,7 +217,7 @@ fn capture_a_side(image: &Path, target: codegen_core::Target) -> Option<String> 
 
 #[test]
 fn corpus_subtype_fail_21() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
         return;
     }
 
@@ -302,7 +302,7 @@ end;
 
 #[test]
 fn corpus_contract_fail_20() {
-    if !require_tools(&["langc", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "qemu-system-x86_64", "nm"]) {
         return;
     }
 

@@ -29,7 +29,7 @@ fn workspace_root() -> PathBuf {
 
 /// The fixture obligation set: two words covering the C1 (param), C2
 /// (return), and C3 (cast) subtype-range sites, plus word facts and one
-/// subtype fact — the exact shapes langc will produce for the `bank` corpus
+/// subtype fact — the exact shapes tyu-compiler will produce for the `bank` corpus
 /// fixture.
 fn sample_set() -> verifier::model::OblSet {
     let mut ctx = ExtractionCtx::new(b"Bank");

@@ -16,9 +16,9 @@ pipeline: **Lean 4 and lake**, matching the port's pin
 system lean works.
 
 ```console
-$ cargo build --release -p langc -p tyu -p lmod-pack -p lmod-sign -p lmod-encrypt
-$ export PATH="$PWD/target/release:$PATH"     # tyu finds langc on PATH
-$ langc --help
+$ cargo build --release -p tyu-compiler -p tyu -p lmod-pack -p lmod-sign -p lmod-encrypt
+$ export PATH="$PWD/target/release:$PATH"     # tyu finds tyu-compiler on PATH
+$ tyu-compiler --help
 $ tyu help
 ```
 
@@ -47,8 +47,8 @@ $ tyu test --manifest=labs/ch08/manifest.toml \
       --mode=static
 
 # inspection (the debugging habit of ch. 2)
-$ langc --emit=tc labs/.../lab.mod --sysroot=sysroot   # per-term stack trace
-$ langc --emit=ir labs/.../lab.mod --sysroot=sysroot   # IR dump
+$ tyu-compiler --emit=tc labs/.../lab.mod --sysroot=sysroot   # per-term stack trace
+$ tyu-compiler --emit=ir labs/.../lab.mod --sysroot=sysroot   # IR dump
 ```
 
 ## A project manifest (optional)

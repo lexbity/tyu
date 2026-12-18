@@ -57,7 +57,7 @@ pub trait CodegenBackend {
     /// `stack-budget(main)` obligation is discharged. This is a **per-image
     /// codegen input, deliberately NOT derivable from `--checks`** (a
     /// per-site verdict map cannot express an image-level fact): tyu forwards
-    /// `--elide-ds-guards` to langc only when its two-pass composition proved
+    /// `--elide-ds-guards` to tyu-compiler only when its two-pass composition proved
     /// the whole image fits its derived budget. The `__lang_ds_high`
     /// high-water observability update is NOT elided — it is observability,
     /// not a check (the harness's `measured ≤ declared` channel, §10).

@@ -234,7 +234,7 @@ fn diff_is_structural() {
 
 #[test]
 fn signed_package_sig_verifies_with_the_right_key() {
-    if !require_tools(&["langc", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
+    if !require_tools(&["tyu-compiler", "fasm", "ld", "lmod-pack", "lmod-sign"]) {
         return;
     }
     let status = Command::new(env!("CARGO"))
@@ -243,7 +243,7 @@ fn signed_package_sig_verifies_with_the_right_key() {
             "build",
             "-q",
             "-p",
-            "langc",
+            "tyu-compiler",
             "-p",
             "lmod-pack",
             "-p",

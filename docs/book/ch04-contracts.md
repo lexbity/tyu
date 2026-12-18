@@ -189,11 +189,11 @@ turning checks *off* does not delete the promises, only their enforcement —
 visible in the IR, where the emitted check is one instruction:
 
 ```console
-$ langc --emit=ir labs/ch04/engine-ensures-violated.mod \
+$ tyu-compiler --emit=ir labs/ch04/engine-ensures-violated.mod \
         --target=x86_64-unknown-linux-gnu --sysroot=sysroot | grep -A1 cmp_ge
     cmp_ge
     trap_if_false CONTRACT_FAIL
-$ langc --emit=ir --checks=off labs/ch04/engine-ensures-violated.mod \
+$ tyu-compiler --emit=ir --checks=off labs/ch04/engine-ensures-violated.mod \
         --target=x86_64-unknown-linux-gnu --sysroot=sysroot | grep -c contract
 0
 ```
@@ -201,7 +201,7 @@ $ langc --emit=ir --checks=off labs/ch04/engine-ensures-violated.mod \
 The production rule of thumb for embedded work: develop under `all`, ship
 under the profile the platform's budget allows, and never let a check's
 absence quiet a claim the design still makes. (`tyu` does not expose the
-knob today — it is a `langc` flag; a profile hook is roadmap, not present.)
+knob today — it is a `tyu-compiler` flag; a profile hook is roadmap, not present.)
 
 ---
 
@@ -402,7 +402,7 @@ things.
 
 1. **Read the shape.** For each predicate, decide *before compiling* which
    rule fails and with which code: `[ dup dup 0 >= and ]`,
-   `[ 0 drop ]`, `[ dup 0 >= dup ]`. Confirm with `langc`, then write one
+   `[ 0 drop ]`, `[ dup 0 >= dup ]`. Confirm with `tyu-compiler`, then write one
    sentence per predicate naming what it was trying to claim.
 2. **A two-sided contract of your own.** Declare `subtype Millivolts = i64
    range 0 .. 5000` (chapter 3) and write `: set-v ( i64 -- i64 )` with a

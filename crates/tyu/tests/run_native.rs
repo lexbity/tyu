@@ -16,10 +16,10 @@ export { main };
 end;
 ";
 
-fn ensure_langc() {
+fn ensure_compiler() {
     let status = Command::new(env!("CARGO"))
         .current_dir(workspace_root())
-        .args(["build", "-q", "-p", "langc"])
+        .args(["build", "-q", "-p", "tyu-compiler"])
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build failed");
@@ -52,10 +52,10 @@ fn build_hosted(src: &str, dir_label: &str) -> std::path::PathBuf {
 
 #[test]
 fn run_minimal_hosted() {
-    if !require_tools(&["langc"]) {
+    if !require_tools(&["tyu-compiler"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let image = build_hosted(MINIMAL_MAIN, "hosted_run");
     let outcome = Runner::Native.run(&image, Duration::from_secs(5)).unwrap();
@@ -65,10 +65,10 @@ fn run_minimal_hosted() {
 
 #[test]
 fn run_exit_code_captured() {
-    if !require_tools(&["langc"]) {
+    if !require_tools(&["tyu-compiler"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     // build_hosted already asserts build success.
     let image = build_hosted(
@@ -96,10 +96,10 @@ export { main };\nend;\n";
 
 #[test]
 fn run_hang_is_timed_out() {
-    if !require_tools(&["langc"]) {
+    if !require_tools(&["tyu-compiler"]) {
         return;
     }
-    ensure_langc();
+    ensure_compiler();
 
     let image = build_hosted(HANG_MOD, "hang");
     let outcome = Runner::Native

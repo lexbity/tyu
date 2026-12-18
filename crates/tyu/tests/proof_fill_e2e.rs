@@ -1,9 +1,9 @@
 //! `tyu proof fill <input.mod>` end to end (PLAN-VERIFY-3 P10.2): the
 //! standalone extraction form — passing the entry `.mod` runs the
-//! `langc --emit=obligations` graph extraction (no prior build needed), the
+//! `tyu-compiler --emit=obligations` graph extraction (no prior build needed), the
 //! port's `gen` renderer, and the `fill` exe, writing marker-headed
 //! candidates under `proofs/candidates/`. Tier-A: needs the Lean toolchain +
-//! langc (`TYU_PROOF_E2E=1` forces a loud failure when absent; `ci/port.sh`
+//! tyu-compiler (`TYU_PROOF_E2E=1` forces a loud failure when absent; `ci/port.sh`
 //! runs it with the pinned toolchain).
 
 use std::fs;
@@ -54,10 +54,10 @@ fn proof_fill_standalone_input_mod_writes_candidates() {
         fill_bin.is_file(),
         "the port's fill exe must be built (lake build fill) before this test"
     );
-    let langc = root.join("target/debug/langc");
+    let compiler = root.join("target/debug/tyu-compiler");
     assert!(
-        langc.is_file(),
-        "langc must be built (cargo build -p langc)"
+        compiler.is_file(),
+        "tyu-compiler must be built (cargo build -p tyu-compiler)"
     );
     let tyu = root.join("target/debug/tyu");
 
